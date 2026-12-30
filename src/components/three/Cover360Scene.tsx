@@ -170,7 +170,6 @@ export function Cover360Scene() {
   const pitchRef = useRef(0)
   const targetYawRef = useRef(0)
   const targetPitchRef = useRef(0)
-  const cursorNormRef = useRef({ x: 0, y: 0, active: false })
   const isDraggingRef = useRef(false)
   const lastPointerRef = useRef({ x: 0, y: 0 })
   const touchStartRef = useRef({ x: 0, y: 0 })
@@ -207,23 +206,23 @@ export function Cover360Scene() {
 
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null
-      if (target?.closest('button, a')) return
+      if (target?.closest('button, a, input, label')) return
       isDraggingRef.current = true
       lastPointerRef.current = { x: e.clientX, y: e.clientY }
     }
 
     const onPointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1
-      const ny = -((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1)
-      cursorNormRef.current = { x: nx, y: ny, active: true }
-      targetPitchRef.current = THREE.MathUtils.clamp(ny * 0.22, -0.36, 0.38)
-
       if (!isDraggingRef.current) return
+      const sens = useAppStore.getState().lookSensitivity
       const dx = e.clientX - lastPointerRef.current.x
       const dy = e.clientY - lastPointerRef.current.y
       lastPointerRef.current = { x: e.clientX, y: e.clientY }
-      targetYawRef.current += dx * 0.0055
-      targetPitchRef.current = THREE.MathUtils.clamp(targetPitchRef.current + dy * 0.0034, -0.42, 0.42)
+      targetYawRef.current += dx * 0.0052 * sens
+      targetPitchRef.current = THREE.MathUtils.clamp(
+        targetPitchRef.current + dy * 0.0034 * sens,
+        -0.42,
+        0.42
+      )
     }
 
     const onPointerUp = () => {
@@ -232,7 +231,6 @@ export function Cover360Scene() {
 
     const onPointerLeave = () => {
       isDraggingRef.current = false
-      cursorNormRef.current.active = false
     }
 
     // Scroll down directly enters Dashboard Portal without needing to click a button
@@ -264,12 +262,17 @@ export function Cover360Scene() {
         returnToDashboardPortal()
         return
       }
-      targetYawRef.current += dx * 0.0052
+      const sens = useAppStore.getState().lookSensitivity
+      targetYawRef.current += dx * 0.0052 * sens
+      targetPitchRef.current = THREE.MathUtils.clamp(
+        targetPitchRef.current + dy * 0.003 * sens,
+        -0.42,
+        0.42
+      )
       touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
     }
 
     const onResetView = () => {
-      // Snap back to closest multiple of 2*PI (front hero stage)
       const twoPi = Math.PI * 2
       targetYawRef.current = Math.round(targetYawRef.current / twoPi) * twoPi
       targetPitchRef.current = 0
@@ -319,22 +322,11 @@ export function Cover360Scene() {
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05)
 
-    // Smooth cursor-driven 360° panoramic rotation when moving/playing with cursor
-    if (cursorNormRef.current.active && !isDraggingRef.current && !useAppStore.getState().lightboxItem) {
-      const nx = cursorNormRef.current.x
-      const deadzone = 0.22
-      if (Math.abs(nx) > deadzone) {
-        const strength = Math.pow((Math.abs(nx) - deadzone) / (1 - deadzone), 1.35)
-        // Moving cursor right rotates view right (-yaw); moving cursor left rotates view left (+yaw)
-        targetYawRef.current -= Math.sign(nx) * strength * 1.65 * dt
-      }
-    }
+    // Strictly manual drag-driven yaw/pitch — zero automatic rotation when moving cursor
+    yawRef.current = THREE.MathUtils.damp(yawRef.current, targetYawRef.current, 6.5, dt)
+    pitchRef.current = THREE.MathUtils.damp(pitchRef.current, targetPitchRef.current, 6.5, dt)
 
-    yawRef.current = THREE.MathUtils.damp(yawRef.current, targetYawRef.current, 6.0, dt)
-    pitchRef.current = THREE.MathUtils.damp(pitchRef.current, targetPitchRef.current, 5.5, dt)
-
-    const subtleCenterParallax = -cursorNormRef.current.x * 0.06
-    eulerRef.current.set(pitchRef.current, yawRef.current + subtleCenterParallax, 0, 'YXZ')
+    eulerRef.current.set(pitchRef.current, yawRef.current, 0, 'YXZ')
     camera.quaternion.setFromEuler(eulerRef.current)
     camera.position.lerp(new THREE.Vector3(0, 1.7, 0), 1 - Math.exp(-6 * dt))
 

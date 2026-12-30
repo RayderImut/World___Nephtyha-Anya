@@ -119,6 +119,7 @@ interface AppState {
   jumpRequest: { pos: StationIndex; nonce: number } | null
   lang: LangMode
   timezone: TimezoneKey
+  lookSensitivity: number
   isAudioMuted: boolean
   activeVideo: VideoItem | null
   videoFilter: VideoCategory
@@ -145,6 +146,7 @@ interface AppState {
   setPos04ChamberBlend: (blend: number) => void
   toggleLang: () => void
   setTimezone: (tz: TimezoneKey) => void
+  setLookSensitivity: (val: number) => void
   toggleAudioMuted: () => void
   setActiveVideo: (video: VideoItem | null) => void
   setVideoFilter: (filter: VideoCategory) => void
@@ -189,6 +191,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   jumpRequest: null,
   lang: 'id',
   timezone: 'WIB',
+  lookSensitivity: 1.0,
   isAudioMuted: true,
   activeVideo: null,
   videoFilter: 'all',
@@ -310,6 +313,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     })),
 
   setTimezone: (timezone) => set({ timezone }),
+  setLookSensitivity: (val) =>
+    set({ lookSensitivity: Math.max(0.3, Math.min(2.5, Number(val.toFixed(2)))) }),
 
   toggleAudioMuted: () =>
     set((state) => ({
