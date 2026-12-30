@@ -1,25 +1,29 @@
 import type { RealmMode } from '../types/data'
 
 /**
- * Web Audio API Procedural Ambient Soundscape Engine:
+ * Web Audio API Procedural Soundscape Engine:
  * - Default MUTED (strictly respects browser autoplay policy).
- * - Mode Divine: Soft warm morning wind + gentle golden pentatonic harp plucks.
- * - Mode Twilight: Deep obsidian sub-drone + crystalline dark ambient synth shimmer.
- * - Smooth 1.0s crossfade when switching realms mid-tour.
+ * - Mode Divine (`DIVINE HARP`): Warm sunlit harmonic pad + gentle pentatonic harp plucks.
+ * - Mode Twilight (`TWILIGHT PULSE`): Bold, confident, driving dark-synth bassline +
+ *   stylish rhythmic arpeggio & subtle cinematic kick pulse (clean, energetic, zero eerie drone).
+ * - Smooth crossfade when switching realms mid-tour.
  */
 class ProceduralAudioEngine {
   private ctx: AudioContext | null = null
   private masterGain: GainNode | null = null
   private divineGain: GainNode | null = null
   private twilightGain: GainNode | null = null
-  private harpTimer: number | null = null
+  private divineTimer: number | null = null
+  private twilightTimer: number | null = null
   private started = false
   private currentRealm: RealmMode = 'twilight'
   private isMuted = true
 
   private init() {
     if (this.started) return
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     if (!AudioCtx) return
 
     const ctx = new AudioCtx()
@@ -30,7 +34,9 @@ class ProceduralAudioEngine {
     master.connect(ctx.destination)
     this.masterGain = master
 
-    // Divine Bus: warm airy fifth pad + filtered breeze
+    // =========================================================================
+    // MODE DIVINE: Warm Sunlit Fifth Pad + Gentle Golden Pentatonic Harp
+    // =========================================================================
     const divineBus = ctx.createGain()
     divineBus.gain.value = this.currentRealm === 'divine' ? 1 : 0
     divineBus.connect(master)
@@ -48,7 +54,7 @@ class ProceduralAudioEngine {
     dFilter.frequency.value = 720
 
     const dPadGain = ctx.createGain()
-    dPadGain.gain.value = 0.055
+    dPadGain.gain.value = 0.05
 
     dOsc1.connect(dFilter)
     dOsc2.connect(dFilter)
@@ -57,60 +63,114 @@ class ProceduralAudioEngine {
     dOsc1.start()
     dOsc2.start()
 
-    // Twilight Bus: obsidian dark drone + subtle detuned shimmer
+    const divineNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]
+    let dStep = 0
+    this.divineTimer = window.setInterval(() => {
+      if (this.isMuted || this.currentRealm !== 'divine' || !this.ctx || this.ctx.state !== 'running') return
+      const now = this.ctx.currentTime
+      const freq = divineNotes[dStep % divineNotes.length]
+      dStep += 1
+
+      const osc = this.ctx.createOscillator()
+      const env = this.ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(freq, now)
+
+      env.gain.setValueAtTime(0.0001, now)
+      env.gain.linearRampToValueAtTime(0.042, now + 0.08)
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 2.4)
+
+      osc.connect(env)
+      env.connect(divineBus)
+      osc.start(now)
+      osc.stop(now + 2.5)
+    }, 2200)
+
+    // =========================================================================
+    // MODE TWILIGHT: Bold, Confident, Driving Dark-Synthwave Groove (112 BPM)
+    // =========================================================================
     const twilightBus = ctx.createGain()
     twilightBus.gain.value = this.currentRealm === 'twilight' ? 1 : 0
     twilightBus.connect(master)
     this.twilightGain = twilightBus
 
-    const tOsc1 = ctx.createOscillator()
-    tOsc1.type = 'sawtooth'
-    tOsc1.frequency.value = 73.42 // D2
-    const tOsc2 = ctx.createOscillator()
-    tOsc2.type = 'sine'
-    tOsc2.frequency.value = 110.0 // A2
+    // Clean warm harmonic chord foundation (D minor 9 — stylish, never dissonant)
+    const bassProg = [73.42, 73.42, 58.27, 58.27, 65.41, 65.41, 55.0, 65.41] // D2, Bb1, C2, A1->C2
+    const leadArp = [293.66, 349.23, 440.0, 523.25, 587.33, 440.0, 392.0, 349.23] // D4 F4 A4 C5 D5 A4 G4 F4
+    let tStep = 0
 
-    const tFilter = ctx.createBiquadFilter()
-    tFilter.type = 'lowpass'
-    tFilter.frequency.value = 240
-
-    const tPadGain = ctx.createGain()
-    tPadGain.gain.value = 0.065
-
-    tOsc1.connect(tFilter)
-    tOsc2.connect(tFilter)
-    tFilter.connect(tPadGain)
-    tPadGain.connect(twilightBus)
-    tOsc1.start()
-    tOsc2.start()
-
-    // Gentle periodic melodic notes (Divine harp vs Twilight crystal chime)
-    const divineNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]
-    const twilightNotes = [293.66, 349.23, 440.0, 523.25, 622.25]
-    let step = 0
-
-    this.harpTimer = window.setInterval(() => {
-      if (this.isMuted || !this.ctx || this.ctx.state !== 'running') return
+    // 112 BPM eighth-note step = ~268ms
+    this.twilightTimer = window.setInterval(() => {
+      if (this.isMuted || this.currentRealm !== 'twilight' || !this.ctx || this.ctx.state !== 'running') return
       const now = this.ctx.currentTime
-      const isDiv = this.currentRealm === 'divine'
-      const pool = isDiv ? divineNotes : twilightNotes
-      const freq = pool[step % pool.length]
-      step += 1
+      const stepInBar = tStep % 8
+      const chordIdx = Math.floor(tStep / 8) % bassProg.length
+      const bassFreq = bassProg[chordIdx]
+      const arpFreq = leadArp[stepInBar]
+      tStep += 1
 
-      const osc = this.ctx.createOscillator()
-      const env = this.ctx.createGain()
-      osc.type = isDiv ? 'sine' : 'triangle'
-      osc.frequency.setValueAtTime(freq, now)
+      // 1. Punchy filtered synthwave bass pulse on every eighth note
+      const bassOsc = this.ctx.createOscillator()
+      const bassFilter = this.ctx.createBiquadFilter()
+      const bassEnv = this.ctx.createGain()
 
-      env.gain.setValueAtTime(0.0001, now)
-      env.gain.linearRampToValueAtTime(isDiv ? 0.042 : 0.032, now + 0.08)
-      env.gain.exponentialRampToValueAtTime(0.0001, now + (isDiv ? 2.4 : 3.0))
+      bassOsc.type = 'sawtooth'
+      bassOsc.frequency.setValueAtTime(bassFreq, now)
 
-      osc.connect(env)
-      env.connect(isDiv ? divineBus : twilightBus)
-      osc.start(now)
-      osc.stop(now + 3.1)
-    }, 2200)
+      bassFilter.type = 'lowpass'
+      bassFilter.Q.value = 3.2
+      bassFilter.frequency.setValueAtTime(stepInBar % 2 === 0 ? 520 : 340, now)
+      bassFilter.frequency.exponentialRampToValueAtTime(140, now + 0.22)
+
+      bassEnv.gain.setValueAtTime(0.0001, now)
+      bassEnv.gain.linearRampToValueAtTime(stepInBar % 2 === 0 ? 0.13 : 0.085, now + 0.015)
+      bassEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.24)
+
+      bassOsc.connect(bassFilter)
+      bassFilter.connect(bassEnv)
+      bassEnv.connect(twilightBus)
+      bassOsc.start(now)
+      bassOsc.stop(now + 0.26)
+
+      // 2. Confident cinematic kick accent on beats 1 and 3 (steps 0 and 4)
+      if (stepInBar === 0 || stepInBar === 4) {
+        const kickOsc = this.ctx.createOscillator()
+        const kickEnv = this.ctx.createGain()
+        kickOsc.type = 'sine'
+        kickOsc.frequency.setValueAtTime(135, now)
+        kickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.12)
+
+        kickEnv.gain.setValueAtTime(0.16, now)
+        kickEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.16)
+
+        kickOsc.connect(kickEnv)
+        kickEnv.connect(twilightBus)
+        kickOsc.start(now)
+        kickOsc.stop(now + 0.18)
+      }
+
+      // 3. Bold crisp synth arpeggio pluck
+      const leadOsc = this.ctx.createOscillator()
+      const leadFilter = this.ctx.createBiquadFilter()
+      const leadEnv = this.ctx.createGain()
+
+      leadOsc.type = 'triangle'
+      leadOsc.frequency.setValueAtTime(arpFreq, now)
+
+      leadFilter.type = 'lowpass'
+      leadFilter.frequency.setValueAtTime(1850, now)
+      leadFilter.frequency.exponentialRampToValueAtTime(520, now + 0.2)
+
+      leadEnv.gain.setValueAtTime(0.0001, now)
+      leadEnv.gain.linearRampToValueAtTime(0.055, now + 0.018)
+      leadEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.24)
+
+      leadOsc.connect(leadFilter)
+      leadFilter.connect(leadEnv)
+      leadEnv.connect(twilightBus)
+      leadOsc.start(now)
+      leadOsc.stop(now + 0.26)
+    }, 268)
 
     this.started = true
   }
@@ -126,7 +186,7 @@ class ProceduralAudioEngine {
     if (!this.ctx || !this.masterGain) return
     const now = this.ctx.currentTime
     this.masterGain.gain.cancelScheduledValues(now)
-    this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.75, now, 0.25)
+    this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.78, now, 0.22)
   }
 
   public setRealm(realm: RealmMode) {
@@ -135,14 +195,18 @@ class ProceduralAudioEngine {
     const now = this.ctx.currentTime
     this.divineGain.gain.cancelScheduledValues(now)
     this.twilightGain.gain.cancelScheduledValues(now)
-    this.divineGain.gain.setTargetAtTime(realm === 'divine' ? 1 : 0, now, 0.35)
-    this.twilightGain.gain.setTargetAtTime(realm === 'twilight' ? 1 : 0, now, 0.35)
+    this.divineGain.gain.setTargetAtTime(realm === 'divine' ? 1 : 0, now, 0.32)
+    this.twilightGain.gain.setTargetAtTime(realm === 'twilight' ? 1 : 0, now, 0.32)
   }
 
   public dispose() {
-    if (this.harpTimer !== null) {
-      window.clearInterval(this.harpTimer)
-      this.harpTimer = null
+    if (this.divineTimer !== null) {
+      window.clearInterval(this.divineTimer)
+      this.divineTimer = null
+    }
+    if (this.twilightTimer !== null) {
+      window.clearInterval(this.twilightTimer)
+      this.twilightTimer = null
     }
     if (this.ctx) {
       void this.ctx.close()

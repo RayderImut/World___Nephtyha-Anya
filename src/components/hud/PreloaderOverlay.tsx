@@ -25,7 +25,20 @@ export function PreloaderOverlay() {
     const timer = window.setInterval(() => {
       setSnippetIdx((prev) => (prev + 1) % 3)
     }, 1400)
-    return () => window.clearInterval(timer)
+
+    // Watchdog failsafe: guarantees loading never gets stuck at 00% even if WebGL is slow to boot
+    const watchdog = window.setTimeout(() => {
+      const st = useAppStore.getState()
+      if (st.phase === 'PRELOADER') {
+        st.setLoadProgress(100)
+        st.setPhase('COVER_360')
+      }
+    }, 4200)
+
+    return () => {
+      window.clearInterval(timer)
+      window.clearTimeout(watchdog)
+    }
   }, [phase])
 
   if (phase !== 'PRELOADER') return null

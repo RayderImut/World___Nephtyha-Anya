@@ -52,10 +52,6 @@ export function Preloader3D() {
   const progressRef = useRef(0)
   const dropTriggeredRef = useRef(false)
 
-  const setLoadProgress = useAppStore((s) => s.setLoadProgress)
-  const setPhase = useAppStore((s) => s.setPhase)
-  const galleryItems = useAppStore((s) => s.data.gallery360?.items ?? [])
-
   const skyMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -79,6 +75,7 @@ export function Preloader3D() {
       realRatio = 1
     }
 
+    // Preload cover_main + any already-hydrated gallery360 items (never Pos 04's 100+ images)
     resolveTexture(
       SHARED_ASSETS.cover_main.path,
       'divine',
@@ -88,44 +85,63 @@ export function Preloader3D() {
       1,
       manager
     )
-    galleryItems.forEach((item) => {
+    const items = useAppStore.getState().data.gallery360?.items ?? []
+    items.forEach((item) => {
       resolveTexture(item.path, 'divine', 'card', item.title.en, item.subtitle.en, item.index, manager)
     })
 
     const startTime = performance.now()
-    const minDurationMs = 2300
+    const minDurationMs = 1900
     let rafId = 0
+    let finished = false
+
+    const finishPreloader = () => {
+      if (dropTriggeredRef.current) return
+      dropTriggeredRef.current = true
+      finished = true
+      useAppStore.getState().setLoadProgress(100)
+      gsap.to(camera.position, {
+        x: 0,
+        y: 1.7,
+        z: 0,
+        duration: 0.85,
+        ease: 'power3.inOut',
+        onComplete: () => {
+          useAppStore.getState().setPhase('COVER_360')
+        },
+      })
+    }
 
     const tick = (now: number) => {
+      if (finished) return
       const timeRatio = Math.min(1, (now - startTime) / minDurationMs)
-      const combined = Math.min(timeRatio, 0.25 + realRatio * 0.75)
-      const pct = Math.round(combined * 100)
+      const combined = Math.min(timeRatio, 0.35 + realRatio * 0.65)
+      const pct = Math.min(100, Math.max(1, Math.round(combined * 100)))
       progressRef.current = combined
-      setLoadProgress(pct)
+      useAppStore.getState().setLoadProgress(pct)
 
-      if (combined >= 1 && !dropTriggeredRef.current) {
-        dropTriggeredRef.current = true
-        gsap.to(camera.position, {
-          x: 0,
-          y: 1.7,
-          z: 0,
-          duration: 0.95,
-          ease: 'power3.inOut',
-          onComplete: () => {
-            setPhase('COVER_360')
-          },
-        })
+      if (combined >= 1) {
+        finishPreloader()
         return
       }
       rafId = requestAnimationFrame(tick)
     }
 
+    // Hard failsafe timer in case rAF is throttled on background tabs or slow mobile GPUs
+    const failsafeTimer = window.setTimeout(() => {
+      if (!finished) finishPreloader()
+    }, 3200)
+
     camera.position.set(0, 6.2, 6.8)
     camera.lookAt(0, 0, 0)
     rafId = requestAnimationFrame(tick)
 
-    return () => cancelAnimationFrame(rafId)
-  }, [camera, galleryItems, setLoadProgress, setPhase])
+    return () => {
+      finished = true
+      cancelAnimationFrame(rafId)
+      window.clearTimeout(failsafeTimer)
+    }
+  }, [camera])
 
   const particleGeo = useMemo(() => {
     const geo = new THREE.BufferGeometry()
