@@ -11,6 +11,89 @@ import { CharacterDepthPlane } from './CharacterDepthPlane'
 
 const HALF_PI = Math.PI / 2
 
+interface MeteorSeed {
+  startX: number
+  startY: number
+  z: number
+  speed: number
+  phase: number
+  length: number
+  color: string
+}
+
+/**
+ * High-altitude diagonal 3D falling meteor shower visible in the distant upper sky
+ * when hovering/aiming at Mode Twilight on the Dashboard.
+ */
+function TwilightMeteorShower() {
+  const meteorRefs = useRef<Array<THREE.Group | null>>([])
+
+  const meteors = useMemo<MeteorSeed[]>(
+    () =>
+      Array.from({ length: 14 }, (_, i) => ({
+        startX: -36 + ((i * 19) % 72),
+        startY: 22 + (i % 5) * 4.5,
+        z: -36 - (i % 4) * 10,
+        speed: 0.42 + (i % 5) * 0.14,
+        phase: (i * 0.37) % 1,
+        length: 4.5 + (i % 4) * 1.9,
+        color: i % 3 === 0 ? '#FF5CA8' : i % 2 === 0 ? '#6CF2FF' : '#F4F8FF',
+      })),
+    []
+  )
+
+  useFrame((state) => {
+    const t = state.clock.getElapsedTime()
+    for (let i = 0; i < meteors.length; i++) {
+      const grp = meteorRefs.current[i]
+      if (!grp) continue
+      const m = meteors[i]
+      const cycle = (t * m.speed + m.phase) % 1.4
+      if (cycle > 1.0) {
+        grp.visible = false
+        continue
+      }
+      grp.visible = true
+      const travel = cycle * 38
+      // Diagonal streak from upper-right to lower-left across the high distant sky
+      grp.position.set(m.startX - travel * 0.85, m.startY - travel * 0.52, m.z)
+      const fadeScale = Math.sin(cycle * Math.PI)
+      grp.scale.set(1, Math.max(0.15, fadeScale), 1)
+    }
+  })
+
+  return (
+    <group>
+      {meteors.map((m, idx) => (
+        <group
+          key={`meteor-${idx}`}
+          ref={(el) => {
+            meteorRefs.current[idx] = el
+          }}
+          rotation={[0, 0, -Math.PI * 0.32]}
+        >
+          {/* Glowing meteor head */}
+          <mesh position={[0, -m.length * 0.5, 0]}>
+            <sphereGeometry args={[0.16, 10, 10]} />
+            <meshBasicMaterial color="#FFFFFF" />
+          </mesh>
+          {/* Luminous tapered meteor tail */}
+          <mesh>
+            <cylinderGeometry args={[0.012, 0.11, m.length, 8]} />
+            <meshBasicMaterial
+              color={m.color}
+              transparent
+              opacity={0.86}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
 /**
  * Phase 2: Wide & Spacious 3D Floating Split-Selection Dashboard (NOT glued to screen!)
  * - Positioned comfortably forward (`z = -11.4`) with wide (`19.5`) & tall (`4.25`) upper/lower panels
@@ -273,8 +356,9 @@ export function DashboardPortal3D() {
         </mesh>
       </group>
 
-      {/* Live 3D World Preview: Twilight Obsidian Ruins */}
+      {/* Live 3D World Preview: Twilight Obsidian Ruins + High-Sky Falling Meteors */}
       <group ref={twilightPreviewRef} scale={0.001}>
+        <TwilightMeteorShower />
         {pillarXs.map((x, idx) => (
           <group key={`t-${idx}`} position={[x, 1.8, -19 - (idx % 2) * 5]} rotation={[0, 0, idx % 2 === 0 ? 0.08 : -0.09]}>
             <mesh>

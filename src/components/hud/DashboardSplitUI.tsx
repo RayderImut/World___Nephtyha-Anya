@@ -1,12 +1,12 @@
-import { useMemo } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ArrowLeft, Info } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 import { REALM_ASSETS, resolveImageSrc } from '../../utils/AssetRegistry'
 
 /**
  * Minimalist peripheral HUD for Phase 2 (`DASHBOARD_PORTAL`) & 3s Transition (`TRANSITION_3S`):
- * The actual Divine / Twilight split-selection UI now floats in 3D world space inside
- * `DashboardPortal3D.tsx` (NOT attached to the screen!).
+ * - Top-left: Return to Cover 360°
+ * - Top-right: Single Info (`i`) button — reveals dashboard guide tooltip cleanly on hover/click.
  */
 export function DashboardSplitUI() {
   const phase = useAppStore((s) => s.phase)
@@ -15,6 +15,7 @@ export function DashboardSplitUI() {
   const hoveredRealm = useAppStore((s) => s.hoveredDashboardRealm)
   const transitionProgress = useAppStore((s) => s.transitionProgress)
   const setPhase = useAppStore((s) => s.setPhase)
+  const [showInfo, setShowInfo] = useState(false)
 
   const divineClick = REALM_ASSETS.divine.dashboard_click
   const twilightClick = REALM_ASSETS.twilight.dashboard_click
@@ -30,7 +31,6 @@ export function DashboardSplitUI() {
 
   if (phase !== 'DASHBOARD_PORTAL' && phase !== 'TRANSITION_3S') return null
 
-  // During 3s transition: zoom-in & fade-out of chosen transition character
   if (phase === 'TRANSITION_3S') {
     const isDiv = activeRealm === 'divine'
     const zoomScale = 1 + transitionProgress * 1.45
@@ -62,7 +62,7 @@ export function DashboardSplitUI() {
   const isBright = hoveredRealm === 'divine'
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 select-none">
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between px-6 py-5 select-none">
       <button
         type="button"
         onClick={() => setPhase('COVER_360')}
@@ -70,17 +70,58 @@ export function DashboardSplitUI() {
         style={{ color: isBright ? '#2A1C13' : '#F8FAFF' }}
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        <span>{lang === 'id' ? 'Kembali ke Cover 360°' : 'Back to Cover 360°'}</span>
+        <span>{lang === 'id' ? 'Kembali ke Cover' : 'Back to Cover'}</span>
       </button>
 
-      <p
-        className="text-[10px] font-semibold tracking-[0.2em] uppercase"
-        style={{ color: isBright ? '#8C5E12' : '#9FD8F0' }}
+      {/* Single Info (i) Button with Hover / Click Tooltip */}
+      <div
+        className="pointer-events-auto relative"
+        onMouseEnter={() => setShowInfo(true)}
+        onMouseLeave={() => setShowInfo(false)}
       >
-        {lang === 'id'
-          ? 'Seret kiri/kanan (±90°) · Klik Divine atau Twilight'
-          : 'Drag left/right (±90°) · Click Divine or Twilight'}
-      </p>
+        <button
+          id="dashboard-info-btn"
+          type="button"
+          onClick={() => setShowInfo((v) => !v)}
+          aria-label={lang === 'id' ? 'Informasi Navigasi Dashboard' : 'Dashboard Navigation Info'}
+          aria-expanded={showInfo}
+          className="editorial-cta text-xs"
+          style={{ color: isBright ? '#2A1C13' : '#F8FAFF' }}
+        >
+          <Info className="h-4 w-4" />
+        </button>
+
+        {showInfo && (
+          <div
+            role="tooltip"
+            className="absolute right-0 mt-2.5 w-72 rounded-xl px-4 py-3 shadow-2xl backdrop-blur-md transition-all duration-200"
+            style={{
+              background: isBright
+                ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.96), rgba(252, 236, 198, 0.92))'
+                : 'linear-gradient(145deg, rgba(16, 20, 38, 0.94), rgba(10, 12, 24, 0.92))',
+              border: isBright
+                ? '1px solid rgba(184, 131, 20, 0.38)'
+                : '1px solid rgba(92, 238, 255, 0.32)',
+              color: isBright ? '#2A1C13' : '#F8FAFF',
+            }}
+          >
+            <p
+              className="font-display text-[10px] font-bold tracking-[0.2em] uppercase"
+              style={{ color: isBright ? '#9A6B12' : '#5CEEFF' }}
+            >
+              {lang === 'id' ? 'Panduan Portal Dual-Realm' : 'Dual-Realm Portal Guide'}
+            </p>
+            <p
+              className="mt-1.5 text-[11px] leading-relaxed"
+              style={{ color: isBright ? '#4E3624' : '#CFD7EC' }}
+            >
+              {lang === 'id'
+                ? 'Arahkan kursor ke atas (Divine) atau ke bawah (Twilight), seret kiri/kanan (±90°) untuk menoleh, lalu klik untuk masuk.'
+                : 'Aim cursor up (Divine) or down (Twilight), drag left/right (±90°) to pan, then click to enter.'}
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
