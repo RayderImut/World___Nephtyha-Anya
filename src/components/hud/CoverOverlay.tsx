@@ -148,9 +148,7 @@ export function CoverOverlay() {
         <div className="inline-flex items-center gap-2 tracking-[0.16em] uppercase">
           <Compass className="h-3.5 w-3.5 text-[#B5830E]" />
           <span>
-            {lang === 'id'
-              ? 'Klik & seret layar untuk memutar ruangan · Klik foto untuk Lightbox 2K'
-              : 'Click & drag screen to rotate manually · Click any photo for 2K Lightbox'}
+            {lang === 'id' ? 'Seret untuk putar · Klik foto' : 'Drag to rotate · Click photo'}
           </span>
         </div>
       </div>
