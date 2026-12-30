@@ -74,12 +74,12 @@ export function DashboardSplitUI() {
       </button>
 
       <p
-        className="text-[10px] font-semibold tracking-[0.22em] uppercase"
+        className="text-[10px] font-semibold tracking-[0.2em] uppercase"
         style={{ color: isBright ? '#8C5E12' : '#9FD8F0' }}
       >
         {lang === 'id'
-          ? 'Arahkan kursor ke atas (Divine) atau ke bawah (Twilight) · Klik untuk masuk'
-          : 'Aim cursor up (Divine) or down (Twilight) · Click to enter'}
+          ? 'Seret kiri/kanan (±90°) · Klik Divine atau Twilight'
+          : 'Drag left/right (±90°) · Click Divine or Twilight'}
       </p>
     </div>
   )
