@@ -67,9 +67,10 @@ class Pos04TexturePoolManager {
           tex.generateMipmaps = false
           tex.minFilter = THREE.LinearFilter
           tex.magFilter = THREE.LinearFilter
+          tex.anisotropy = 4
           this.pool.set(job.key, tex)
         } else {
-          // Dedicated compact 384x216 CanvasTexture for moving gallery cards
+          // Crisp 512x288 HD CanvasTexture for moving gallery cards (full 2K opens in LightboxModal)
           const fallback = getFallbackTexture({
             key: `pos04_pool:${job.key}`,
             realm: job.realm,
@@ -77,8 +78,8 @@ class Pos04TexturePoolManager {
             title: side.title.en,
             subtitle: side.tag,
             assetPath: `/public/${clean}`,
-            width: 384,
-            height: 216,
+            width: 512,
+            height: 288,
             seed: job.item.index,
           })
           this.pool.set(job.key, fallback)

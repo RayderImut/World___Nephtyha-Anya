@@ -179,7 +179,14 @@ export function Pos03MediaVortex() {
                       }}
                     >
                       <img
-                        src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+                        src={`https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`}
+                        onError={(e) => {
+                          const img = e.currentTarget
+                          if (!img.dataset.fallback) {
+                            img.dataset.fallback = '1'
+                            img.src = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`
+                          }
+                        }}
                         alt={video.title[lang]}
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"

@@ -21,14 +21,17 @@ const SKY_DOME_FRAGMENT = /* glsl */ `
   varying vec3 vWorldPosition;
   void main() {
     vec3 dir = normalize(vWorldPosition);
-    float h = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
+    float y = clamp(dir.y, -1.0, 1.0);
 
-    vec3 horizonGold = vec3(0.98, 0.84, 0.45);
-    vec3 midSunlit = vec3(1.0, 0.96, 0.78);
-    vec3 zenithClear = vec3(0.86, 0.94, 1.0);
+    vec3 horizonGold = vec3(0.97, 0.80, 0.40);
+    vec3 warmSunlit = vec3(0.99, 0.93, 0.74);
+    vec3 softSkyBlue = vec3(0.58, 0.79, 0.96);
+    vec3 zenithBlue = vec3(0.42, 0.67, 0.93);
 
-    vec3 col = mix(horizonGold, midSunlit, smoothstep(0.46, 0.64, h));
-    col = mix(col, zenithClear, smoothstep(0.64, 0.92, h));
+    vec3 col = horizonGold;
+    col = mix(col, warmSunlit, smoothstep(-0.04, 0.14, y));
+    col = mix(col, softSkyBlue, smoothstep(0.12, 0.38, y));
+    col = mix(col, zenithBlue, smoothstep(0.36, 0.82, y));
     gl_FragColor = vec4(col, 1.0);
   }
 `
@@ -173,8 +176,6 @@ export function Cover360Scene() {
   const isDraggingRef = useRef(false)
   const lastPointerRef = useRef({ x: 0, y: 0 })
   const touchStartRef = useRef({ x: 0, y: 0 })
-  const wheelAccumRef = useRef(0)
-  const transitionedRef = useRef(false)
   const eulerRef = useRef(new THREE.Euler(0, 0, 0, 'YXZ'))
 
   const cloudsGroupRef = useRef<THREE.Group>(null)
@@ -201,8 +202,6 @@ export function Cover360Scene() {
 
   useEffect(() => {
     camera.position.set(0, 1.7, 0)
-    wheelAccumRef.current = 0
-    transitionedRef.current = false
 
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null
@@ -233,35 +232,15 @@ export function Cover360Scene() {
       isDraggingRef.current = false
     }
 
-    // Scroll down directly enters Dashboard Portal without needing to click a button
-    const onWheel = (e: WheelEvent) => {
-      if (useAppStore.getState().lightboxItem || transitionedRef.current) return
-      if (e.deltaY > 0) {
-        wheelAccumRef.current += e.deltaY
-        if (wheelAccumRef.current >= 42) {
-          transitionedRef.current = true
-          returnToDashboardPortal()
-        }
-      } else {
-        wheelAccumRef.current = Math.max(0, wheelAccumRef.current + e.deltaY)
-      }
-    }
-
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 0) return
       touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
     }
 
     const onTouchMove = (e: TouchEvent) => {
-      if (e.touches.length === 0 || useAppStore.getState().lightboxItem || transitionedRef.current) return
+      if (e.touches.length === 0 || useAppStore.getState().lightboxItem) return
       const dx = e.touches[0].clientX - touchStartRef.current.x
       const dy = e.touches[0].clientY - touchStartRef.current.y
-      // Vertical swipe-up (scroll down gesture) enters Dashboard directly
-      if (dy < -65 && Math.abs(dy) > Math.abs(dx) * 1.4) {
-        transitionedRef.current = true
-        returnToDashboardPortal()
-        return
-      }
       const sens = useAppStore.getState().lookSensitivity
       targetYawRef.current += dx * 0.0052 * sens
       targetPitchRef.current = THREE.MathUtils.clamp(
@@ -283,7 +262,6 @@ export function Cover360Scene() {
     window.addEventListener('pointerup', onPointerUp)
     window.addEventListener('pointercancel', onPointerUp)
     window.addEventListener('mouseleave', onPointerLeave)
-    window.addEventListener('wheel', onWheel, { passive: true })
     window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchmove', onTouchMove, { passive: true })
     window.addEventListener('nephthya:reset-cover-view', onResetView)
@@ -294,13 +272,12 @@ export function Cover360Scene() {
       window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('pointercancel', onPointerUp)
       window.removeEventListener('mouseleave', onPointerLeave)
-      window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('nephthya:reset-cover-view', onResetView)
       document.body.style.cursor = 'auto'
     }
-  }, [camera, returnToDashboardPortal])
+  }, [camera])
 
   // Procedural 3D Fluffy Sky Clouds distributed around the sunlit sky dome
   const cloudClusters = useMemo(
@@ -410,10 +387,37 @@ export function Cover360Scene() {
         </mesh>
       </group>
 
-      {/* Distant Monumental 3D Egyptian Pyramids & Obelisks on the Forward Horizon */}
-      <DistantEgyptianPyramid position={[-25, -4.2, -82]} radius={12.5} height={16.2} />
-      <DistantEgyptianPyramid position={[-2, -4.2, -104]} radius={19.5} height={24.0} withHalo />
-      <DistantEgyptianPyramid position={[25, -4.2, -78]} radius={11.5} height={14.8} />
+      {/* Rich 360° Desert Field of 18 Varied 3D Egyptian Pyramids (Small, Medium & Monumental) */}
+      {[
+        // Iconic forward horizon trio
+        { pos: [-26, -4.2, -82] as [number, number, number], r: 13.5, h: 17.5, halo: false },
+        { pos: [-2, -4.2, -108] as [number, number, number], r: 22.0, h: 28.0, halo: true },
+        { pos: [26, -4.2, -78] as [number, number, number], r: 12.0, h: 15.5, halo: false },
+        // Scattered small, medium & giant pyramids across random distances & angles all around 360°
+        { pos: [-54, -4.2, -96] as [number, number, number], r: 18.0, h: 23.0, halo: false },
+        { pos: [-40, -4.2, -56] as [number, number, number], r: 7.2, h: 9.2, halo: false },
+        { pos: [44, -4.2, -62] as [number, number, number], r: 8.5, h: 10.8, halo: false },
+        { pos: [64, -4.2, -104] as [number, number, number], r: 19.5, h: 25.0, halo: false },
+        { pos: [-78, -4.2, -38] as [number, number, number], r: 15.0, h: 19.0, halo: false },
+        { pos: [-66, -4.2, 8] as [number, number, number], r: 9.0, h: 11.4, halo: false },
+        { pos: [-92, -4.2, 42] as [number, number, number], r: 21.0, h: 26.5, halo: false },
+        { pos: [-48, -4.2, 74] as [number, number, number], r: 11.5, h: 14.5, halo: false },
+        { pos: [-16, -4.2, 98] as [number, number, number], r: 17.0, h: 22.0, halo: true },
+        { pos: [14, -4.2, 66] as [number, number, number], r: 6.8, h: 8.6, halo: false },
+        { pos: [46, -4.2, 88] as [number, number, number], r: 16.5, h: 21.2, halo: false },
+        { pos: [76, -4.2, 46] as [number, number, number], r: 10.2, h: 13.0, halo: false },
+        { pos: [88, -4.2, -12] as [number, number, number], r: 20.5, h: 26.0, halo: false },
+        { pos: [52, -4.2, -26] as [number, number, number], r: 6.2, h: 7.8, halo: false },
+        { pos: [-18, -4.2, -52] as [number, number, number], r: 5.4, h: 6.9, halo: false },
+      ].map((pyr, idx) => (
+        <DistantEgyptianPyramid
+          key={`pyr-${idx}`}
+          position={pyr.pos}
+          radius={pyr.r}
+          height={pyr.h}
+          withHalo={pyr.halo}
+        />
+      ))}
 
       {/* Distant Flanking Golden Obelisks */}
       {[-12, 12].map((ox, idx) => (
@@ -529,8 +533,8 @@ export function Cover360Scene() {
             >
               <span>
                 {lang === 'id'
-                  ? '↓ Gulir ke Bawah untuk Masuk Mode Dashboard'
-                  : '↓ Scroll Down to Enter Dashboard Mode'}
+                  ? 'Masuk ke Mode Dashboard →'
+                  : 'Enter Dashboard Mode →'}
               </span>
             </button>
           </div>

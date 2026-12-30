@@ -176,9 +176,10 @@ export function resolveTexture(
     const loader = manager ? new THREE.TextureLoader(manager) : sharedLoader
     const tex = loader.load(resolvePublicPath(clean))
     tex.colorSpace = THREE.SRGBColorSpace
-    tex.generateMipmaps = false
-    tex.minFilter = THREE.LinearFilter
+    tex.generateMipmaps = true
+    tex.minFilter = THREE.LinearMipmapLinearFilter
     tex.magFilter = THREE.LinearFilter
+    tex.anisotropy = 8
     loadedTextureCache.set(clean, tex)
     return tex
   }

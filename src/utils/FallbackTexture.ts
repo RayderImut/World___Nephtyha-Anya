@@ -44,8 +44,8 @@ function drawAnkh(
 
 function renderFallbackCanvas(opts: FallbackTextureOptions): HTMLCanvasElement {
   const isDivine = opts.realm === 'divine'
-  const w = opts.width ?? (opts.variant === 'pos04' ? 512 : opts.variant === 'card' ? 512 : 640)
-  const h = opts.height ?? (opts.variant === 'pos04' ? 288 : opts.variant === 'card' ? 640 : 880)
+  const w = opts.width ?? (opts.variant === 'pos04' ? 1024 : opts.variant === 'card' ? 1024 : 1280)
+  const h = opts.height ?? (opts.variant === 'pos04' ? 576 : opts.variant === 'card' ? 1280 : 1760)
   const seed = opts.seed ?? 1
 
   const canvas = document.createElement('canvas')
@@ -244,9 +244,10 @@ export function getFallbackTexture(opts: FallbackTextureOptions): THREE.CanvasTe
   const canvas = renderFallbackCanvas(opts)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
-  texture.generateMipmaps = false
-  texture.minFilter = THREE.LinearFilter
+  texture.generateMipmaps = true
+  texture.minFilter = THREE.LinearMipmapLinearFilter
   texture.magFilter = THREE.LinearFilter
+  texture.anisotropy = 8
   texture.needsUpdate = true
 
   textureCache.set(opts.key, texture)

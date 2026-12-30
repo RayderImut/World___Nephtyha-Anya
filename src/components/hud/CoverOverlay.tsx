@@ -149,8 +149,8 @@ export function CoverOverlay() {
           <Compass className="h-3.5 w-3.5 text-[#B5830E]" />
           <span>
             {lang === 'id'
-              ? 'Klik & seret layar untuk memutar ruangan · Gulir ke bawah untuk masuk Mode Dashboard'
-              : 'Click & drag screen to rotate manually · Scroll down to enter Dashboard Mode'}
+              ? 'Klik & seret layar untuk memutar ruangan · Klik foto untuk Lightbox 2K'
+              : 'Click & drag screen to rotate manually · Click any photo for 2K Lightbox'}
           </span>
         </div>
       </div>
