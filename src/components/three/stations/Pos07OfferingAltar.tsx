@@ -88,7 +88,7 @@ export function Pos07OfferingAltar() {
       {/* Borderless Offering Altar, 6 Social Portals, Credits & Realm Switch */}
       {currentPos === 7 && (
         <Html position={[0, 0.2, 1.1]} center transform={false} style={{ pointerEvents: 'auto' }}>
-          <div className="w-[90vw] max-w-[960px] select-none space-y-5">
+          <div className="spatial-info-veil w-[90vw] max-w-[980px] select-none space-y-5">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <p className="borderless-eyebrow">

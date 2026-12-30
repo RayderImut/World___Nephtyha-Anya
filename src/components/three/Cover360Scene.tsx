@@ -494,7 +494,7 @@ export function Cover360Scene() {
         rotation={[0, 0.06, 0]}
         style={{ pointerEvents: 'none' }}
       >
-        <div className="w-[410px] select-none space-y-3.5 text-[#2C1E16]">
+        <div className="spatial-info-veil w-[430px] select-none space-y-3.5 text-[#2C1E16]">
           <p className="borderless-eyebrow text-[11px] text-[#9A6B12]">
             UVER ID · 3RD GENERATION · ☀️☥
           </p>

@@ -113,7 +113,7 @@ export function Pos03MediaVortex() {
       {currentPos === 3 && (
         <Html position={[-1.4, 0.25, 1.2]} center transform={false} style={{ pointerEvents: 'auto' }}>
           <div
-            className="w-[88vw] max-w-[760px] select-none space-y-4"
+            className="spatial-info-veil w-[88vw] max-w-[780px] select-none space-y-4"
             onMouseEnter={() => setHoveredBlade(true)}
             onMouseLeave={() => {
               setHoveredBlade(false)

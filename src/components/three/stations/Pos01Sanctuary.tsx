@@ -150,8 +150,8 @@ export function Pos01Sanctuary() {
               </div>
             </div>
 
-            {/* Right: 8 Borderless Floating Biodata Fields + Likes/Dislikes Spotlight */}
-            <div className="flex-1 space-y-4">
+            {/* Right: 8 Floating Biodata Fields + Likes/Dislikes Spotlight */}
+            <div className="spatial-info-veil flex-1 space-y-4">
               <div>
                 <p className="borderless-eyebrow">
                   POS 01 · {isDivine ? 'PASTEL SANCTUARY' : 'FRACTURED MIRROR HALL'}

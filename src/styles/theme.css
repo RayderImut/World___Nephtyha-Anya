@@ -105,6 +105,39 @@
   opacity: 0.72;
 }
 
+/* Soft tinted readability veil behind floating explanation text ONLY (never behind photos) */
+.spatial-info-veil {
+  border-radius: 1.25rem;
+  padding: 1.4rem 1.65rem;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.spatial-info-veil-compact {
+  border-radius: 0.95rem;
+  padding: 0.85rem 1.15rem;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+:root .spatial-info-veil,
+:root .spatial-info-veil-compact,
+:root[data-theme='divine'] .spatial-info-veil,
+:root[data-theme='divine'] .spatial-info-veil-compact {
+  background: linear-gradient(150deg, rgba(255, 251, 242, 0.78), rgba(248, 234, 206, 0.66));
+  border: 1px solid rgba(184, 131, 20, 0.24);
+  box-shadow:
+    0 18px 44px -16px rgba(122, 82, 11, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+:root[data-theme='twilight'] .spatial-info-veil,
+:root[data-theme='twilight'] .spatial-info-veil-compact {
+  background: linear-gradient(150deg, rgba(16, 20, 38, 0.76), rgba(22, 26, 48, 0.65));
+  border: 1px solid rgba(92, 238, 255, 0.22);
+  box-shadow:
+    0 18px 44px -16px rgba(4, 6, 16, 0.55),
+    inset 0 1px 0 rgba(92, 238, 255, 0.2);
+}
+
 @layer components {
   /* Frameless Editorial Action Link / Button */
   .editorial-cta {

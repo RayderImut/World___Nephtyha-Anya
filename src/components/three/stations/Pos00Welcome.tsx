@@ -103,7 +103,7 @@ export function Pos00Welcome() {
       {/* Left-Side Borderless Editorial Identity */}
       {currentPos === 0 && (
         <Html position={[-4.2, 0.5, 1.2]} center transform={false} style={{ pointerEvents: 'auto' }}>
-          <div className="w-[340px] sm:w-[420px] select-none space-y-4">
+          <div className="spatial-info-veil w-[350px] sm:w-[440px] select-none space-y-4">
             <p className="borderless-eyebrow">
               POS 00 · {isDivine ? 'SUNLIT WELCOME COURTYARD' : 'OBSIDIAN WELCOME RUINS'}
             </p>

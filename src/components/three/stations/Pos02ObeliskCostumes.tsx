@@ -134,7 +134,7 @@ function ConcaveCostumeNode({
         position={[0, -2.85, 0.15]}
         style={{ pointerEvents: 'none' }}
       >
-        <div className="w-[230px] text-center select-none space-y-1">
+        <div className="spatial-info-veil-compact w-[240px] text-center select-none space-y-1">
           <p className="borderless-eyebrow text-[9px]">{side.tag[lang]}</p>
           <p className="borderless-heading text-xs font-bold">{side.name[lang]}</p>
           <button
@@ -205,7 +205,7 @@ function ConcaveLoreMonolith({
       >
         <div
           onClick={onSelect}
-          className="w-[240px] cursor-pointer select-none space-y-2 text-left"
+          className="spatial-info-veil-compact w-[250px] cursor-pointer select-none space-y-2 text-left"
         >
           <p className="borderless-eyebrow text-[10px]">
             MONOLIT {monolith.numeral} · {monolith.tag[lang]}
@@ -381,7 +381,7 @@ export function Pos02ObeliskCostumes() {
           position={[0, 3.35, 1.8]}
           style={{ pointerEvents: 'auto' }}
         >
-          <div className="w-[660px] text-center select-none space-y-2">
+          <div className="spatial-info-veil-compact w-[680px] text-center select-none space-y-2">
             <p className="borderless-eyebrow text-[10px]">
               POS 02 · {isDivine ? 'SOLAR OBELISK & CONCAVE HALL OF COSTUMES' : 'MOONLIT OBELISK & CONCAVE HALL OF COSTUMES'}
             </p>

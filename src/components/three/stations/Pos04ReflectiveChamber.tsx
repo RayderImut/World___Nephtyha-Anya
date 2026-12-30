@@ -394,7 +394,7 @@ export function Pos04ReflectiveChamber() {
           position={[0, 0.1, 16.0]}
           style={{ pointerEvents: 'auto' }}
         >
-          <div className="w-[680px] text-center select-none space-y-5">
+          <div className="spatial-info-veil w-[700px] text-center select-none space-y-5">
             <p className="borderless-eyebrow">
               POS 04 · {isDivine ? 'GERBANG THE LOTUS REFLECTIVE CHAMBER' : 'GERBANG THE OBSIDIAN REFLECTIVE CHAMBER'}
             </p>

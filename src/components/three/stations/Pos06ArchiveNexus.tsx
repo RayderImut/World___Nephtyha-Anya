@@ -96,7 +96,7 @@ export function Pos06ArchiveNexus() {
       {/* Borderless Hashtag Crystals & Frameless UVER ID Rule Tablets */}
       {currentPos === 6 && (
         <Html position={[0, 0.25, 1.0]} center transform={false} style={{ pointerEvents: 'auto' }}>
-          <div className="w-[90vw] max-w-[960px] select-none space-y-5">
+          <div className="spatial-info-veil w-[90vw] max-w-[980px] select-none space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
                 <p className="borderless-eyebrow">
