@@ -94,14 +94,18 @@ function TwilightMeteorShower() {
   )
 }
 
+const ARC_RADIUS = 17.5
+const CONTENT_RADIUS = 16.9
+const WING_ANGLE = 0.56 // ~32 deg left & right along the concave arc
+
 /**
- * Phase 2: Wide & Spacious 3D Floating Split-Selection Dashboard (NOT glued to screen!)
- * - Positioned comfortably forward (`z = -11.4`) with wide (`19.5`) & tall (`4.25`) upper/lower panels
- *   for a fuller, grander forward viewport presence.
- * - Full ±90° left/right panning (`-PI/2 .. +PI/2`) via click-and-drag / touch-drag (respects lookSensitivity).
- * - Aiming cursor UP / hovering Divine transitions the 3D world to bright luminous white-gold.
- * - Aiming cursor DOWN / hovering Twilight transitions the 3D world to dark moonlit obsidian.
- * - Clicking either 3D panel launches the 3.0s simultaneous transition (+Y upward climb to Pos 00).
+ * Phase 2: Spacious Concave 180° Semi-Circle 3D Split-Selection Dashboard
+ * - Boards are pushed comfortably forward (R = 17.5) and curved into a full 180° concave
+ *   semi-circle (-90° left to +90° right) facing inward toward the user.
+ * - Calibrated, non-slippery horizontal drag sensitivity (±90° pan) with crisp damping.
+ * - Strict Double-Click ONLY to enter a realm: single-click or click-and-drag never triggers entry.
+ * - Aiming UP / hovering Divine transitions the 3D world to bright luminous white-gold.
+ * - Aiming DOWN / hovering Twilight transitions the 3D world to dark moonlit obsidian + high-sky meteors.
  */
 export function DashboardPortal3D() {
   const { camera } = useThree()
@@ -121,11 +125,14 @@ export function DashboardPortal3D() {
   const constructRef = useRef<THREE.Group>(null)
   const camYRef = useRef({ y: 1.7, z: 0 })
 
-  // ±90° Left/Right panning state
+  // Calibrated ±90° Left/Right panning state
   const yawRef = useRef(0)
   const targetYawRef = useRef(0)
   const pitchRef = useRef(0)
   const isDraggingRef = useRef(false)
+  const didDragRef = useRef(false)
+  const dragStartXRef = useRef(0)
+  const dragStartYRef = useRef(0)
   const lastPointerXRef = useRef(0)
   const touchStartXRef = useRef(0)
   const eulerRef = useRef(new THREE.Euler(0, 0, 0, 'YXZ'))
@@ -133,7 +140,12 @@ export function DashboardPortal3D() {
   const godRaysMat = useMemo(() => createGodRaysMaterial('#FCE7B2', 0.28), [])
   useEffect(() => () => godRaysMat.dispose(), [godRaysMat])
 
-  // Track vertical aim (Up -> Divine bright white, Down -> Twilight dark) + ±90° horizontal drag pan
+  const handleRealmDoubleClick = (realm: 'divine' | 'twilight') => {
+    if (didDragRef.current) return
+    startRealmTransition(realm)
+  }
+
+  // Track vertical aim (Up -> Divine, Down -> Twilight) + calibrated non-slippery ±90° horizontal drag pan
   useEffect(() => {
     if (phase !== 'DASHBOARD_PORTAL') return
 
@@ -141,6 +153,9 @@ export function DashboardPortal3D() {
       const target = e.target as HTMLElement | null
       if (target?.closest('button, a, input')) return
       isDraggingRef.current = true
+      didDragRef.current = false
+      dragStartXRef.current = e.clientX
+      dragStartYRef.current = e.clientY
       lastPointerXRef.current = e.clientX
     }
 
@@ -157,11 +172,20 @@ export function DashboardPortal3D() {
       }
 
       if (!isDraggingRef.current) return
-      const sens = useAppStore.getState().lookSensitivity
+      if (
+        !didDragRef.current &&
+        Math.hypot(e.clientX - dragStartXRef.current, e.clientY - dragStartYRef.current) > 6
+      ) {
+        didDragRef.current = true
+      }
+
+      // Calibrated steady sensitivity (not slippery)
+      const rawSens = useAppStore.getState().lookSensitivity
+      const calibratedSens = THREE.MathUtils.clamp(rawSens, 0.5, 1.35)
       const dx = e.clientX - lastPointerXRef.current
       lastPointerXRef.current = e.clientX
       targetYawRef.current = THREE.MathUtils.clamp(
-        targetYawRef.current + dx * 0.0052 * sens,
+        targetYawRef.current + dx * 0.0024 * calibratedSens,
         -HALF_PI,
         HALF_PI
       )
@@ -173,16 +197,25 @@ export function DashboardPortal3D() {
 
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 0) return
+      didDragRef.current = false
+      dragStartXRef.current = e.touches[0].clientX
+      dragStartYRef.current = e.touches[0].clientY
       touchStartXRef.current = e.touches[0].clientX
     }
 
     const onTouchMove = (e: TouchEvent) => {
       if (e.touches.length === 0) return
-      const sens = useAppStore.getState().lookSensitivity
-      const dx = e.touches[0].clientX - touchStartXRef.current
-      touchStartXRef.current = e.touches[0].clientX
+      const tx = e.touches[0].clientX
+      const ty = e.touches[0].clientY
+      if (!didDragRef.current && Math.hypot(tx - dragStartXRef.current, ty - dragStartYRef.current) > 6) {
+        didDragRef.current = true
+      }
+      const rawSens = useAppStore.getState().lookSensitivity
+      const calibratedSens = THREE.MathUtils.clamp(rawSens, 0.5, 1.35)
+      const dx = tx - touchStartXRef.current
+      touchStartXRef.current = tx
       targetYawRef.current = THREE.MathUtils.clamp(
-        targetYawRef.current + dx * 0.0052 * sens,
+        targetYawRef.current + dx * 0.0024 * calibratedSens,
         -HALF_PI,
         HALF_PI
       )
@@ -266,17 +299,17 @@ export function DashboardPortal3D() {
     const tProg = useAppStore.getState().transitionProgress
     const previewTarget = isTransitioning ? activeRealm : hoveredRealm
 
-    // Smooth ±90° horizontal yaw + gentle vertical pitch toward Divine (up) or Twilight (down)
+    // Crisp, controlled damping so horizontal panning stops cleanly without sliding
     yawRef.current = THREE.MathUtils.damp(
       yawRef.current,
       isTransitioning ? 0 : targetYawRef.current,
-      6.2,
+      9.0,
       dt
     )
     const targetPitch = isTransitioning
       ? 0.14 * Math.sin(tProg * Math.PI)
-      : state.pointer.y * 0.12
-    pitchRef.current = THREE.MathUtils.damp(pitchRef.current, targetPitch, 5.5, dt)
+      : state.pointer.y * 0.06
+    pitchRef.current = THREE.MathUtils.damp(pitchRef.current, targetPitch, 7.0, dt)
 
     camera.position.x = THREE.MathUtils.damp(camera.position.x, 0, 5, dt)
     camera.position.y = THREE.MathUtils.damp(camera.position.y, camYRef.current.y, 6, dt)
@@ -285,23 +318,19 @@ export function DashboardPortal3D() {
     eulerRef.current.set(pitchRef.current, yawRef.current, 0, 'YXZ')
     camera.quaternion.setFromEuler(eulerRef.current)
 
-    // Smooth scale & Z-pop on the wide forward 3D floating Divine & Twilight panels
+    // Subtle radial focus on the 180° concave semi-circle bands (scale < 1 brings active arc slightly closer)
     if (divineGroupRef.current) {
-      const targetScale = previewTarget === 'divine' ? 1.05 : previewTarget === 'twilight' ? 0.94 : 1.0
-      const targetZ = previewTarget === 'divine' ? -10.7 : -11.4
+      const targetScale = previewTarget === 'divine' ? 0.965 : previewTarget === 'twilight' ? 1.03 : 1.0
       divineGroupRef.current.scale.setScalar(
         THREE.MathUtils.damp(divineGroupRef.current.scale.x, targetScale, 6, dt)
       )
-      divineGroupRef.current.position.z = THREE.MathUtils.damp(divineGroupRef.current.position.z, targetZ, 6, dt)
     }
 
     if (twilightGroupRef.current) {
-      const targetScale = previewTarget === 'twilight' ? 1.05 : previewTarget === 'divine' ? 0.94 : 1.0
-      const targetZ = previewTarget === 'twilight' ? -10.7 : -11.4
+      const targetScale = previewTarget === 'twilight' ? 0.965 : previewTarget === 'divine' ? 1.03 : 1.0
       twilightGroupRef.current.scale.setScalar(
         THREE.MathUtils.damp(twilightGroupRef.current.scale.x, targetScale, 6, dt)
       )
-      twilightGroupRef.current.position.z = THREE.MathUtils.damp(twilightGroupRef.current.position.z, targetZ, 6, dt)
     }
 
     if (divinePreviewRef.current) {
@@ -329,29 +358,32 @@ export function DashboardPortal3D() {
 
   const divineIdle = REALM_ASSETS.divine.dashboard_idle
   const twilightIdle = REALM_ASSETS.twilight.dashboard_idle
-  const pillarXs = [-16, -11.5, 11.5, 16]
+  const pillarXs = [-20, -14, 14, 20]
+
+  const wingX = Math.sin(WING_ANGLE) * CONTENT_RADIUS
+  const wingZ = -Math.cos(WING_ANGLE) * CONTENT_RADIUS
 
   return (
     <group>
-      {/* Live 3D World Preview: Divine Golden Temple */}
+      {/* Live 3D World Preview: Divine Golden Temple (pushed behind R=17.5 concave arc) */}
       <group ref={divinePreviewRef} scale={0.001}>
-        <mesh position={[0, 6.2, -26]} material={godRaysMat}>
-          <planeGeometry args={[42, 24]} />
+        <mesh position={[0, 6.8, -32]} material={godRaysMat}>
+          <planeGeometry args={[52, 28]} />
         </mesh>
         {pillarXs.map((x, idx) => (
-          <group key={`d-${idx}`} position={[x, 1.5, -19 - (idx % 2) * 5]}>
+          <group key={`d-${idx}`} position={[x, 1.8, -25 - (idx % 2) * 6]}>
             <mesh>
-              <cylinderGeometry args={[0.48, 0.62, 15, 16]} />
+              <cylinderGeometry args={[0.52, 0.66, 17, 16]} />
               <meshStandardMaterial color="#FFF6EC" metalness={0.25} roughness={0.35} />
             </mesh>
-            <mesh position={[0, 7.6, 0]}>
-              <cylinderGeometry args={[0.82, 0.5, 0.7, 16]} />
+            <mesh position={[0, 8.6, 0]}>
+              <cylinderGeometry args={[0.88, 0.54, 0.75, 16]} />
               <meshStandardMaterial color="#D4AF37" metalness={0.85} roughness={0.2} />
             </mesh>
           </group>
         ))}
-        <mesh position={[0, 8.2, -24]}>
-          <torusGeometry args={[6.4, 0.16, 16, 64, Math.PI]} />
+        <mesh position={[0, 9.2, -30]}>
+          <torusGeometry args={[7.4, 0.18, 16, 64, Math.PI]} />
           <meshStandardMaterial color="#F6D365" emissive="#D4AF37" emissiveIntensity={0.55} metalness={0.9} roughness={0.2} />
         </mesh>
       </group>
@@ -360,81 +392,109 @@ export function DashboardPortal3D() {
       <group ref={twilightPreviewRef} scale={0.001}>
         <TwilightMeteorShower />
         {pillarXs.map((x, idx) => (
-          <group key={`t-${idx}`} position={[x, 1.8, -19 - (idx % 2) * 5]} rotation={[0, 0, idx % 2 === 0 ? 0.08 : -0.09]}>
+          <group key={`t-${idx}`} position={[x, 2.0, -25 - (idx % 2) * 6]} rotation={[0, 0, idx % 2 === 0 ? 0.08 : -0.09]}>
             <mesh>
-              <boxGeometry args={[1.0, 15, 1.0]} />
+              <boxGeometry args={[1.1, 17, 1.1]} />
               <meshStandardMaterial color="#181C2E" metalness={0.78} roughness={0.25} />
             </mesh>
-            <mesh position={[0, 0, 0.52]}>
-              <planeGeometry args={[0.14, 13.0]} />
+            <mesh position={[0, 0, 0.56]}>
+              <planeGeometry args={[0.15, 14.5]} />
               <meshBasicMaterial color={idx % 2 === 0 ? '#5CEEFF' : '#FF4D9A'} />
             </mesh>
           </group>
         ))}
-        <mesh position={[0, 6.2, -25]}>
-          <torusGeometry args={[6.4, 0.11, 16, 72]} />
+        <mesh position={[0, 7.0, -31]}>
+          <torusGeometry args={[7.4, 0.12, 16, 72]} />
           <meshBasicMaterial color="#5CEEFF" />
         </mesh>
       </group>
 
       {/* =====================================================================
-          WIDE & TALL 3D FLOATING SPLIT-SELECTION INTERFACE FURTHER FORWARD
+          SPACIOUS CONCAVE 180° SEMI-CIRCLE 3D SPLIT-SELECTION BOARDS (R=17.5)
+          Double-click ONLY to enter — single click or drag never triggers entry
          ===================================================================== */}
       {phase === 'DASHBOARD_PORTAL' && (
         <>
-          {/* UPPER 3D FLOATING SELECTION: MODE DIVINE */}
+          {/* UPPER CONCAVE 180° SEMI-CIRCLE BAND: MODE DIVINE */}
           <group
             ref={divineGroupRef}
-            position={[0, 4.15, -11.4]}
+            position={[0, 4.95, 0]}
             onPointerOver={(e) => {
               e.stopPropagation()
               setHoveredDashboardRealm('divine')
-              document.body.style.cursor = 'pointer'
+              document.body.style.cursor = 'grab'
             }}
             onPointerOut={() => {
               document.body.style.cursor = 'auto'
             }}
-            onClick={(e) => {
+            onDoubleClick={(e) => {
               e.stopPropagation()
-              startRealmTransition('divine')
+              handleRealmDoubleClick('divine')
             }}
           >
-            {/* Expansive Soft Luminous Backdrop Plane */}
-            <mesh position={[0, 0, -0.45]}>
-              <planeGeometry args={[19.5, 4.25]} />
+            {/* Full 180° Concave Luminous Backdrop (-90° left to +90° right) */}
+            <mesh>
+              <cylinderGeometry args={[ARC_RADIUS, ARC_RADIUS, 5.4, 72, 1, true, HALF_PI, Math.PI]} />
               <meshBasicMaterial
                 color="#FFF8E8"
                 transparent
-                opacity={hoveredRealm === 'divine' ? 0.48 : 0.26}
+                opacity={hoveredRealm === 'divine' ? 0.44 : 0.24}
+                side={THREE.BackSide}
                 depthWrite={false}
               />
             </mesh>
 
+            {/* Subtle Curved Golden Top & Bottom Hairline Borders */}
+            <mesh position={[0, 2.7, 0]}>
+              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.045, 72, 1, true, HALF_PI, Math.PI]} />
+              <meshBasicMaterial
+                color="#D4AF37"
+                transparent
+                opacity={hoveredRealm === 'divine' ? 0.85 : 0.42}
+                side={THREE.BackSide}
+              />
+            </mesh>
+            <mesh position={[0, -2.7, 0]}>
+              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.045, 72, 1, true, HALF_PI, Math.PI]} />
+              <meshBasicMaterial
+                color="#D4AF37"
+                transparent
+                opacity={hoveredRealm === 'divine' ? 0.72 : 0.35}
+                side={THREE.BackSide}
+              />
+            </mesh>
+
+            {/* Center Character Depth Plane on the Concave Arc */}
             <CharacterDepthPlane
               assetPath={divineIdle.path}
               realm="divine"
               title={divineIdle.title}
               subtitle={divineIdle.subtitle}
-              width={6.4}
-              height={3.6}
-              position={[0, 0, 0]}
-              parallaxStrength={0.14}
+              width={8.2}
+              height={4.6}
+              position={[0, 0, -CONTENT_RADIUS]}
+              parallaxStrength={0.12}
               breathingAmplitude={0.04}
-              onClick={() => startRealmTransition('divine')}
             />
 
+            {/* Left Curved Wing Content */}
             <Html
               transform
-              distanceFactor={6.2}
-              position={[-6.2, 0, 0.15]}
+              distanceFactor={9.2}
+              position={[-wingX, 0, wingZ]}
+              rotation={[0, WING_ANGLE, 0]}
               style={{ pointerEvents: 'auto' }}
             >
-              <button
+              <div
                 id="dashboard-divine-panel"
-                type="button"
+                role="button"
+                tabIndex={0}
                 onMouseEnter={() => setHoveredDashboardRealm('divine')}
-                onClick={() => startRealmTransition('divine')}
-                className="w-[330px] text-left select-none space-y-2 cursor-pointer bg-transparent border-0"
+                onDoubleClick={() => handleRealmDoubleClick('divine')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') startRealmTransition('divine')
+                }}
+                className="w-[360px] text-left select-none space-y-2.5 cursor-grab active:cursor-grabbing"
               >
                 <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.26em] uppercase text-[#B5830E]">
                   <Sun className="h-4 w-4" />
@@ -448,20 +508,26 @@ export function DashboardPortal3D() {
                     ? 'Arahkan ke atas — Kuil fajar emas, cahaya mentari pagi & pesona ceria sang Dewi.'
                     : 'Aim upward — Golden dawn temple, morning sunlight & radiant goddess warmth.'}
                 </p>
-              </button>
+              </div>
             </Html>
 
+            {/* Right Curved Wing Content */}
             <Html
               transform
-              distanceFactor={6.2}
-              position={[6.2, 0, 0.15]}
+              distanceFactor={9.2}
+              position={[wingX, 0, wingZ]}
+              rotation={[0, -WING_ANGLE, 0]}
               style={{ pointerEvents: 'auto' }}
             >
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
                 onMouseEnter={() => setHoveredDashboardRealm('divine')}
-                onClick={() => startRealmTransition('divine')}
-                className="w-[310px] text-right select-none space-y-2 cursor-pointer bg-transparent border-0"
+                onDoubleClick={() => handleRealmDoubleClick('divine')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') startRealmTransition('divine')
+                }}
+                className="w-[340px] text-right select-none space-y-2.5 cursor-grab active:cursor-grabbing"
               >
                 <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#9A6B12]">
                   SACRED TEMPLE · SUNLIGHT
@@ -472,74 +538,103 @@ export function DashboardPortal3D() {
                     : 'Pearl-white silk, sheer golden drape & solar ornaments.'}
                 </p>
                 <p className="font-display text-sm font-bold tracking-[0.22em] uppercase text-[#B5830E] pt-1">
-                  {lang === 'id' ? 'Klik Masuk Divine →' : 'Click to Enter Divine →'}
+                  {lang === 'id' ? 'Klik 2x Masuk Divine →' : 'Double-Click to Enter Divine →'}
                 </p>
-              </button>
+              </div>
             </Html>
           </group>
 
-          {/* Wide 3D Luminous Horizon Hairline Divider */}
-          <mesh position={[0, 1.72, -11.2]}>
-            <planeGeometry args={[20.2, 0.032]} />
+          {/* Curved 180° Eye-Level Luminous Horizon Divider */}
+          <mesh position={[0, 1.75, 0]}>
+            <cylinderGeometry args={[ARC_RADIUS - 0.25, ARC_RADIUS - 0.25, 0.045, 72, 1, true, HALF_PI, Math.PI]} />
             <meshBasicMaterial
               color={hoveredRealm === 'divine' ? '#D4AF37' : '#5CEEFF'}
               transparent
-              opacity={0.78}
+              opacity={0.82}
+              side={THREE.BackSide}
             />
           </mesh>
 
-          {/* LOWER 3D FLOATING SELECTION: MODE TWILIGHT */}
+          {/* LOWER CONCAVE 180° SEMI-CIRCLE BAND: MODE TWILIGHT */}
           <group
             ref={twilightGroupRef}
-            position={[0, -0.7, -11.4]}
+            position={[0, -1.45, 0]}
             onPointerOver={(e) => {
               e.stopPropagation()
               setHoveredDashboardRealm('twilight')
-              document.body.style.cursor = 'pointer'
+              document.body.style.cursor = 'grab'
             }}
             onPointerOut={() => {
               document.body.style.cursor = 'auto'
             }}
-            onClick={(e) => {
+            onDoubleClick={(e) => {
               e.stopPropagation()
-              startRealmTransition('twilight')
+              handleRealmDoubleClick('twilight')
             }}
           >
-            <mesh position={[0, 0, -0.45]}>
-              <planeGeometry args={[19.5, 4.25]} />
+            {/* Full 180° Concave Moonlit Obsidian Backdrop */}
+            <mesh>
+              <cylinderGeometry args={[ARC_RADIUS, ARC_RADIUS, 5.4, 72, 1, true, HALF_PI, Math.PI]} />
               <meshBasicMaterial
                 color="#14182B"
                 transparent
-                opacity={hoveredRealm === 'twilight' ? 0.58 : 0.36}
+                opacity={hoveredRealm === 'twilight' ? 0.56 : 0.34}
+                side={THREE.BackSide}
                 depthWrite={false}
               />
             </mesh>
 
+            {/* Subtle Curved Cyan/Magenta Top & Bottom Hairline Borders */}
+            <mesh position={[0, 2.7, 0]}>
+              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.045, 72, 1, true, HALF_PI, Math.PI]} />
+              <meshBasicMaterial
+                color="#5CEEFF"
+                transparent
+                opacity={hoveredRealm === 'twilight' ? 0.85 : 0.38}
+                side={THREE.BackSide}
+              />
+            </mesh>
+            <mesh position={[0, -2.7, 0]}>
+              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.045, 72, 1, true, HALF_PI, Math.PI]} />
+              <meshBasicMaterial
+                color="#FF4D9A"
+                transparent
+                opacity={hoveredRealm === 'twilight' ? 0.72 : 0.32}
+                side={THREE.BackSide}
+              />
+            </mesh>
+
+            {/* Center Character Depth Plane on the Concave Arc */}
             <CharacterDepthPlane
               assetPath={twilightIdle.path}
               realm="twilight"
               title={twilightIdle.title}
               subtitle={twilightIdle.subtitle}
-              width={6.4}
-              height={3.6}
-              position={[0, 0, 0]}
-              parallaxStrength={0.14}
+              width={8.2}
+              height={4.6}
+              position={[0, 0, -CONTENT_RADIUS]}
+              parallaxStrength={0.12}
               breathingAmplitude={0.04}
-              onClick={() => startRealmTransition('twilight')}
             />
 
+            {/* Left Curved Wing Content */}
             <Html
               transform
-              distanceFactor={6.2}
-              position={[-6.2, 0, 0.15]}
+              distanceFactor={9.2}
+              position={[-wingX, 0, wingZ]}
+              rotation={[0, WING_ANGLE, 0]}
               style={{ pointerEvents: 'auto' }}
             >
-              <button
+              <div
                 id="dashboard-twilight-panel"
-                type="button"
+                role="button"
+                tabIndex={0}
                 onMouseEnter={() => setHoveredDashboardRealm('twilight')}
-                onClick={() => startRealmTransition('twilight')}
-                className="w-[330px] text-left select-none space-y-2 cursor-pointer bg-transparent border-0"
+                onDoubleClick={() => handleRealmDoubleClick('twilight')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') startRealmTransition('twilight')
+                }}
+                className="w-[360px] text-left select-none space-y-2.5 cursor-grab active:cursor-grabbing"
               >
                 <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.26em] uppercase text-[#5CEEFF]">
                   <Moon className="h-4 w-4 text-[#FF4D9A]" />
@@ -553,20 +648,26 @@ export function DashboardPortal3D() {
                     ? 'Arahkan ke bawah — Langit malam berbintang cerah, obsidian & sisi corrupted berani.'
                     : 'Aim downward — Luminous starry night, obsidian ruins & bold corrupted charisma.'}
                 </p>
-              </button>
+              </div>
             </Html>
 
+            {/* Right Curved Wing Content */}
             <Html
               transform
-              distanceFactor={6.2}
-              position={[6.2, 0, 0.15]}
+              distanceFactor={9.2}
+              position={[wingX, 0, wingZ]}
+              rotation={[0, -WING_ANGLE, 0]}
               style={{ pointerEvents: 'auto' }}
             >
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
                 onMouseEnter={() => setHoveredDashboardRealm('twilight')}
-                onClick={() => startRealmTransition('twilight')}
-                className="w-[310px] text-right select-none space-y-2 cursor-pointer bg-transparent border-0"
+                onDoubleClick={() => handleRealmDoubleClick('twilight')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') startRealmTransition('twilight')
+                }}
+                className="w-[340px] text-right select-none space-y-2.5 cursor-grab active:cursor-grabbing"
               >
                 <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#FF4D9A]">
                   CORRUPTED RUINS · ECLIPSE
@@ -577,9 +678,9 @@ export function DashboardPortal3D() {
                     : 'Tattered obsidian gown, antique gold chains & violet mist.'}
                 </p>
                 <p className="font-display text-sm font-bold tracking-[0.22em] uppercase text-[#5CEEFF] pt-1">
-                  {lang === 'id' ? 'Klik Masuk Twilight →' : 'Click to Enter Twilight →'}
+                  {lang === 'id' ? 'Klik 2x Masuk Twilight →' : 'Double-Click to Enter Twilight →'}
                 </p>
-              </button>
+              </div>
             </Html>
           </group>
         </>

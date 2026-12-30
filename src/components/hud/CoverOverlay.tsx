@@ -20,7 +20,17 @@ export function CoverOverlay() {
   const toggleLang = useAppStore((s) => s.toggleLang)
   const [showSensPanel, setShowSensPanel] = useState(false)
   const [hoverSensBtn, setHoverSensBtn] = useState(false)
+  const [showFrontLabel, setShowFrontLabel] = useState(false)
   const sensWrapperRef = useRef<HTMLDivElement>(null)
+  const frontLabelTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (frontLabelTimerRef.current !== null) {
+        window.clearTimeout(frontLabelTimerRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     if (!showSensPanel) return
@@ -46,6 +56,14 @@ export function CoverOverlay() {
 
   const resetFrontView = () => {
     window.dispatchEvent(new CustomEvent('nephthya:reset-cover-view'))
+    setShowFrontLabel(true)
+    if (frontLabelTimerRef.current !== null) {
+      window.clearTimeout(frontLabelTimerRef.current)
+    }
+    frontLabelTimerRef.current = window.setTimeout(() => {
+      setShowFrontLabel(false)
+      frontLabelTimerRef.current = null
+    }, 1800)
   }
 
   return (
@@ -147,10 +165,15 @@ export function CoverOverlay() {
             id="cover-reset-view-btn"
             type="button"
             onClick={resetFrontView}
-            className="editorial-cta text-xs"
+            aria-label={lang === 'id' ? 'Pandangan Depan' : 'Front View'}
+            className="editorial-cta text-xs transition-all duration-200"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>{lang === 'id' ? 'Pandangan Depan' : 'Front View'}</span>
+            <RotateCcw className="h-4 w-4 shrink-0" />
+            {showFrontLabel && (
+              <span className="whitespace-nowrap">
+                {lang === 'id' ? 'Pandangan Depan' : 'Front View'}
+              </span>
+            )}
           </button>
 
           <button

@@ -94,31 +94,52 @@ export function DashboardSplitUI() {
         {showInfo && (
           <div
             role="tooltip"
-            className="absolute right-0 mt-2.5 w-72 rounded-xl px-4 py-3 shadow-2xl backdrop-blur-md transition-all duration-200"
+            className="absolute right-0 mt-2.5 w-72 rounded-xl px-4 py-3.5 shadow-2xl backdrop-blur-md transition-all duration-200 space-y-2.5"
             style={{
               background: isBright
-                ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.96), rgba(252, 236, 198, 0.92))'
-                : 'linear-gradient(145deg, rgba(16, 20, 38, 0.94), rgba(10, 12, 24, 0.92))',
+                ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.96), rgba(252, 236, 198, 0.93))'
+                : 'linear-gradient(145deg, rgba(16, 20, 38, 0.95), rgba(10, 12, 24, 0.93))',
               border: isBright
-                ? '1px solid rgba(184, 131, 20, 0.38)'
-                : '1px solid rgba(92, 238, 255, 0.32)',
+                ? '1px solid rgba(184, 131, 20, 0.42)'
+                : '1px solid rgba(92, 238, 255, 0.36)',
               color: isBright ? '#2A1C13' : '#F8FAFF',
             }}
           >
             <p
-              className="font-display text-[10px] font-bold tracking-[0.2em] uppercase"
+              className="font-display text-[10px] font-bold tracking-[0.22em] uppercase"
               style={{ color: isBright ? '#9A6B12' : '#5CEEFF' }}
             >
               {lang === 'id' ? 'Panduan Portal Dual-Realm' : 'Dual-Realm Portal Guide'}
             </p>
-            <p
-              className="mt-1.5 text-[11px] leading-relaxed"
+            <ul
+              className="space-y-1.5 text-[11px] leading-relaxed"
               style={{ color: isBright ? '#4E3624' : '#CFD7EC' }}
             >
-              {lang === 'id'
-                ? 'Arahkan kursor ke atas (Divine) atau ke bawah (Twilight), seret kiri/kanan (±90°) untuk menoleh, lalu klik untuk masuk.'
-                : 'Aim cursor up (Divine) or down (Twilight), drag left/right (±90°) to pan, then click to enter.'}
-            </p>
+              <li className="flex items-start gap-2">
+                <span className="font-bold shrink-0" style={{ color: isBright ? '#B5830E' : '#5CEEFF' }}>↑↓</span>
+                <span>
+                  {lang === 'id'
+                    ? 'Arahkan ke atas (Divine) atau bawah (Twilight).'
+                    : 'Aim up (Divine) or down (Twilight).'}
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="font-bold shrink-0" style={{ color: isBright ? '#B5830E' : '#5CEEFF' }}>↔</span>
+                <span>
+                  {lang === 'id'
+                    ? 'Seret kiri / kanan (±90°) untuk menoleh lengkungan.'
+                    : 'Drag left / right (±90°) to pan the curved arc.'}
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="font-bold shrink-0" style={{ color: isBright ? '#B5830E' : '#FF4D9A' }}>2×</span>
+                <span>
+                  {lang === 'id'
+                    ? 'Klik 2 kali pada papan tema untuk masuk ke realm.'
+                    : 'Double-click a theme board to enter the realm.'}
+                </span>
+              </li>
+            </ul>
           </div>
         )}
       </div>
