@@ -1,91 +1,62 @@
-import { ArrowRight, Compass } from 'lucide-react'
+import { Compass, RotateCcw } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 
+/**
+ * Minimalist peripheral HUD for COVER_360:
+ * All primary Cover identity & hero explanation now float inside 3D world space
+ * right beside the main Cover character (`Cover360Scene.tsx`) rather than sticking to screen.
+ */
 export function CoverOverlay() {
   const phase = useAppStore((s) => s.phase)
   const lang = useAppStore((s) => s.lang)
   const toggleLang = useAppStore((s) => s.toggleLang)
-  const setPhase = useAppStore((s) => s.setPhase)
-  const biodata = useAppStore((s) => s.data.biodata)
 
   if (phase !== 'COVER_360') return null
 
+  const resetFrontView = () => {
+    window.dispatchEvent(new CustomEvent('nephthya:reset-cover-view'))
+  }
+
   return (
-    <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-6 sm:p-10 select-none">
-      {/* Top Bar: Minimalist Brand & Language Switch */}
+    <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-5 sm:p-8 select-none">
+      {/* Top Peripheral Controls: Reset Front View & Language Toggle */}
       <div className="flex items-center justify-between">
-        <div>
-          <p className="borderless-eyebrow text-[#F6D365]">NEPHTHYA ANYA CH. [ UVER ID ]</p>
-          <p className="text-[11px] tracking-[0.2em] uppercase text-[#9E93B8] mt-0.5">
-            {lang === 'id' ? 'BERANDA SPASIAL 360°' : '360° SPATIAL ENTRANCE'}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={toggleLang}
-          className="pointer-events-auto editorial-cta text-xs text-[#F4F0FA]"
-        >
-          {lang.toUpperCase()}
-        </button>
-      </div>
-
-      {/* Left-Side Borderless Identity & CTA to Dashboard Portal */}
-      <div className="max-w-md space-y-5 my-auto">
-        <p className="borderless-eyebrow text-[#00F0FF]">
-          UVER ID · 3RD GENERATION · ☀️☥
+        <p className="borderless-eyebrow text-[10px] text-[#7A520B]">
+          ☥ NEPHTHYA ANYA · 360° GOLDEN OASIS
         </p>
 
-        <h1 className="borderless-heading text-4xl sm:text-5xl font-bold text-[#F4F0FA]">
-          Nephthya
-          <br />
-          Anya
-        </h1>
-
-        <div className="hairline-rule w-48" />
-
-        <p className="borderless-body text-sm sm:text-[15px] text-[#E8E2F4]">
-          {biodata?.intro.summary[lang] ??
-            "Twilight's Shroud of The Endless Sky — Nephthya Anya, UVER ID 3rd Generation VTuber."}
-        </p>
-
-        <div className="flex items-center gap-7 pt-1">
-          {(biodata?.stats ?? []).map((st) => (
-            <div key={st.key}>
-              <div className="borderless-eyebrow text-[10px] text-[#F6D365]">{st.label[lang]}</div>
-              <div className="font-display text-base font-semibold text-[#F4F0FA] mt-0.5">
-                {st.value[lang]}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="pt-3">
+        <div className="pointer-events-auto flex items-center gap-5">
           <button
-            id="enter-dashboard-btn"
+            id="cover-reset-view-btn"
             type="button"
-            onClick={() => setPhase('DASHBOARD_PORTAL')}
-            className="pointer-events-auto editorial-cta text-sm text-[#F6D365]"
+            onClick={resetFrontView}
+            className="editorial-cta text-xs"
           >
-            <span>
-              {lang === 'id' ? 'Masuk ke Portal Dual-Realm' : 'Enter Dual-Realm Portal'}
-            </span>
-            <ArrowRight className="h-4 w-4" />
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>{lang === 'id' ? 'Pandangan Depan' : 'Front View'}</span>
+          </button>
+
+          <button
+            id="cover-lang-toggle"
+            type="button"
+            onClick={toggleLang}
+            className="editorial-cta text-xs"
+          >
+            {lang.toUpperCase()}
           </button>
         </div>
       </div>
 
-      {/* Bottom 360° Free-Look Guide */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#B9AFCE]">
-        <div className="inline-flex items-center gap-2 tracking-[0.18em] uppercase">
-          <Compass className="h-4 w-4 text-[#00F0FF]" />
+      {/* Bottom Subtle Interaction Hint (leaves room on left for AudioToggle) */}
+      <div className="flex flex-wrap items-center justify-end gap-4 text-[11px] text-[#5C3F14]">
+        <div className="inline-flex items-center gap-2 tracking-[0.16em] uppercase">
+          <Compass className="h-3.5 w-3.5 text-[#B5830E]" />
           <span>
             {lang === 'id'
-              ? 'Seret layar 360° untuk melihat 20 foto kasual · Klik foto untuk Lightbox 2K'
-              : 'Drag 360° to explore 20 casual CGI frames · Click any frame for 2K Lightbox'}
+              ? 'Gerakkan kursor ke kiri/kanan untuk memutar 360° · Gulir ke bawah untuk masuk Mode Dashboard'
+              : 'Move cursor left/right to rotate 360° · Scroll down to enter Dashboard Mode'}
           </span>
         </div>
-        <span className="tracking-[0.22em] uppercase text-[#F6D365]/80">FASE 01 / 02</span>
       </div>
     </div>
   )

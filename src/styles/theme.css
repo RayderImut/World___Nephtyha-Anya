@@ -4,31 +4,31 @@
 
 :root,
 :root[data-theme='divine'] {
-  --realm-bg: #fff4eb;
-  --realm-bg-deep: #fad6c8;
-  --realm-surface: rgba(255, 250, 245, 0.42);
-  --realm-ink: #2c1e16;
-  --realm-muted: #8c6d46;
-  --realm-accent: #d4af37;
-  --realm-accent-2: #3fe0d0;
-  --realm-accent-glow: rgba(212, 175, 55, 0.45);
-  --realm-hairline: rgba(140, 109, 70, 0.34);
-  --realm-shadow: 0 2px 18px rgba(255, 244, 235, 0.85), 0 1px 4px rgba(44, 30, 22, 0.18);
-  --realm-heading-shadow: 0 4px 28px rgba(255, 244, 235, 0.92), 0 1px 2px rgba(44, 30, 22, 0.22);
+  --realm-bg: #f0d9b5;
+  --realm-bg-deep: #e8b882;
+  --realm-surface: rgba(248, 239, 224, 0.52);
+  --realm-ink: #2a1c13;
+  --realm-muted: #6e502b;
+  --realm-accent: #b88314;
+  --realm-accent-2: #1f9d90;
+  --realm-accent-glow: rgba(212, 175, 55, 0.42);
+  --realm-hairline: rgba(122, 86, 36, 0.36);
+  --realm-shadow: 0 2px 14px rgba(252, 242, 222, 0.78), 0 1px 3px rgba(42, 28, 19, 0.16);
+  --realm-heading-shadow: 0 3px 20px rgba(252, 242, 222, 0.85), 0 1px 2px rgba(42, 28, 19, 0.2);
 }
 
 :root[data-theme='twilight'] {
-  --realm-bg: #05040a;
-  --realm-bg-deep: #0e0a1a;
-  --realm-surface: rgba(10, 7, 20, 0.46);
-  --realm-ink: #f4f0fa;
-  --realm-muted: #9e93b8;
-  --realm-accent: #00f0ff;
-  --realm-accent-2: #ff2a85;
-  --realm-accent-glow: rgba(0, 240, 255, 0.42);
-  --realm-hairline: rgba(0, 240, 255, 0.28);
-  --realm-shadow: 0 2px 22px rgba(5, 4, 10, 0.95), 0 0 14px rgba(123, 44, 191, 0.35);
-  --realm-heading-shadow: 0 4px 32px rgba(5, 4, 10, 0.98), 0 0 20px rgba(0, 240, 255, 0.24);
+  --realm-bg: #1e2336;
+  --realm-bg-deep: #141826;
+  --realm-surface: rgba(24, 29, 46, 0.56);
+  --realm-ink: #f8faff;
+  --realm-muted: #d0d8ea;
+  --realm-accent: #5ceeff;
+  --realm-accent-2: #ff4d9a;
+  --realm-accent-glow: rgba(92, 238, 255, 0.42);
+  --realm-hairline: rgba(148, 226, 255, 0.34);
+  --realm-shadow: 0 2px 18px rgba(14, 17, 28, 0.88), 0 1px 4px rgba(10, 12, 20, 0.75);
+  --realm-heading-shadow: 0 4px 26px rgba(12, 15, 26, 0.92), 0 0 18px rgba(92, 238, 255, 0.24);
 }
 
 @layer base {
@@ -105,46 +105,48 @@
   opacity: 0.72;
 }
 
-/* Frameless Editorial Action Link / Button */
-.editorial-cta {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.55rem 0.25rem;
-  font-family: 'Cinzel', serif;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--realm-ink);
-  text-shadow: var(--realm-shadow);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: color 0.28s ease, transform 0.28s ease, letter-spacing 0.28s ease;
-}
+@layer components {
+  /* Frameless Editorial Action Link / Button */
+  .editorial-cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.25rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--realm-ink);
+    text-shadow: var(--realm-shadow);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 0.28s ease, transform 0.28s ease, letter-spacing 0.28s ease;
+  }
 
-.editorial-cta::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(90deg, var(--realm-accent), var(--realm-accent-2));
-  transform: scaleX(0.45);
-  transform-origin: left center;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
+  .editorial-cta::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--realm-accent), var(--realm-accent-2));
+    transform: scaleX(0.45);
+    transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-.editorial-cta:hover {
-  color: var(--realm-accent);
-  letter-spacing: 0.26em;
-}
+  .editorial-cta:hover {
+    color: var(--realm-accent);
+    letter-spacing: 0.26em;
+  }
 
-.editorial-cta:hover::after {
-  transform: scaleX(1);
+  .editorial-cta:hover::after {
+    transform: scaleX(1);
+  }
 }
 
 /* Subtle glassmorphic portrait holder reserved exclusively for Pos 01 Card Holder */

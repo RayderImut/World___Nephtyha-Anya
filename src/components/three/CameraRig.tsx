@@ -13,14 +13,15 @@ import {
 
 gsap.registerPlugin(ScrollTrigger)
 
+const HALF_PI = Math.PI / 2
+
 /**
  * Dual-Curve CameraRig (Active during SPATIAL_TOUR):
  * - Drives smooth inertial scroll via Lenis + GSAP ScrollTrigger over `#spatial-scroll-spacer`.
  * - Maps scroll progress [0..1) cleanly onto either `divineCameraCurve` or `twilightCameraCurve`.
- * - Preserves exact progress `t` when FloatingEclipseSwitch swaps realms mid-tour.
- * - Locks Lenis (`lenis.stop()`) and runs cinematic GSAP forward/backward transitions
- *   when entering or exiting Pos 04 Reflective Chamber (`isInsidePos04`).
- * - Supports seamless infinite loop across Pos 07 -> Pos 00 without page reload.
+ * - At Pos 02 (Lore & Concave Hall of Costumes) and inside Pos 04 Chamber, grants full ±90°
+ *   (-PI/2 to +PI/2) left/right head-turn freedom via cursor movement or drag, recentering
+ *   smoothly when scrolling to another station.
  */
 export function CameraRig() {
   const { camera, size } = useThree()
@@ -40,6 +41,14 @@ export function CameraRig() {
   const prevRealmRef = useRef(activeRealm)
   const snapNextFrameRef = useRef(false)
 
+  // ±90° Free-look yaw state (active at Pos 02 Concave Hall & Pos 04 Interior)
+  const freeYawRef = useRef(0)
+  const targetFreeYawRef = useRef(0)
+  const isDraggingLookRef = useRef(false)
+  const lastPointerXRef = useRef(0)
+  const cursorNormXRef = useRef(0)
+  const cursorActiveRef = useRef(false)
+
   const desiredPosRef = useRef(new THREE.Vector3())
   const desiredQuatRef = useRef(new THREE.Quaternion())
   const offsetQuatRef = useRef(new THREE.Quaternion())
@@ -57,6 +66,63 @@ export function CameraRig() {
     }
   }, [camera, size.width, size.height])
 
+  // Pointer & drag listeners for ±90° station head-turn
+  useEffect(() => {
+    if (phase !== 'SPATIAL_TOUR') return
+
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null
+      if (target?.closest('button, a, input')) return
+      isDraggingLookRef.current = true
+      lastPointerXRef.current = e.clientX
+    }
+
+    const onPointerMove = (e: PointerEvent) => {
+      cursorNormXRef.current = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1
+      cursorActiveRef.current = true
+
+      if (!isDraggingLookRef.current) return
+      const st = useAppStore.getState()
+      if (st.currentPos !== 2 && !st.isInsidePos04) return
+
+      const dx = e.clientX - lastPointerXRef.current
+      lastPointerXRef.current = e.clientX
+      if (st.isInsidePos04) {
+        // Full 360° free-look rotation when inside Pos 04 Chamber
+        targetFreeYawRef.current += dx * 0.0058
+      } else {
+        targetFreeYawRef.current = THREE.MathUtils.clamp(
+          targetFreeYawRef.current + dx * 0.0055,
+          -HALF_PI,
+          HALF_PI
+        )
+      }
+    }
+
+    const onPointerUp = () => {
+      isDraggingLookRef.current = false
+    }
+
+    const onMouseLeave = () => {
+      isDraggingLookRef.current = false
+      cursorActiveRef.current = false
+    }
+
+    window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('pointercancel', onPointerUp)
+    window.addEventListener('mouseleave', onMouseLeave)
+
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onPointerUp)
+      window.removeEventListener('mouseleave', onMouseLeave)
+    }
+  }, [phase])
+
   // Initialize Lenis + GSAP ScrollTrigger during SPATIAL_TOUR
   useEffect(() => {
     if (phase !== 'SPATIAL_TOUR') return
@@ -64,6 +130,8 @@ export function CameraRig() {
     window.scrollTo(0, 0)
     rawProgressRef.current = 0
     smoothProgressRef.current = 0
+    freeYawRef.current = 0
+    targetFreeYawRef.current = 0
 
     const lenis = new Lenis({
       duration: 1.35,
@@ -139,6 +207,7 @@ export function CameraRig() {
     const lenis = lenisRef.current
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
 
+    targetFreeYawRef.current = 0
     rawProgressRef.current = targetT
     if (lenis) {
       lenis.start()
@@ -164,6 +233,7 @@ export function CameraRig() {
     let diff = rawProgressRef.current - smoothProgressRef.current
     if (diff > 0.5) diff -= 1
     if (diff < -0.5) diff += 1
+    const scrollVel = Math.abs(diff)
     smoothProgressRef.current = ((smoothProgressRef.current + diff * (1 - Math.exp(-6.5 * dt))) % 1 + 1) % 1
 
     const sample = sampleCameraState(
@@ -182,11 +252,35 @@ export function CameraRig() {
       desiredQuatRef.current.identity()
     }
 
-    // Gentle cursor look-around parallax
-    const parallaxScale = blend > 0.5 ? 0.12 : 0.05
+    // Full 360° Look inside Pos 04 Chamber; ±90° Look at Pos 02 Concave Hall
+    const isInsideChamber = blend > 0.6
+    const isPos02Look = sample.nearestPos === 2 && scrollVel < 0.018
+
+    if (isInsideChamber || isPos02Look) {
+      if (cursorActiveRef.current && !isDraggingLookRef.current) {
+        const nx = cursorNormXRef.current
+        const deadzone = 0.24
+        if (Math.abs(nx) > deadzone) {
+          const speed = Math.pow((Math.abs(nx) - deadzone) / (1 - deadzone), 1.3) * 1.55
+          const nextYaw = targetFreeYawRef.current - Math.sign(nx) * speed * dt
+          targetFreeYawRef.current = isInsideChamber
+            ? nextYaw
+            : THREE.MathUtils.clamp(nextYaw, -HALF_PI, HALF_PI)
+        }
+      }
+    } else {
+      // Smoothly recenter forward as soon as the user exits Pos 04 or scrolls away from Pos 02
+      const twoPi = Math.PI * 2
+      targetFreeYawRef.current = targetFreeYawRef.current % twoPi
+      targetFreeYawRef.current = THREE.MathUtils.damp(targetFreeYawRef.current, 0, 7.5, dt)
+    }
+
+    freeYawRef.current = THREE.MathUtils.damp(freeYawRef.current, targetFreeYawRef.current, 6.2, dt)
+
+    const parallaxScale = blend > 0.5 ? 0.08 : 0.045
     scratchEulerRef.current.set(
       state.pointer.y * parallaxScale * 0.65,
-      -state.pointer.x * parallaxScale,
+      freeYawRef.current - state.pointer.x * parallaxScale,
       0,
       'YXZ'
     )

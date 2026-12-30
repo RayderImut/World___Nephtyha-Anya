@@ -130,6 +130,7 @@ interface AppState {
   data: SiteDataset
 
   setPhase: (phase: AppPhase) => void
+  returnToDashboardPortal: () => void
   setLoadProgress: (progress: number) => void
   setHoveredDashboardRealm: (realm: RealmMode | null) => void
   startRealmTransition: (realm: RealmMode) => void
@@ -207,6 +208,22 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   setPhase: (phase) => set({ phase }),
+  returnToDashboardPortal: () => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo(0, 0)
+    }
+    set({
+      phase: 'DASHBOARD_PORTAL',
+      hoveredDashboardRealm: null,
+      isInsidePos04: false,
+      pos04ChamberBlend: 0,
+      activeVideo: null,
+      lightboxItem: null,
+      transitionProgress: 0,
+      scrollProgress: 0,
+      currentPos: 0,
+    })
+  },
   setLoadProgress: (loadProgress) => set({ loadProgress }),
   setHoveredDashboardRealm: (hoveredDashboardRealm) => set({ hoveredDashboardRealm }),
 

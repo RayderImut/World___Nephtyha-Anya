@@ -64,19 +64,22 @@ export function Pos00Welcome() {
         breathingAmplitude={0.07}
       />
 
-      {/* Surrounding 360° Casual Photo Ring */}
-      <group ref={ringRef} position={[0, 0.5, 0]}>
+      {/* Surrounding 360° Casual Photo Ring (Sides & Back around Pos 00 Camera — Clear Front Stage) */}
+      <group ref={ringRef} position={[0, 0.5, 12.5]}>
         {ringItems.map((item, idx) => {
-          const angle = (idx / ringItems.length) * Math.PI * 2
+          const startAngle = 1.08
+          const endAngle = Math.PI * 2 - 1.08
+          const ratio = ringItems.length > 1 ? idx / (ringItems.length - 1) : 0
+          const angle = startAngle + ratio * (endAngle - startAngle)
           const r = 10.6
           const x = Math.sin(angle) * r
-          const z = Math.cos(angle) * r
+          const z = -Math.cos(angle) * r
           const tex = resolveTexture(item.path, activeRealm, 'card', item.title.en, item.subtitle.en, item.index)
           return (
             <mesh
               key={item.id}
-              position={[x, Math.sin(angle * 2) * 0.55, z]}
-              rotation={[0, angle + Math.PI, 0]}
+              position={[x, Math.sin(angle * 2) * 0.45, z]}
+              rotation={[0, -angle, 0]}
               onClick={(e) => {
                 e.stopPropagation()
                 setLightboxItem({
@@ -91,7 +94,7 @@ export function Pos00Welcome() {
               }}
             >
               <planeGeometry args={[1.45, 1.82]} />
-              <meshBasicMaterial map={tex} side={THREE.DoubleSide} transparent opacity={0.86} toneMapped={false} />
+              <meshBasicMaterial map={tex} side={THREE.DoubleSide} transparent opacity={0.88} toneMapped={false} />
             </mesh>
           )
         })}

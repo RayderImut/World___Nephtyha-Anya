@@ -1,10 +1,11 @@
-import { Compass, Moon, Sun } from 'lucide-react'
+import { Compass, DoorOpen, Moon, Sun } from 'lucide-react'
 import { STATIONS, useAppStore } from '../../store/useAppStore'
 
 /**
- * Top-right Floating Eclipse Switch (Sun/Moon Ankh) during SPATIAL_TOUR:
- * Instantly flips Divine <-> Twilight AT THE SAME POS (including inside Pos 04)
- * with RealmMorphShader radial shockwave, plus compact EN/ID & Dashboard portal links.
+ * Top HUD Bar & Floating Eclipse Switch during SPATIAL_TOUR:
+ * - Exit Door button (`#exit-mode-btn`) right beside the Language translator button (`#tour-lang-toggle`),
+ *   styled identically (`editorial-cta text-xs`), returning cleanly to the Divine / Twilight Dashboard selection.
+ * - Instant Divine <-> Twilight switch AT THE SAME POS (`#floating-eclipse-switch`).
  */
 export function FloatingEclipseSwitch() {
   const phase = useAppStore((s) => s.phase)
@@ -13,7 +14,7 @@ export function FloatingEclipseSwitch() {
   const lang = useAppStore((s) => s.lang)
   const triggerInstantRealmSwitch = useAppStore((s) => s.triggerInstantRealmSwitch)
   const toggleLang = useAppStore((s) => s.toggleLang)
-  const setPhase = useAppStore((s) => s.setPhase)
+  const returnToDashboardPortal = useAppStore((s) => s.returnToDashboardPortal)
 
   if (phase !== 'SPATIAL_TOUR') return null
 
@@ -21,12 +22,12 @@ export function FloatingEclipseSwitch() {
   const station = STATIONS[currentPos]
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between px-5 sm:px-8 py-5 select-none">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-wrap items-start justify-between gap-3 px-5 sm:px-8 py-5 select-none">
       {/* Top-Left Minimalist Spatial Breadcrumb */}
       <div className="pointer-events-auto space-y-0.5">
         <button
           type="button"
-          onClick={() => setPhase('DASHBOARD_PORTAL')}
+          onClick={returnToDashboardPortal}
           className="inline-flex items-center gap-2 borderless-eyebrow text-[10px] hover:opacity-100 opacity-90 transition-opacity"
         >
           <Compass className="h-3.5 w-3.5" />
@@ -37,12 +38,33 @@ export function FloatingEclipseSwitch() {
         </p>
       </div>
 
-      {/* Top-Right Controls: Lang + Sun/Moon Ankh Floating Eclipse Switch */}
-      <div className="pointer-events-auto flex items-center gap-5">
+      {/* Top-Right Controls: Exit Door (beside ID/EN translator) + ID/EN + Divine/Twilight Switch */}
+      <div className="pointer-events-auto flex items-center gap-4 sm:gap-6">
+        <button
+          id="exit-mode-btn"
+          type="button"
+          onClick={returnToDashboardPortal}
+          title={
+            lang === 'id'
+              ? 'Keluar ke pemilihan Mode Divine / Twilight'
+              : 'Exit to Divine / Twilight Mode Selection'
+          }
+          aria-label={
+            lang === 'id'
+              ? 'Keluar ke pemilihan Mode Divine atau Twilight'
+              : 'Exit to Divine or Twilight Mode Selection'
+          }
+          className="editorial-cta text-xs"
+        >
+          <DoorOpen className="h-4 w-4" />
+          <span>{lang === 'id' ? 'KELUAR' : 'EXIT'}</span>
+        </button>
+
         <button
           id="tour-lang-toggle"
           type="button"
           onClick={toggleLang}
+          title={lang === 'id' ? 'Ganti Bahasa (ID / EN)' : 'Switch Language (EN / ID)'}
           className="editorial-cta text-xs"
         >
           {lang.toUpperCase()}
@@ -56,7 +78,7 @@ export function FloatingEclipseSwitch() {
           className="editorial-cta text-xs"
         >
           {isDivine ? (
-            <Sun className="h-4 w-4 text-[#D4AF37]" />
+            <Sun className="h-4 w-4 text-[#C69214]" />
           ) : (
             <Moon className="h-4 w-4 text-[#00F0FF]" />
           )}

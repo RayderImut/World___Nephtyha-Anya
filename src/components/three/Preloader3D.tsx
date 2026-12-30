@@ -6,14 +6,43 @@ import { createAstralParticleMaterial } from '../../shaders/AstralParticleShader
 import { useAppStore } from '../../store/useAppStore'
 import { resolveTexture, SHARED_ASSETS } from '../../utils/AssetRegistry'
 
-const PARTICLE_COUNT = 240
+const PARTICLE_COUNT = 260
+
+const PRELOADER_SKY_VERTEX = /* glsl */ `
+  varying vec3 vLocalDir;
+  void main() {
+    vLocalDir = normalize(position);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
 
 /**
- * Phase 0: Preloader — Dynamic 3D Loading Screen (The Astral Awakening)
- * - Uses THREE.LoadingManager to preload Cover + 20 360° gallery assets (NEVER Pos 04's 100+ images).
- * - Smooth minimum ~2.3s interpolation across 3 stages:
- *   0-35% Awakening -> 35-75% Alignment -> 75-100% Resonance.
- * - Ends with a cinematic top-down drop-in directly into Phase 1 (COVER_360).
+ * Bright, soft, luminous sunrise loading atmosphere:
+ * Pure soft white -> gentle cream yellow -> vivid golden yellow -> sharp-yet-soft warm orange.
+ */
+const PRELOADER_SKY_FRAGMENT = /* glsl */ `
+  varying vec3 vLocalDir;
+  void main() {
+    float y = clamp(vLocalDir.y, -1.0, 1.0);
+
+    vec3 sharpWarmOrange = vec3(0.96, 0.56, 0.24);
+    vec3 vividYellow = vec3(0.98, 0.80, 0.30);
+    vec3 softYellow = vec3(0.99, 0.94, 0.74);
+    vec3 softWhite = vec3(1.0, 0.99, 0.96);
+
+    vec3 col = sharpWarmOrange;
+    col = mix(col, vividYellow, smoothstep(-0.45, -0.05, y));
+    col = mix(col, softYellow, smoothstep(-0.05, 0.22, y));
+    col = mix(col, softWhite, smoothstep(0.22, 0.72, y));
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`
+
+/**
+ * Phase 0: Preloader — Bright Luminous Sunrise Astral Awakening
+ * - Soft white, gentle yellow, vivid yellow, and sharp-yet-soft warm orange atmosphere.
+ * - Preloads Cover + 20 Gallery360 textures (NEVER Pos 04's 100+ images).
  */
 export function Preloader3D() {
   const { camera } = useThree()
@@ -27,7 +56,18 @@ export function Preloader3D() {
   const setPhase = useAppStore((s) => s.setPhase)
   const galleryItems = useAppStore((s) => s.data.gallery360?.items ?? [])
 
-  // Preload Cover & 20 Gallery360 textures via THREE.LoadingManager
+  const skyMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: PRELOADER_SKY_VERTEX,
+        fragmentShader: PRELOADER_SKY_FRAGMENT,
+        side: THREE.BackSide,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    []
+  )
+
   useEffect(() => {
     const manager = new THREE.LoadingManager()
     let realRatio = 1
@@ -39,7 +79,6 @@ export function Preloader3D() {
       realRatio = 1
     }
 
-    // Trigger texture registration for Cover + 20 casual photos (0 404s via AssetRegistry)
     resolveTexture(
       SHARED_ASSETS.cover_main.path,
       'divine',
@@ -50,7 +89,7 @@ export function Preloader3D() {
       manager
     )
     galleryItems.forEach((item) => {
-      resolveTexture(item.path, 'twilight', 'card', item.title.en, item.subtitle.en, item.index, manager)
+      resolveTexture(item.path, 'divine', 'card', item.title.en, item.subtitle.en, item.index, manager)
     })
 
     const startTime = performance.now()
@@ -66,7 +105,6 @@ export function Preloader3D() {
 
       if (combined >= 1 && !dropTriggeredRef.current) {
         dropTriggeredRef.current = true
-        // Top-down drop-in camera animation into Pos Cover
         gsap.to(camera.position, {
           x: 0,
           y: 1.7,
@@ -120,14 +158,15 @@ export function Preloader3D() {
     return geo
   }, [])
 
-  const particleMat = useMemo(() => createAstralParticleMaterial('#F6D365', '#00F0FF', 1.15), [])
+  const particleMat = useMemo(() => createAstralParticleMaterial('#F6C84C', '#F58A2A', 1.15), [])
 
   useEffect(() => {
     return () => {
+      skyMat.dispose()
       particleGeo.dispose()
       particleMat.dispose()
     }
-  }, [particleGeo, particleMat])
+  }, [skyMat, particleGeo, particleMat])
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05)
@@ -165,19 +204,23 @@ export function Preloader3D() {
 
   return (
     <group>
+      {/* Bright Luminous White -> Soft Yellow -> Golden Yellow -> Warm Orange Sky Dome */}
+      <mesh material={skyMat} renderOrder={-10}>
+        <sphereGeometry args={[180, 32, 24]} />
+      </mesh>
+
       <points geometry={particleGeo} material={particleMat} />
 
       <group ref={emblemRef}>
-        {/* Procedural 3D Solar Ring & Ankh Emblem */}
-        {/* Ankh Loop */}
+        {/* Golden Ankh Loop */}
         <mesh position={[0, 0.62, 0]}>
-          <torusGeometry args={[0.38, 0.052, 20, 48]} />
+          <torusGeometry args={[0.38, 0.055, 20, 48]} />
           <meshStandardMaterial
-            color="#F6D365"
-            emissive="#D4AF37"
-            emissiveIntensity={0.85}
-            metalness={0.85}
-            roughness={0.18}
+            color="#E59B1A"
+            emissive="#F5A623"
+            emissiveIntensity={0.45}
+            metalness={0.82}
+            roughness={0.22}
           />
         </mesh>
 
@@ -185,11 +228,11 @@ export function Preloader3D() {
         <mesh position={[0, -0.34, 0]}>
           <cylinderGeometry args={[0.048, 0.036, 1.32, 18]} />
           <meshStandardMaterial
-            color="#F6D365"
-            emissive="#D4AF37"
-            emissiveIntensity={0.7}
-            metalness={0.88}
-            roughness={0.2}
+            color="#D98B14"
+            emissive="#E89A24"
+            emissiveIntensity={0.35}
+            metalness={0.85}
+            roughness={0.22}
           />
         </mesh>
 
@@ -197,35 +240,35 @@ export function Preloader3D() {
         <mesh position={[0, 0.14, 0]} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.042, 0.042, 1.05, 18]} />
           <meshStandardMaterial
-            color="#3FE0D0"
-            emissive="#00F0FF"
-            emissiveIntensity={0.85}
+            color="#F27A21"
+            emissive="#F2852E"
+            emissiveIntensity={0.42}
             metalness={0.75}
-            roughness={0.22}
-          />
-        </mesh>
-
-        {/* Stage 2: Orbiting Hieroglyph Alignment Ring */}
-        <mesh ref={glyphRingRef}>
-          <torusGeometry args={[1.48, 0.022, 16, 72]} />
-          <meshStandardMaterial
-            color="#00F0FF"
-            emissive="#00F0FF"
-            emissiveIntensity={1.1}
-            metalness={0.6}
-            roughness={0.2}
-          />
-        </mesh>
-
-        {/* Outer Resonance Eclipse Ring */}
-        <mesh ref={outerRingRef}>
-          <torusGeometry args={[1.95, 0.016, 16, 84]} />
-          <meshStandardMaterial
-            color="#FF2A85"
-            emissive="#FF2A85"
-            emissiveIntensity={0.95}
-            metalness={0.6}
             roughness={0.25}
+          />
+        </mesh>
+
+        {/* Stage 2: Orbiting Solar Alignment Ring */}
+        <mesh ref={glyphRingRef}>
+          <torusGeometry args={[1.48, 0.024, 16, 72]} />
+          <meshStandardMaterial
+            color="#F59331"
+            emissive="#F59331"
+            emissiveIntensity={0.55}
+            metalness={0.65}
+            roughness={0.24}
+          />
+        </mesh>
+
+        {/* Outer Resonance Ring */}
+        <mesh ref={outerRingRef}>
+          <torusGeometry args={[1.95, 0.018, 16, 84]} />
+          <meshStandardMaterial
+            color="#D4AF37"
+            emissive="#F6C84C"
+            emissiveIntensity={0.48}
+            metalness={0.7}
+            roughness={0.24}
           />
         </mesh>
       </group>

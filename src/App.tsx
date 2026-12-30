@@ -25,17 +25,34 @@ export function App() {
     void loadAllData()
   }, [loadAllData])
 
+  const hoveredDashboardRealm = useAppStore((s) => s.hoveredDashboardRealm)
+
   // Sync HTML data-theme & lang attributes
   useEffect(() => {
+    const visualTheme =
+      phase === 'PRELOADER' || phase === 'COVER_360'
+        ? 'divine'
+        : phase === 'DASHBOARD_PORTAL'
+          ? hoveredDashboardRealm === 'divine'
+            ? 'divine'
+            : 'twilight'
+          : activeRealm
     const root = document.documentElement
-    root.setAttribute('data-theme', activeRealm)
+    root.setAttribute('data-theme', visualTheme)
     root.setAttribute('lang', lang)
     const metaTheme = document.querySelector('meta[name="theme-color"]')
     if (metaTheme) {
-      metaTheme.setAttribute('content', activeRealm === 'divine' ? '#FFF4EB' : '#05040A')
+      metaTheme.setAttribute(
+        'content',
+        phase === 'PRELOADER'
+          ? '#FFF6D6'
+          : visualTheme === 'divine'
+            ? '#F0D9B5'
+            : '#1E2336'
+      )
     }
-    AudioEngine.setRealm(activeRealm)
-  }, [activeRealm, lang])
+    AudioEngine.setRealm(visualTheme)
+  }, [phase, activeRealm, hoveredDashboardRealm, lang])
 
   // Sync AudioEngine mute state
   useEffect(() => {

@@ -40,27 +40,27 @@ export function PreloaderOverlay() {
   return (
     <div className="pointer-events-none fixed inset-0 z-40 flex flex-col items-center justify-between py-12 px-6 select-none">
       <div className="text-center space-y-1.5">
-        <p className="borderless-eyebrow text-[#F6D365]">UVER ID · 3RD GENERATION · ☀️☥</p>
-        <h1 className="borderless-heading text-xl sm:text-2xl font-bold text-[#F4F0FA]">
+        <p className="borderless-eyebrow text-[#A85B0A]">UVER ID · 3RD GENERATION · ☀️☥</p>
+        <h1 className="borderless-heading text-xl sm:text-2xl font-bold text-[#2A1C13]">
           Nephthya Anya
         </h1>
       </div>
 
       <div className="w-full max-w-md text-center space-y-3">
-        <p className="borderless-eyebrow text-[11px] text-[#00F0FF]">{stageLabel}</p>
-        <div className="font-display text-4xl sm:text-5xl font-semibold tracking-[0.18em] text-[#F4F0FA]">
+        <p className="borderless-eyebrow text-[11px] text-[#C9640E]">{stageLabel}</p>
+        <div className="font-display text-4xl sm:text-5xl font-bold tracking-[0.18em] text-[#2A1C13]">
           {String(loadProgress).padStart(2, '0')}%
         </div>
-        <div className="mx-auto h-[1px] w-56 bg-white/15 overflow-hidden">
+        <div className="mx-auto h-[2px] w-56 bg-[#2A1C13]/15 overflow-hidden rounded-full">
           <div
             className="h-full transition-all duration-150"
             style={{
               width: `${loadProgress}%`,
-              background: 'linear-gradient(90deg, #F6D365, #00F0FF, #FF2A85)',
+              background: 'linear-gradient(90deg, #FFFDF7, #F6C84C, #F27D24)',
             }}
           />
         </div>
-        <p className="borderless-serif italic text-sm sm:text-base text-[#C8BFE0] min-h-[24px]">
+        <p className="borderless-serif italic text-sm sm:text-base text-[#5C3A16] min-h-[24px]">
           {LORE_SNIPPETS[lang][snippetIdx]}
         </p>
       </div>

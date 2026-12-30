@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { Html } from '@react-three/drei'
+import { ArrowDown, DoorOpen } from 'lucide-react'
 import * as THREE from 'three'
 import { createEdgeFadeConveyorMaterial } from '../../../shaders/EdgeFadeConveyorShader'
 import { createWaterRippleMaterial } from '../../../shaders/WaterRippleShader'
@@ -9,11 +11,20 @@ import { getFallbackTexture } from '../../../utils/FallbackTexture'
 import { Pos04TexturePool } from '../../../utils/Pos04TexturePool'
 import { StationFocusGroup } from './StationFocusGroup'
 
-const WALL_RADIUS = 15.4
+/**
+ * Concave 180° Panoramic Geometry Constants:
+ * - Strictly concave (-90° Left to +90° Right, NEVER wrapping 360° behind the visitor).
+ * - Positioned spaciously forward ("agak ke depan"):
+ *   Inside chamber, camera is at local z = 0; ARC_CENTER_Z = -4.5 and WALL_RADIUS = 21.5
+ *   places the center front of the concave wall at z = -26.0 and the ±90° flanks at (±21.5, y, -4.5).
+ * - Zero pillars ("batang-batang pilar dihilangkan").
+ */
+const WALL_RADIUS = 21.5
+const ARC_CENTER_Z = -4.5
 const ROW_COUNT = 6
-const OVERHEAD_Y = 6.3
-const FLOOR_Y = -5.5
-const CONVEYOR_SPAN = 34
+const OVERHEAD_Y = 9.8
+const FLOOR_Y = -6.8
+const CONVEYOR_SPAN = 36
 const LOTUS_COUNT = 28
 
 interface CurvedRowProps {
@@ -24,16 +35,19 @@ interface CurvedRowProps {
   onSelect: (item: Pos04SlotItem) => void
 }
 
-function PanoramicCurvedRow({ rowIndex, items, realm, poolVersion, onSelect }: CurvedRowProps) {
+function PanoramicConcaveRow({ rowIndex, items, realm, poolVersion, onSelect }: CurvedRowProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [rowHovered, setRowHovered] = useState(false)
-  const groupRef = useRef<THREE.Group>(null)
-  const angleOffsetRef = useRef(0)
+  const cardRefs = useRef<Array<THREE.Group | null>>([])
+  const matRefs = useRef<Array<THREE.MeshBasicMaterial | null>>([])
+  const phaseRef = useRef(0)
 
-  // Rows 1,3,5 (0,2,4) move right-to-left (-1); Rows 2,4,6 (1,3,5) move left-to-right (+1)
+  // Row 0 is top or bottom: arrange 6 rows cleanly from top to bottom
+  // Rows 1, 3, 5 (rowIndex 0, 2, 4) flow Right -> Left (-1)
+  // Rows 2, 4, 6 (rowIndex 1, 3, 5) flow Left -> Right (+1)
   const direction = rowIndex % 2 === 0 ? -1 : 1
-  const rowY = -3.85 + rowIndex * 1.54
-  const cardArc = (Math.PI * 1.45) / Math.max(items.length, 1)
+  const rowY = 6.4 - rowIndex * 2.42
+  const count = Math.max(items.length, 1)
 
   const placeholderTex = useMemo(
     () =>
@@ -41,59 +55,90 @@ function PanoramicCurvedRow({ rowIndex, items, realm, poolVersion, onSelect }: C
         key: `pos04_loading:${realm}`,
         realm,
         variant: 'pos04',
-        title: realm === 'divine' ? 'Loading Lotus Archive' : 'Loading Obsidian Archive',
-        subtitle: 'POS 04 · LAZY STREAM',
+        title: realm === 'divine' ? 'Lotus Concave Archive' : 'Obsidian Concave Archive',
+        subtitle: 'POS 04 · 180° CONCAVE',
         assetPath: `/public/assets/${realm}/pos04_gallery/`,
-        width: 256,
-        height: 144,
+        width: 384,
+        height: 216,
         seed: rowIndex + 1,
       }),
     [realm, rowIndex]
   )
 
-  // Curved card geometry matching the half-cylinder curvature (faces inward toward camera)
-  const curvedCardGeo = useMemo(() => {
+  // Slightly curved concave card segment facing +Z in local card space (inward toward visitor)
+  const concaveCardGeo = useMemo(() => {
+    const segArc = (Math.PI / count) * 0.86
     const geo = new THREE.CylinderGeometry(
       WALL_RADIUS,
       WALL_RADIUS,
-      1.32,
+      2.12,
       10,
       1,
       true,
-      -cardArc * 0.44,
-      cardArc * 0.88
+      Math.PI - segArc * 0.5,
+      segArc
     )
-    geo.scale(-1, 1, 1) // flip normals inward so texture renders cleanly on interior wall
+    // Shift cylinder surface to local origin z = 0 and flip inward with un-mirrored UVs
+    geo.scale(-1, 1, 1)
+    geo.translate(0, 0, WALL_RADIUS)
+    const uvAttr = geo.attributes.uv
+    if (uvAttr) {
+      for (let i = 0; i < uvAttr.count; i++) {
+        uvAttr.setX(i, 1 - uvAttr.getX(i))
+      }
+      uvAttr.needsUpdate = true
+    }
     return geo
-  }, [cardArc])
+  }, [count])
 
-  useEffect(() => () => curvedCardGeo.dispose(), [curvedCardGeo])
+  useEffect(() => () => concaveCardGeo.dispose(), [concaveCardGeo])
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05)
-    // Hover Slow-Mo when inspecting any card in this row
-    const speed = rowHovered ? 0.032 : 0.145
-    angleOffsetRef.current += dt * speed * direction
-    if (groupRef.current) {
-      groupRef.current.rotation.y = angleOffsetRef.current
+    // Smooth continuous conveyor flow along the strict [-90°, +90°] concave arc
+    const speed = rowHovered ? 0.008 : 0.036
+    phaseRef.current = (phaseRef.current + dt * speed * direction) % 1
+
+    for (let idx = 0; idx < items.length; idx++) {
+      const grp = cardRefs.current[idx]
+      if (!grp) continue
+
+      const u = (((idx / count) + phaseRef.current) % 1 + 1) % 1
+      // Map u in [0, 1) strictly to [-PI/2, +PI/2] (-90° Left to +90° Right)
+      const theta = -Math.PI * 0.5 + u * Math.PI
+      const isHov = hoveredId === items[idx].id
+      const r = isHov ? WALL_RADIUS - 0.85 : WALL_RADIUS
+
+      const x = Math.sin(theta) * r
+      const z = ARC_CENTER_Z - Math.cos(theta) * r
+
+      grp.position.set(x, 0, z)
+      // Face inward directly toward the visitor at (0, y, ARC_CENTER_Z)
+      grp.rotation.set(0, -theta, 0)
+
+      // Smooth fade at extreme ±90° ends so cards wrap seamlessly without popping
+      const edgeFade =
+        THREE.MathUtils.smoothstep(u, 0.0, 0.065) *
+        (1 - THREE.MathUtils.smoothstep(u, 0.935, 1.0))
+      const mat = matRefs.current[idx]
+      if (mat) {
+        mat.opacity = edgeFade
+      }
     }
   })
 
-  // poolVersion triggers re-bind as lazy batches finish loading
   void poolVersion
 
   return (
-    <group ref={groupRef} position={[0, rowY, 0]}>
+    <group position={[0, rowY, 0]}>
       {items.map((item, idx) => {
-        const theta = (idx / items.length) * Math.PI * 2
         const tex = Pos04TexturePool.getTexture(realm, item) ?? placeholderTex
-        const isHovered = hoveredId === item.id
-
         return (
           <group
             key={item.id}
-            rotation={[0, theta, 0]}
-            scale={isHovered ? 0.965 : 1.0}
+            ref={(el) => {
+              cardRefs.current[idx] = el
+            }}
             onPointerOver={(e) => {
               e.stopPropagation()
               setHoveredId(item.id)
@@ -110,9 +155,14 @@ function PanoramicCurvedRow({ rowIndex, items, realm, poolVersion, onSelect }: C
               onSelect(item)
             }}
           >
-            <mesh geometry={curvedCardGeo}>
+            <mesh geometry={concaveCardGeo}>
               <meshBasicMaterial
+                ref={(el) => {
+                  matRefs.current[idx] = el
+                }}
                 map={tex}
+                transparent
+                opacity={1}
                 side={THREE.DoubleSide}
                 toneMapped={false}
               />
@@ -169,9 +219,9 @@ function OverheadConveyorCard({
     () =>
       createEdgeFadeConveyorMaterial(
         tex,
-        0,
+        -12,
         CONVEYOR_SPAN * 0.48,
-        isDivine ? '#D4AF37' : '#00F0FF'
+        isDivine ? '#D4AF37' : '#5CEEFF'
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isDivine]
@@ -183,14 +233,16 @@ function OverheadConveyorCard({
 
   useEffect(() => () => material.dispose(), [material])
 
-  const laneX = (laneIndex - 0.5) * 6.4
+  const laneX = (laneIndex - 0.5) * 7.2
   const spacing = CONVEYOR_SPAN / laneCount
 
   useFrame((state) => {
     if (!meshRef.current) return
     const t = state.clock.getElapsedTime()
-    // Continuous front-to-back motion along +Z -> -Z overhead
-    const rawZ = ((slotInLane * spacing - t * 2.1) % CONVEYOR_SPAN + CONVEYOR_SPAN) % CONVEYOR_SPAN - CONVEYOR_SPAN * 0.5
+    const rawZ =
+      ((slotInLane * spacing - t * 2.1) % CONVEYOR_SPAN + CONVEYOR_SPAN) % CONVEYOR_SPAN -
+      CONVEYOR_SPAN * 0.5 -
+      10
     meshRef.current.position.set(laneX, OVERHEAD_Y, rawZ)
   })
 
@@ -204,23 +256,26 @@ function OverheadConveyorCard({
         onSelect(item)
       }}
     >
-      <planeGeometry args={[5.4, 3.05]} />
+      <planeGeometry args={[6.0, 3.38]} />
     </mesh>
   )
 }
 
 /**
  * POS 04 — The Lotus Reflective Chamber (Divine) / The Obsidian Reflective Chamber (Twilight)
- * - Lazy-loads 100+ unique images via Pos04TexturePool only when near/inside Pos 04.
- * - Structure 1: Massive 180° Semi-Circular 6-Row Panoramic Wall (84 unique slots, alternating L/R).
- * - Structure 2: Flat Overhead Horizontal Image Stream (16 unique slots, front-to-back with EdgeFadeConveyorShader).
- * - Structure 3: Interactive WaterRippleShader floor pool + InstancedMesh lotus petals in Divine.
+ * - Strictly 180° Concave Half-Cylinder Panoramic Wall (-90° Left to +90° Right, NEVER wrapping 360° behind).
+ * - Positioned comfortably forward ("agak ke depan", center front at z = -26.0) with ZERO pillars.
+ * - 6 vertical rows flowing in alternating R->L and L->R directions, facing inward toward the visitor.
+ * - Overhead flat horizontal conveyor stream + interactive WaterRippleShader reflective floor pool.
  */
 export function Pos04ReflectiveChamber() {
   const activeRealm = useAppStore((s) => s.activeRealm)
   const lang = useAppStore((s) => s.lang)
   const currentPos = useAppStore((s) => s.currentPos)
   const isInsidePos04 = useAppStore((s) => s.isInsidePos04)
+  const pos04ChamberBlend = useAppStore((s) => s.pos04ChamberBlend)
+  const enterPos04Chamber = useAppStore((s) => s.enterPos04Chamber)
+  const jumpToPos = useAppStore((s) => s.jumpToPos)
   const galleryData = useAppStore((s) => s.data.pos04Gallery)
   const setLightboxItem = useAppStore((s) => s.setLightboxItem)
 
@@ -229,10 +284,10 @@ export function Pos04ReflectiveChamber() {
   const clockRef = useRef(0)
 
   const isDivine = activeRealm === 'divine'
+  const showGalleryInterior = isInsidePos04 || pos04ChamberBlend > 0.04
   const waterMat = useMemo(() => createWaterRippleMaterial(true), [])
   useEffect(() => () => waterMat.dispose(), [waterMat])
 
-  // Subscribe & lazily activate Pos04TexturePool ONLY near/inside Pos 04
   useEffect(() => {
     const unsub = Pos04TexturePool.subscribe(() => {
       setPoolVersion((v) => v + 1)
@@ -269,13 +324,13 @@ export function Pos04ReflectiveChamber() {
   const lotusSeeds = useMemo(
     () =>
       Array.from({ length: LOTUS_COUNT }, (_, i) => {
-        const a = (i / LOTUS_COUNT) * Math.PI * 2
-        const r = 3.2 + (i % 6) * 1.9
+        const a = -Math.PI * 0.5 + (i / LOTUS_COUNT) * Math.PI
+        const r = 5.0 + (i % 6) * 2.4
         return {
-          x: Math.cos(a) * r,
-          z: Math.sin(a) * r,
+          x: Math.sin(a) * r,
+          z: ARC_CENTER_Z - Math.cos(a) * r,
           phase: i * 0.85,
-          scale: 0.24 + (i % 4) * 0.08,
+          scale: 0.26 + (i % 4) * 0.08,
         }
       }),
     []
@@ -288,7 +343,7 @@ export function Pos04ReflectiveChamber() {
     waterMat.uniforms.uTime.value = elapsed
     waterMat.uniforms.uIsDivine.value = isDivine ? 1.0 : 0.0
 
-    if (lotusRef.current && isDivine) {
+    if (lotusRef.current && isDivine && showGalleryInterior) {
       for (let i = 0; i < lotusSeeds.length; i++) {
         const s = lotusSeeds[i]
         dummy.position.set(
@@ -318,8 +373,8 @@ export function Pos04ReflectiveChamber() {
       subtitle: side.tag,
       caption:
         lang === 'id'
-          ? `Koleksi Eksklusif Ruang Refleksi Pos 04 · Slot #${String(item.index).padStart(3, '0')}`
-          : `Exclusive Pos 04 Reflective Chamber Archive · Slot #${String(item.index).padStart(3, '0')}`,
+          ? `Koleksi Eksklusif Ruang Refleksi Cekung Pos 04 · Slot #${String(item.index).padStart(3, '0')}`
+          : `Exclusive Pos 04 Concave Reflective Chamber Archive · Slot #${String(item.index).padStart(3, '0')}`,
       assetPath: side.path,
       realm: activeRealm,
       variant: 'pos04',
@@ -331,92 +386,141 @@ export function Pos04ReflectiveChamber() {
 
   return (
     <StationFocusGroup index={4}>
-      {/* Monumental Chamber Entrance Gate (visible from Pos 04 Gate Dashboard) */}
-      <group position={[0, 0, 14.5]}>
-        <mesh position={[-5.2, 0, 0]}>
-          <cylinderGeometry args={[0.38, 0.48, 12.5, 14]} />
-          <meshStandardMaterial
-            color={isDivine ? '#FFF3E4' : '#0E0A1A'}
-            emissive={isDivine ? '#D4AF37' : '#00F0FF'}
-            emissiveIntensity={0.45}
-            metalness={0.82}
-            roughness={0.22}
-          />
-        </mesh>
-        <mesh position={[5.2, 0, 0]}>
-          <cylinderGeometry args={[0.38, 0.48, 12.5, 14]} />
-          <meshStandardMaterial
-            color={isDivine ? '#FFF3E4' : '#0E0A1A'}
-            emissive={isDivine ? '#D4AF37' : '#FF2A85'}
-            emissiveIntensity={0.45}
-            metalness={0.82}
-            roughness={0.22}
-          />
-        </mesh>
-        <mesh position={[0, 5.6, 0]}>
-          <torusGeometry args={[5.2, 0.16, 16, 64, Math.PI]} />
-          <meshStandardMaterial
-            color={isDivine ? '#F6D365' : '#00F0FF'}
-            emissive={isDivine ? '#D4AF37' : '#00F0FF'}
-            emissiveIntensity={0.75}
-            metalness={0.88}
-            roughness={0.18}
-          />
-        </mesh>
-      </group>
+      {/* STAGE A: Floating 3D World-Space Gate Explanation (NOT glued to screen; sits cleanly between side pillars) */}
+      {!isInsidePos04 && currentPos === 4 && (
+        <Html
+          transform
+          distanceFactor={4.8}
+          position={[0, 0.1, 16.0]}
+          style={{ pointerEvents: 'auto' }}
+        >
+          <div className="w-[680px] text-center select-none space-y-5">
+            <p className="borderless-eyebrow">
+              POS 04 · {isDivine ? 'GERBANG THE LOTUS REFLECTIVE CHAMBER' : 'GERBANG THE OBSIDIAN REFLECTIVE CHAMBER'}
+            </p>
 
-      {/* STRUCTURE 1: Massive 6-Layer Semi-Circular 180° Panoramic Wall (84 unique slots) */}
-      <group>
-        {curvedRows.map((rowItems, rowIndex) => (
-          <PanoramicCurvedRow
-            key={rowIndex}
-            rowIndex={rowIndex}
-            items={rowItems}
-            realm={activeRealm}
-            poolVersion={poolVersion}
-            onSelect={handleSelectItem}
-          />
-        ))}
-      </group>
+            <h2 className="borderless-heading text-4xl font-bold">
+              {isDivine ? 'The Lotus Reflective Chamber' : 'The Obsidian Reflective Chamber'}
+            </h2>
 
-      {/* STRUCTURE 2: Flat Overhead Horizontal Image Stream (16 unique slots, front-to-back) */}
-      <group>
-        {overheadItems.map((item, idx) => {
-          const laneIndex = idx < halfOverhead ? 0 : 1
-          const slotInLane = idx < halfOverhead ? idx : idx - halfOverhead
-          const laneCount = laneIndex === 0 ? halfOverhead : Math.max(1, overheadItems.length - halfOverhead)
-          return (
-            <OverheadConveyorCard
-              key={item.id}
-              item={item}
-              laneIndex={laneIndex}
-              slotInLane={slotInLane}
-              laneCount={laneCount}
-              realm={activeRealm}
-              poolVersion={poolVersion}
-              onSelect={handleSelectItem}
-            />
-          )
-        })}
-      </group>
+            <div className="hairline-rule-center w-64 mx-auto" />
 
-      {/* STRUCTURE 3: Interactive Reflective Water Floor Pool */}
-      <mesh
-        position={[0, FLOOR_Y, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={waterMat}
-        onPointerMove={handleWaterInteract}
-        onClick={handleWaterInteract}
-      >
-        <circleGeometry args={[18.5, 64]} />
-      </mesh>
+            <p className="borderless-body text-sm leading-relaxed">
+              {lang === 'id'
+                ? 'Di balik gerbang ini terbentang ruang galeri imersif tanpa henti berisi 100+ koleksi visual eksklusif Nephthya Anya — mulai dari siluet Back-View, pose Glass-Press, kain sheer & jubah terkoyak melayang, hingga render widescreen 16:9.'
+                : 'Beyond this archway lies an endless panoramic gallery housing 100+ exclusive visual artworks of Nephthya Anya — spanning Back-View silhouettes, Glass-Press poses, floating sheer & tattered drapes, and 16:9 widescreen renders.'}
+            </p>
 
-      {/* Instanced Floating Golden Lotus Petals (Divine Mode) */}
-      {isDivine && (
-        <instancedMesh ref={lotusRef} args={[undefined, undefined, LOTUS_COUNT]} frustumCulled={false}>
-          <circleGeometry args={[1, 6]} />
-          <meshBasicMaterial color="#F6D365" transparent opacity={0.78} side={THREE.DoubleSide} />
-        </instancedMesh>
+            <div className="grid grid-cols-3 gap-4 pt-1 text-left">
+              <div>
+                <p className="borderless-eyebrow text-[10px]">01 · 180° WALL</p>
+                <p className="borderless-body text-xs mt-1">
+                  {lang === 'id'
+                    ? '6 baris dinding cekung di depan Anda (84 slot unik) berputar berlawanan arah dengan Hover Slow-Mo.'
+                    : '6 concave rows in front of you (84 unique slots) flowing in alternating directions with Hover Slow-Mo.'}
+                </p>
+              </div>
+              <div>
+                <p className="borderless-eyebrow text-[10px]">02 · OVERHEAD STREAM</p>
+                <p className="borderless-body text-xs mt-1">
+                  {lang === 'id'
+                    ? 'Aliran galeri horizontal datar di langit-langit (16+ slot) meluncur halus dari depan ke belakang.'
+                    : 'Flat horizontal overhead image stream (16+ slots) gliding continuously front-to-back above you.'}
+                </p>
+              </div>
+              <div>
+                <p className="borderless-eyebrow text-[10px]">03 · REFLECTIVE POOL</p>
+                <p className="borderless-body text-xs mt-1">
+                  {lang === 'id'
+                    ? 'Kolam refleksi interaktif di bawah kaki dengan riak air dinamis & kebebasan menoleh 360°.'
+                    : 'Interactive reflective water pool beneath your feet with live ripples & full 360° head-turn.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-center gap-8 pt-3">
+              <button
+                id="pos04-enter-btn"
+                type="button"
+                onClick={enterPos04Chamber}
+                className="editorial-cta text-sm"
+              >
+                <DoorOpen className="h-4 w-4" />
+                <span>{lang === 'id' ? 'Masuk ke Ruangan' : 'Enter Chamber'}</span>
+              </button>
+
+              <button
+                id="pos04-skip-btn"
+                type="button"
+                onClick={() => jumpToPos(5)}
+                className="editorial-cta text-xs opacity-80 hover:opacity-100"
+              >
+                <span>{lang === 'id' ? 'Lewati ke Pos 05' : 'Skip to Pos 05'}</span>
+                <ArrowDown className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </Html>
+      )}
+
+      {/* STAGE B: Gallery Interior — COMPLETELY HIDDEN behind Gate until "Masuk ke Ruangan" is clicked */}
+      {showGalleryInterior && (
+        <group>
+          {/* STRUCTURE 1: Strict 180° Concave Half-Cylinder Panoramic Wall (-90° Left to +90° Right, 6 Rows, Zero Pillars) */}
+          <group>
+            {curvedRows.map((rowItems, rowIndex) => (
+              <PanoramicConcaveRow
+                key={rowIndex}
+                rowIndex={rowIndex}
+                items={rowItems}
+                realm={activeRealm}
+                poolVersion={poolVersion}
+                onSelect={handleSelectItem}
+              />
+            ))}
+          </group>
+
+          {/* STRUCTURE 2: Flat Overhead Horizontal Image Stream (16 unique slots, front-to-back) */}
+          <group>
+            {overheadItems.map((item, idx) => {
+              const laneIndex = idx < halfOverhead ? 0 : 1
+              const slotInLane = idx < halfOverhead ? idx : idx - halfOverhead
+              const laneCount =
+                laneIndex === 0 ? halfOverhead : Math.max(1, overheadItems.length - halfOverhead)
+              return (
+                <OverheadConveyorCard
+                  key={item.id}
+                  item={item}
+                  laneIndex={laneIndex}
+                  slotInLane={slotInLane}
+                  laneCount={laneCount}
+                  realm={activeRealm}
+                  poolVersion={poolVersion}
+                  onSelect={handleSelectItem}
+                />
+              )
+            })}
+          </group>
+
+          {/* STRUCTURE 3: Interactive Reflective Water Floor Pool */}
+          <mesh
+            position={[0, FLOOR_Y, -12]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            material={waterMat}
+            onPointerMove={handleWaterInteract}
+            onClick={handleWaterInteract}
+          >
+            <circleGeometry args={[24.0, 64]} />
+          </mesh>
+
+          {/* Instanced Floating Golden Lotus Petals (Divine Mode) */}
+          {isDivine && (
+            <instancedMesh ref={lotusRef} args={[undefined, undefined, LOTUS_COUNT]} frustumCulled={false}>
+              <circleGeometry args={[1, 6]} />
+              <meshBasicMaterial color="#F0C45A" transparent opacity={0.78} side={THREE.DoubleSide} />
+            </instancedMesh>
+          )}
+        </group>
       )}
     </StationFocusGroup>
   )

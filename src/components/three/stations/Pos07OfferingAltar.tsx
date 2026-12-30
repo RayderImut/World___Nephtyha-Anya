@@ -51,8 +51,8 @@ export function Pos07OfferingAltar() {
 
   return (
     <StationFocusGroup index={7}>
-      {/* Monumental Offering Ankh Gate */}
-      <group ref={ankhGateRef} position={[0, 0.4, -5.5]}>
+      {/* Monumental Offering Ankh Gate (Right Flank Framing) */}
+      <group ref={ankhGateRef} position={[5.2, 0.4, -4.8]} rotation={[0, -0.22, 0]}>
         <mesh position={[0, 2.5, 0]}>
           <torusGeometry args={[2.1, 0.14, 18, 64]} />
           <meshStandardMaterial
