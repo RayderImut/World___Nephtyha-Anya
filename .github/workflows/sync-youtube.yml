@@ -1,0 +1,127 @@
+name: Sync Nephthya Anya YouTube Videos
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-videos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install yt-dlp
+        run: python3 -m pip install --quiet --upgrade yt-dlp
+
+      - name: Fetch latest videos into public/data/videos.json
+        run: |
+          python3 - <<'EOF'
+          import json, subprocess
+          from datetime import datetime, timezone
+
+          HANDLE = "nephthyaanya"
+          DATA_PATH = "public/data/videos.json"
+
+          try:
+              existing = json.load(open(DATA_PATH, encoding="utf-8"))
+          except Exception:
+              existing = {"channelHandle": HANDLE, "channelId": "UC2EuxVDjpoEd-wdEmz5nfOA", "subscriberCount": "4.3K+", "videos": []}
+
+          def format_subs(n):
+              if not isinstance(n, (int, float)) or n <= 0:
+                  return None
+              if n >= 1_000_000:
+                  return f"{n / 1_000_000:.1f}M+"
+              if n >= 1_000:
+                  val = f"{n / 1_000:.1f}".rstrip("0").rstrip(".")
+                  return f"{val}K+"
+              return f"{int(n)}+"
+
+          def classify(title, tab):
+              low = (title or "").lower()
+              if any(k in low for k in ["karaoke", "cover", "song", "singing", "nyanyi", "musik", "mv"]):
+                  return "cover", {"en": "COVER", "id": "COVER"}
+              if any(k in low for k in ["short", "intro", "q&a", "membership", "clip"]):
+                  return "shorts", {"en": "SHORTS", "id": "SHORTS"}
+              return "live", {"en": "LIVE", "id": "TERBARU"} if tab == "streams" else {"en": "VIDEO", "id": "VIDEO"}
+
+          def fetch_tab(tab, limit):
+              url = f"https://www.youtube.com/@{HANDLE}/{tab}"
+              cmd = [
+                  "yt-dlp",
+                  "--flat-playlist",
+                  "--extractor-args", "youtubetab:approximate_date",
+                  "--playlist-end", str(limit),
+                  "--dump-single-json",
+                  "--no-warnings",
+                  url,
+              ]
+              res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+              if res.returncode != 0 or not res.stdout.strip():
+                  return {}
+              return json.loads(res.stdout)
+
+          channel_id = existing.get("channelId", "UC2EuxVDjpoEd-wdEmz5nfOA")
+          subscriber_count = existing.get("subscriberCount", "4.3K+")
+          synced = []
+          seen = set()
+
+          for tab, limit in [("streams", 8), ("videos", 4)]:
+              payload = fetch_tab(tab, limit)
+              if not payload:
+                  continue
+              if payload.get("channel_id"):
+                  channel_id = payload["channel_id"]
+              formatted = format_subs(payload.get("channel_follower_count"))
+              if formatted:
+                  subscriber_count = formatted
+              for entry in (payload.get("entries") or []):
+                  vid = (entry.get("id") or "").strip()
+                  title = (entry.get("title") or "").strip()
+                  if not vid or len(vid) != 11 or not title or vid in seen:
+                      continue
+                  seen.add(vid)
+                  category, badge = classify(title, tab)
+                  views = entry.get("view_count")
+                  meta_label = f"{views:,} views" if isinstance(views, int) and views > 0 else ("Livestream" if tab == "streams" else "Video")
+                  synced.append({
+                      "id": vid,
+                      "url": f"https://www.youtube.com/watch?v={vid}",
+                      "category": category,
+                      "badge": badge,
+                      "title": {"en": title, "id": title},
+                      "description": {
+                          "en": f"Latest {tab[:-1]} on Nephthya Anya Ch. [ UVER ID ].",
+                          "id": f"Konten terbaru di Nephthya Anya Ch. [ UVER ID ].",
+                      },
+                      "meta": meta_label,
+                      "published": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                  })
+
+          final_videos = synced[:12] if synced else existing.get("videos", [])
+          out = {
+              "channelHandle": HANDLE,
+              "channelId": channel_id,
+              "subscriberCount": subscriber_count,
+              "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "videos": final_videos,
+          }
+          with open(DATA_PATH, "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          EOF
+
+      - name: Commit updated public/data/videos.json
+        run: |
+          if [ -n "$(git status --porcelain public/data/videos.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data/videos.json
+            git commit -m "chore: auto-sync latest Nephthya Anya YouTube videos"
+            git push
+          fi

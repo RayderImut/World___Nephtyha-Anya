@@ -1,0 +1,135 @@
+{
+  "meta": {
+    "name": "Nephthya Anya",
+    "nicknames": "Neph · Anya",
+    "channelName": "Nephthya Anya Ch. [ UVER ID ]",
+    "channelId": "UC2EuxVDjpoEd-wdEmz5nfOA",
+    "agency": "UVER ID",
+    "agencyFull": "UVER ID (PT Ourizone Entertainment)",
+    "generation": "3rd Generation",
+    "genMates": ["Zelinus von Vinhlock", "Fujio"],
+    "subscriberCount": "4.3K+",
+    "oshiMark": "☀️☥",
+    "tagline": {
+      "en": "Twilight's Shroud of The Endless Sky",
+      "id": "Twilight's Shroud of The Endless Sky"
+    }
+  },
+  "intro": {
+    "greeting": {
+      "en": "Hello, I'm Nephthya Anya.",
+      "id": "Halo, aku Nephthya Anya."
+    },
+    "summary": {
+      "en": "Nephthya Anya, the corrupted Egyptian Goddess from UVER ID 3rd Generation — a bilingual Indonesian & English split-persona VTuber bringing chaotic gaming, vocal covers, karaoke, and cozy late-night adventures.",
+      "id": "Nephthya Anya, sang Dewi Mesir terkorupsi dari UVER ID Generasi ke-3 — VTuber dwibahasa Indonesia & Inggris dengan split persona yang menghadirkan gaming seru, vocal cover, karaoke, dan petualangan santai."
+    },
+    "bio": {
+      "en": "Affiliated with Indonesian VTuber agency UVER ID (PT Ourizone Entertainment) as part of the 3rd Generation alongside Zelinus von Vinhlock and Fujio, I stream action RPGs like Where Winds Meet, horror co-op, Honor of Kings, vocal covers, karaoke, and cozy freetalks for the Mummy community.",
+      "id": "Bernaung di bawah agensi VTuber Indonesia UVER ID (PT Ourizone Entertainment) sebagai Generasi ke-3 bersama Zelinus von Vinhlock dan Fujio, aku rutin melakukan livestream action RPG seperti Where Winds Meet, horor mabar, Honor of Kings, vocal cover, karaoke, dan freetalk santai bersama komunitas Mummy."
+    }
+  },
+  "stats": [
+    {
+      "key": "debut",
+      "label": { "en": "Debut Date", "id": "Tanggal Debut" },
+      "value": { "en": "Mar 11, 2022", "id": "11 Mar 2022" }
+    },
+    {
+      "key": "community",
+      "label": { "en": "Community", "id": "Komunitas" },
+      "value": { "en": "4.3K+ Mummy", "id": "4.3K+ Mummy" }
+    },
+    {
+      "key": "languages",
+      "label": { "en": "Languages", "id": "Bahasa" },
+      "value": { "en": "ID / EN", "id": "ID / EN" }
+    }
+  ],
+  "fields": [
+    {
+      "id": "name",
+      "label": { "en": "Full Name & Nicknames", "id": "Nama Lengkap & Panggilan" },
+      "value": { "en": "Nephthya Anya (Neph, Anya)", "id": "Nephthya Anya (Neph, Anya)" }
+    },
+    {
+      "id": "generation",
+      "label": { "en": "Generation & Agency", "id": "Generasi & Agensi" },
+      "value": { "en": "UVER ID · 3rd Generation", "id": "UVER ID · Generasi ke-3" }
+    },
+    {
+      "id": "debut",
+      "label": { "en": "Debut Date", "id": "Tanggal Debut" },
+      "value": { "en": "March 11, 2022", "id": "11 Maret 2022" }
+    },
+    {
+      "id": "height",
+      "label": { "en": "Height / Weight", "id": "Tinggi / Berat" },
+      "value": { "en": "165 cm (5'5\") · 50 kg", "id": "165 cm (5'5\") · 50 kg" }
+    },
+    {
+      "id": "birthday",
+      "label": { "en": "Birthday & Zodiac", "id": "Ulang Tahun & Zodiak" },
+      "value": { "en": "May 4 · Taurus", "id": "4 Mei · Taurus" }
+    },
+    {
+      "id": "oshi",
+      "label": { "en": "Oshi Mark & Model", "id": "Oshi Mark & Model" },
+      "value": { "en": "☀️☥ · Live2D", "id": "☀️☥ · Live2D" }
+    },
+    {
+      "id": "fans",
+      "label": { "en": "Fan Name", "id": "Nama Fans" },
+      "value": { "en": "Mummy / Nephthyan", "id": "Mummy / Nephthyan" }
+    },
+    {
+      "id": "languages",
+      "label": { "en": "Languages", "id": "Bahasa" },
+      "value": { "en": "Indonesian & English", "id": "Indonesia & Inggris" }
+    }
+  ],
+  "likes": [
+    {
+      "icon": "sparkles",
+      "en": "Well-arranged & neat things",
+      "id": "Hal-hal yang tertata rapi"
+    },
+    {
+      "icon": "palette",
+      "en": "Bright pastel colors",
+      "id": "Warna pastel yang cerah"
+    },
+    {
+      "icon": "cloud-rain",
+      "en": "Peaceful rainy days",
+      "id": "Hari hujan yang menenangkan"
+    },
+    {
+      "icon": "croissant",
+      "en": "Smell of fresh baked bread",
+      "id": "Aroma roti yang baru dipanggang"
+    }
+  ],
+  "dislikes": [
+    {
+      "icon": "bug",
+      "en": "Caterpillars",
+      "id": "Ulat"
+    },
+    {
+      "icon": "sun",
+      "en": "Scorching dry season",
+      "id": "Musim kemarau yang terik"
+    },
+    {
+      "icon": "shield-alert",
+      "en": "Dishonesty & traitors",
+      "id": "Ketidakjujuran & pengkhianat"
+    },
+    {
+      "icon": "volume-x",
+      "en": "Loud vehicle noises",
+      "id": "Suara kendaraan yang bising"
+    }
+  ]
+}

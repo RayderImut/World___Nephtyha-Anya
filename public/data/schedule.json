@@ -1,0 +1,54 @@
+{
+  "baseTimezone": "WIB",
+  "baseOffset": 7,
+  "note": {
+    "en": "Typical weekly rhythm — check X (@Nephnyaa) or YouTube Community for live weekly updates and surprise streams.",
+    "id": "Ritme mingguan referensi — pantau X (@Nephnyaa) atau tab Komunitas YouTube untuk jadwal mingguan terbaru dan stream dadakan."
+  },
+  "slots": [
+    {
+      "id": "tue",
+      "dayOfWeek": 2,
+      "dayShort": { "en": "Tue", "id": "Sel" },
+      "dayFull": { "en": "Tuesday", "id": "Selasa" },
+      "timeWib": "20:00",
+      "durationHours": 2.5,
+      "type": { "en": "Action RPG", "id": "Action RPG" },
+      "title": { "en": "Where Winds Meet / Adventure", "id": "Where Winds Meet / Petualangan" },
+      "note": { "en": "Weekly exploration & co-op dungeon runs", "id": "Eksplorasi map & mabar dungeon mingguan" }
+    },
+    {
+      "id": "thu",
+      "dayOfWeek": 4,
+      "dayShort": { "en": "Thu", "id": "Kam" },
+      "dayFull": { "en": "Thursday", "id": "Kamis" },
+      "timeWib": "20:30",
+      "durationHours": 2.5,
+      "type": { "en": "Horror / Co-op", "id": "Horor / Mabar" },
+      "title": { "en": "Malam Jumat Spooky Session", "id": "Sesi Uji Nyali Malam Jumat" },
+      "note": { "en": "Phasmophobia, DEVOUR, or R.E.P.O.", "id": "Phasmophobia, DEVOUR, atau R.E.P.O." }
+    },
+    {
+      "id": "sat",
+      "dayOfWeek": 6,
+      "dayShort": { "en": "Sat", "id": "Sab" },
+      "dayFull": { "en": "Saturday", "id": "Sabtu" },
+      "timeWib": "19:30",
+      "durationHours": 2.5,
+      "type": { "en": "Karaoke / Variety", "id": "Karaoke / Variasi" },
+      "title": { "en": "Weekend Karaoke & Community Review", "id": "Karaoke Malam Minggu & Review" },
+      "note": { "en": "Singing, bag reviews, or tier lists", "id": "Nyanyi bareng, review tas, atau tier list" }
+    },
+    {
+      "id": "sun",
+      "dayOfWeek": 0,
+      "dayShort": { "en": "Sun", "id": "Min" },
+      "dayFull": { "en": "Sunday", "id": "Minggu" },
+      "timeWib": "15:00",
+      "durationHours": 2.5,
+      "type": { "en": "Chill / Gaming", "id": "Santai / Gaming" },
+      "title": { "en": "Honor of Kings & Cozy Freetalk", "id": "Push Rank HOK & Freetalk Santai" },
+      "note": { "en": "Ranked matches & chatting with Mummy", "id": "Mabar push rank & ngobrol santai" }
+    }
+  ]
+}

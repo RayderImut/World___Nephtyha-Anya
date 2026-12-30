@@ -1,0 +1,146 @@
+{
+  "monoliths": [
+    {
+      "id": "divine-origin",
+      "numeral": "I",
+      "tag": { "en": "DIVINE ORIGIN", "id": "ASAL USUL DEWI" },
+      "title": { "en": "Spirit of Goddess Nephthys", "id": "Roh Dewi Mesir Nephthys" },
+      "body": {
+        "en": "Summoned from ancient Egyptian myth into the form of a modern schoolgirl, Nephthya carries the sacred Ankh and Twilight Sun as she discovers games, music, and everyday human joys.",
+        "id": "Dipanggil dari mitologi Mesir kuno dalam wujud gadis sekolah modern, Nephthya membawa simbol Ankh dan matahari senja untuk menemukan serunya game, musik, dan keseharian manusia."
+      }
+    },
+    {
+      "id": "split-persona",
+      "numeral": "II",
+      "tag": { "en": "SPLIT PERSONA", "id": "SPLIT PERSONA" },
+      "title": { "en": "The Corrupted Goddess", "id": "Sang Dewi Terkorupsi" },
+      "body": {
+        "en": "Beneath her serene pastel warmth lies an unpredictable, daring corrupted side — shifting seamlessly from radiant wholesome chats into chaotic screams, bold banter, and eclipse energy.",
+        "id": "Di balik kehangatan pastelnya yang menenangkan, tersimpan sisi terkorupsi yang liar dan tak terduga — berubah mulus dari obrolan hangat menuju teriakan kocak, candaan tajam, dan energi gerhana."
+      }
+    },
+    {
+      "id": "uver-3rd-gen",
+      "numeral": "III",
+      "tag": { "en": "UVER ID 3RD GEN", "id": "UVER ID GEN 3" },
+      "title": { "en": "Journey Since 2022", "id": "Perjalanan Sejak 2022" },
+      "body": {
+        "en": "Debuting on March 11, 2022 under UVER ID (PT Ourizone Entertainment) alongside Zelinus von Vinhlock and Fujio, Nephthya has built a devoted community of Mummy across Indonesia and global viewers.",
+        "id": "Debut pada 11 Maret 2022 di bawah UVER ID (PT Ourizone Entertainment) bersama Zelinus von Vinhlock dan Fujio, Nephthya terus membangun komunitas Mummy yang hangat di Indonesia maupun mancanegara."
+      }
+    }
+  ],
+  "costumes": [
+    {
+      "id": "costume_1",
+      "index": 1,
+      "divine": {
+        "path": "assets/divine/pos02_costumes/costume_1.webp",
+        "name": { "en": "Solar Sanctuary Gown", "id": "Gaun Suci Fajar Surya" },
+        "tag": { "en": "DIVINE · REGALIA", "id": "DIVINE · REGALIA" },
+        "description": {
+          "en": "Pearl-white high-slit silk dress with sheer golden drape, gladiator sandals, and luminous Ankh ornaments.",
+          "id": "Gaun sutra putih mutiara berbelahan tinggi dengan rok sheer emas, sandal gladiator, dan ornamen Ankh bercahaya."
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos02_costumes/costume_1.webp",
+        "name": { "en": "Eclipse Corrupted Regalia", "id": "Regalia Gerhana Terkorupsi" },
+        "tag": { "en": "TWILIGHT · CORRUPTED", "id": "TWILIGHT · CORRUPTED" },
+        "description": {
+          "en": "Obsidian tattered gown wrapped in mesh accents, antique gold chains, leather gloves, and rising violet mist.",
+          "id": "Gaun obsidian terkoyak berdetail jaring, rantai emas antik, sarung tangan kulit, dan kabut asap ungu."
+        }
+      }
+    },
+    {
+      "id": "costume_2",
+      "index": 2,
+      "divine": {
+        "path": "assets/divine/pos02_costumes/costume_2.webp",
+        "name": { "en": "Summer Beach Pastel Pink", "id": "Outfit Pantai Summer Pink" },
+        "tag": { "en": "DIVINE · SUMMER", "id": "DIVINE · SUMMER" },
+        "description": {
+          "en": "Pastel pink summer beach attire with sheer cardigan, hibiscus accent, and golden Ankh pendant.",
+          "id": "Busana pantai summer warna merah muda pastel dengan outer tipis, aksen hibiscus, dan kalung Ankh emas."
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos02_costumes/costume_2.webp",
+        "name": { "en": "Midnight Shore Siren", "id": "Siren Pantai Tengah Malam" },
+        "tag": { "en": "TWILIGHT · NOCTURNE", "id": "TWILIGHT · NOCTURNE" },
+        "description": {
+          "en": "Moonlit obsidian resort silhouette edged with neon rose ribbons and glowing cyan sea-glass charms.",
+          "id": "Siluet resort obsidian bermandikan cahaya bulan dengan pita neon rose dan liontin cyan berpendar."
+        }
+      }
+    },
+    {
+      "id": "costume_3",
+      "index": 3,
+      "divine": {
+        "path": "assets/divine/pos02_costumes/costume_3.webp",
+        "name": { "en": "Modern Academy Dawn", "id": "Seragam Akademi Fajar" },
+        "tag": { "en": "DIVINE · ACADEMY", "id": "DIVINE · AKADEMI" },
+        "description": {
+          "en": "The crisp modern schoolgirl attire worn when Goddess Nephthys first descended into the digital realm.",
+          "id": "Seragam gadis sekolah modern yang dikenakan saat Dewi Nephthys pertama kali turun ke dunia digital."
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos02_costumes/costume_3.webp",
+        "name": { "en": "After-Hours Rebel", "id": "Pemberontak Tengah Malam" },
+        "tag": { "en": "TWILIGHT · REBEL", "id": "TWILIGHT · REBEL" },
+        "description": {
+          "en": "Darkened academy jacket draped off-shoulder with silver chains and fierce eclipse charisma.",
+          "id": "Jaket akademi gelap yang disampirkan santai dengan rantai perak dan karisma gerhana yang berani."
+        }
+      }
+    },
+    {
+      "id": "costume_4",
+      "index": 4,
+      "divine": {
+        "path": "assets/divine/pos02_costumes/costume_4.webp",
+        "name": { "en": "Celestial Idol Stage", "id": "Panggung Idol Surgawi" },
+        "tag": { "en": "DIVINE · STAGE", "id": "DIVINE · PANGGUNG" },
+        "description": {
+          "en": "Radiant gold-and-ivory concert dress crafted for emotional ballads and luminous vocal performances.",
+          "id": "Gaun konser emas dan gading yang dirancang untuk balada penuh penghayatan dan panggung vokal."
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos02_costumes/costume_4.webp",
+        "name": { "en": "Neon Rock Diva", "id": "Diva Rock Neon" },
+        "tag": { "en": "TWILIGHT · ROCK", "id": "TWILIGHT · ROCK" },
+        "description": {
+          "en": "High-voltage cyber-rock stagewear inspired by her Kanaria rock covers and electrifying late-night streams.",
+          "id": "Busana panggung cyber-rock berenergi tinggi yang terinspirasi dari rock cover dan konser tengah malam."
+        }
+      }
+    },
+    {
+      "id": "costume_5",
+      "index": 5,
+      "divine": {
+        "path": "assets/divine/pos02_costumes/costume_5.webp",
+        "name": { "en": "Golden Lotus Empress", "id": "Maharani Teratai Emas" },
+        "tag": { "en": "DIVINE · SOVEREIGN", "id": "DIVINE · MAHARANI" },
+        "description": {
+          "en": "Ceremonial Egyptian solar headdress, translucent lotus sleeves, and turquoise royal jewelry.",
+          "id": "Mahkota surya Mesir seremonial, lengan teratai transparan, dan perhiasan turquoise kerajaan."
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos02_costumes/costume_5.webp",
+        "name": { "en": "Abyssal Pharaoh Shroud", "id": "Selubung Firaun Abisal" },
+        "tag": { "en": "TWILIGHT · SOVEREIGN", "id": "TWILIGHT · ABISAL" },
+        "description": {
+          "en": "Sovereign corrupted cloak of endless twilight sky woven with glowing cyan hieroglyphs and eclipse crowns.",
+          "id": "Jubah kedaulatan langit senja tanpa batas bertenun hieroglif cyan menyala dan mahkota gerhana."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import gsap from 'gsap'
+import * as THREE from 'three'
+import { createAstralParticleMaterial } from '../../shaders/AstralParticleShader'
+import { useAppStore } from '../../store/useAppStore'
+import { resolveTexture, SHARED_ASSETS } from '../../utils/AssetRegistry'
+
+const PARTICLE_COUNT = 240
+
+/**
+ * Phase 0: Preloader — Dynamic 3D Loading Screen (The Astral Awakening)
+ * - Uses THREE.LoadingManager to preload Cover + 20 360° gallery assets (NEVER Pos 04's 100+ images).
+ * - Smooth minimum ~2.3s interpolation across 3 stages:
+ *   0-35% Awakening -> 35-75% Alignment -> 75-100% Resonance.
+ * - Ends with a cinematic top-down drop-in directly into Phase 1 (COVER_360).
+ */
+export function Preloader3D() {
+  const { camera } = useThree()
+  const emblemRef = useRef<THREE.Group>(null)
+  const glyphRingRef = useRef<THREE.Mesh>(null)
+  const outerRingRef = useRef<THREE.Mesh>(null)
+  const progressRef = useRef(0)
+  const dropTriggeredRef = useRef(false)
+
+  const setLoadProgress = useAppStore((s) => s.setLoadProgress)
+  const setPhase = useAppStore((s) => s.setPhase)
+  const galleryItems = useAppStore((s) => s.data.gallery360?.items ?? [])
+
+  // Preload Cover & 20 Gallery360 textures via THREE.LoadingManager
+  useEffect(() => {
+    const manager = new THREE.LoadingManager()
+    let realRatio = 1
+
+    manager.onProgress = (_url, loaded, total) => {
+      realRatio = total > 0 ? loaded / total : 1
+    }
+    manager.onLoad = () => {
+      realRatio = 1
+    }
+
+    // Trigger texture registration for Cover + 20 casual photos (0 404s via AssetRegistry)
+    resolveTexture(
+      SHARED_ASSETS.cover_main.path,
+      'divine',
+      'character',
+      SHARED_ASSETS.cover_main.title,
+      SHARED_ASSETS.cover_main.subtitle,
+      1,
+      manager
+    )
+    galleryItems.forEach((item) => {
+      resolveTexture(item.path, 'twilight', 'card', item.title.en, item.subtitle.en, item.index, manager)
+    })
+
+    const startTime = performance.now()
+    const minDurationMs = 2300
+    let rafId = 0
+
+    const tick = (now: number) => {
+      const timeRatio = Math.min(1, (now - startTime) / minDurationMs)
+      const combined = Math.min(timeRatio, 0.25 + realRatio * 0.75)
+      const pct = Math.round(combined * 100)
+      progressRef.current = combined
+      setLoadProgress(pct)
+
+      if (combined >= 1 && !dropTriggeredRef.current) {
+        dropTriggeredRef.current = true
+        // Top-down drop-in camera animation into Pos Cover
+        gsap.to(camera.position, {
+          x: 0,
+          y: 1.7,
+          z: 0,
+          duration: 0.95,
+          ease: 'power3.inOut',
+          onComplete: () => {
+            setPhase('COVER_360')
+          },
+        })
+        return
+      }
+      rafId = requestAnimationFrame(tick)
+    }
+
+    camera.position.set(0, 6.2, 6.8)
+    camera.lookAt(0, 0, 0)
+    rafId = requestAnimationFrame(tick)
+
+    return () => cancelAnimationFrame(rafId)
+  }, [camera, galleryItems, setLoadProgress, setPhase])
+
+  const particleGeo = useMemo(() => {
+    const geo = new THREE.BufferGeometry()
+    const positions = new Float32Array(PARTICLE_COUNT * 3)
+    const startPositions = new Float32Array(PARTICLE_COUNT * 3)
+    const scales = new Float32Array(PARTICLE_COUNT)
+    const colorMix = new Float32Array(PARTICLE_COUNT)
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const angle = (i / PARTICLE_COUNT) * Math.PI * 2 * 3
+      const radius = 0.65 + (i % 9) * 0.22
+      positions[i * 3] = Math.cos(angle) * radius
+      positions[i * 3 + 1] = Math.sin(angle) * radius
+      positions[i * 3 + 2] = ((i % 7) - 3) * 0.14
+
+      const outerR = 6.5 + (i % 11) * 0.55
+      const phi = (i * 2.39996) % (Math.PI * 2)
+      startPositions[i * 3] = Math.cos(phi) * outerR
+      startPositions[i * 3 + 1] = Math.sin(phi) * outerR
+      startPositions[i * 3 + 2] = ((i % 5) - 2) * 1.4
+
+      scales[i] = 0.7 + (i % 5) * 0.32
+      colorMix[i] = i % 2 === 0 ? 0.0 : 1.0
+    }
+
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    geo.setAttribute('aStartPosition', new THREE.BufferAttribute(startPositions, 3))
+    geo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1))
+    geo.setAttribute('aColorMix', new THREE.BufferAttribute(colorMix, 1))
+    return geo
+  }, [])
+
+  const particleMat = useMemo(() => createAstralParticleMaterial('#F6D365', '#00F0FF', 1.15), [])
+
+  useEffect(() => {
+    return () => {
+      particleGeo.dispose()
+      particleMat.dispose()
+    }
+  }, [particleGeo, particleMat])
+
+  useFrame((state, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05)
+    const elapsed = state.clock.getElapsedTime()
+    const p = progressRef.current
+
+    particleMat.uniforms.uTime.value = elapsed
+    particleMat.uniforms.uProgress.value = THREE.MathUtils.clamp(p / 0.55, 0, 1)
+
+    if (emblemRef.current) {
+      const targetRotY = state.pointer.x * 0.28 + Math.sin(elapsed * 0.6) * 0.12
+      const targetRotX = -state.pointer.y * 0.22
+      emblemRef.current.rotation.y = THREE.MathUtils.damp(emblemRef.current.rotation.y, targetRotY, 4.5, dt)
+      emblemRef.current.rotation.x = THREE.MathUtils.damp(emblemRef.current.rotation.x, targetRotX, 4.5, dt)
+      const resonanceScale = 0.78 + THREE.MathUtils.smoothstep(p, 0, 1) * 0.26
+      emblemRef.current.scale.setScalar(resonanceScale)
+    }
+
+    if (glyphRingRef.current) {
+      const alignAlpha = THREE.MathUtils.smoothstep(p, 0.3, 0.75)
+      glyphRingRef.current.rotation.z = elapsed * 0.55
+      glyphRingRef.current.rotation.x = Math.PI * 0.22
+      glyphRingRef.current.scale.setScalar(0.5 + alignAlpha * 0.5)
+    }
+
+    if (outerRingRef.current) {
+      outerRingRef.current.rotation.z = -elapsed * 0.35
+      outerRingRef.current.rotation.y = Math.sin(elapsed * 0.4) * 0.25
+    }
+
+    if (!dropTriggeredRef.current) {
+      camera.lookAt(0, 0, 0)
+    }
+  })
+
+  return (
+    <group>
+      <points geometry={particleGeo} material={particleMat} />
+
+      <group ref={emblemRef}>
+        {/* Procedural 3D Solar Ring & Ankh Emblem */}
+        {/* Ankh Loop */}
+        <mesh position={[0, 0.62, 0]}>
+          <torusGeometry args={[0.38, 0.052, 20, 48]} />
+          <meshStandardMaterial
+            color="#F6D365"
+            emissive="#D4AF37"
+            emissiveIntensity={0.85}
+            metalness={0.85}
+            roughness={0.18}
+          />
+        </mesh>
+
+        {/* Ankh Vertical Stem */}
+        <mesh position={[0, -0.34, 0]}>
+          <cylinderGeometry args={[0.048, 0.036, 1.32, 18]} />
+          <meshStandardMaterial
+            color="#F6D365"
+            emissive="#D4AF37"
+            emissiveIntensity={0.7}
+            metalness={0.88}
+            roughness={0.2}
+          />
+        </mesh>
+
+        {/* Ankh Crossbar */}
+        <mesh position={[0, 0.14, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.042, 0.042, 1.05, 18]} />
+          <meshStandardMaterial
+            color="#3FE0D0"
+            emissive="#00F0FF"
+            emissiveIntensity={0.85}
+            metalness={0.75}
+            roughness={0.22}
+          />
+        </mesh>
+
+        {/* Stage 2: Orbiting Hieroglyph Alignment Ring */}
+        <mesh ref={glyphRingRef}>
+          <torusGeometry args={[1.48, 0.022, 16, 72]} />
+          <meshStandardMaterial
+            color="#00F0FF"
+            emissive="#00F0FF"
+            emissiveIntensity={1.1}
+            metalness={0.6}
+            roughness={0.2}
+          />
+        </mesh>
+
+        {/* Outer Resonance Eclipse Ring */}
+        <mesh ref={outerRingRef}>
+          <torusGeometry args={[1.95, 0.016, 16, 84]} />
+          <meshStandardMaterial
+            color="#FF2A85"
+            emissive="#FF2A85"
+            emissiveIntensity={0.95}
+            metalness={0.6}
+            roughness={0.25}
+          />
+        </mesh>
+      </group>
+    </group>
+  )
+}

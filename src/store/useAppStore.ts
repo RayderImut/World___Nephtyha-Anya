@@ -1,0 +1,345 @@
+import { create } from 'zustand'
+import type {
+  AppPhase,
+  ArchiveData,
+  BiodataData,
+  Gallery360Data,
+  LangMode,
+  LightboxPayload,
+  LoreData,
+  Pos04GalleryData,
+  RealmMode,
+  ScheduleData,
+  SiteDataset,
+  StationIndex,
+  TimezoneKey,
+  VideoCategory,
+  VideoItem,
+  VideosData,
+} from '../types/data'
+
+export interface StationMeta {
+  index: StationIndex
+  code: string
+  divineName: string
+  twilightName: string
+  labelEn: string
+  labelId: string
+  t: number
+}
+
+export const STATIONS: StationMeta[] = [
+  {
+    index: 0,
+    code: '00',
+    divineName: 'Sunlit Welcome Courtyard',
+    twilightName: 'Obsidian Welcome Ruins',
+    labelEn: 'Welcome',
+    labelId: 'Beranda',
+    t: 0 / 8,
+  },
+  {
+    index: 1,
+    code: '01',
+    divineName: 'Pastel Sanctuary',
+    twilightName: 'Fractured Mirror Hall',
+    labelEn: 'Profile',
+    labelId: 'Profil',
+    t: 1 / 8,
+  },
+  {
+    index: 2,
+    code: '02',
+    divineName: 'Solar Obelisk & Costumes',
+    twilightName: 'Corrupted Obelisk & Costumes',
+    labelEn: 'Lore & Costumes',
+    labelId: 'Lore & Kostum',
+    t: 2 / 8,
+  },
+  {
+    index: 3,
+    code: '03',
+    divineName: 'Golden Media Vortex',
+    twilightName: 'Cyber Media Vortex',
+    labelEn: 'Media Hub',
+    labelId: 'Media',
+    t: 3 / 8,
+  },
+  {
+    index: 4,
+    code: '04',
+    divineName: 'The Lotus Reflective Chamber',
+    twilightName: 'The Obsidian Reflective Chamber',
+    labelEn: 'Reflective Chamber',
+    labelId: 'Ruang Galeri',
+    t: 4 / 8,
+  },
+  {
+    index: 5,
+    code: '05',
+    divineName: 'Chronos Sundial',
+    twilightName: 'Eclipse Sundial',
+    labelEn: 'Schedule',
+    labelId: 'Jadwal',
+    t: 5 / 8,
+  },
+  {
+    index: 6,
+    code: '06',
+    divineName: "Sacred Archive (Mummy's Nexus)",
+    twilightName: "Forbidden Archive (Mummy's Nexus)",
+    labelEn: 'Archive & Rules',
+    labelId: 'Tagar & Aturan',
+    t: 6 / 8,
+  },
+  {
+    index: 7,
+    code: '07',
+    divineName: 'The Offering Altar',
+    twilightName: 'The Twilight Offering Altar',
+    labelEn: 'Support & Credits',
+    labelId: 'Dukungan',
+    t: 7 / 8,
+  },
+]
+
+interface AppState {
+  phase: AppPhase
+  loadProgress: number
+  activeRealm: RealmMode
+  hoveredDashboardRealm: RealmMode | null
+  transitionProgress: number
+  scrollProgress: number
+  currentPos: StationIndex
+  isInsidePos04: boolean
+  pos04ChamberBlend: number
+  realmMorphProgress: number
+  realmMorphActive: boolean
+  loopPortalIntensity: number
+  jumpRequest: { pos: StationIndex; nonce: number } | null
+  lang: LangMode
+  timezone: TimezoneKey
+  isAudioMuted: boolean
+  activeVideo: VideoItem | null
+  videoFilter: VideoCategory
+  lightboxItem: LightboxPayload | null
+  selectedLoreId: string
+  flippedCostumes: Record<string, boolean>
+  toastMessage: string | null
+  toastNonce: number
+  data: SiteDataset
+
+  setPhase: (phase: AppPhase) => void
+  setLoadProgress: (progress: number) => void
+  setHoveredDashboardRealm: (realm: RealmMode | null) => void
+  startRealmTransition: (realm: RealmMode) => void
+  setTransitionProgress: (p: number) => void
+  completeRealmTransition: () => void
+  triggerInstantRealmSwitch: () => void
+  setRealmMorphState: (active: boolean, progress: number) => void
+  setScrollTelemetry: (progress: number, pos: StationIndex, loopIntensity: number) => void
+  jumpToPos: (pos: StationIndex) => void
+  enterPos04Chamber: () => void
+  exitPos04Chamber: (continueToPos05?: boolean) => void
+  setPos04ChamberBlend: (blend: number) => void
+  toggleLang: () => void
+  setTimezone: (tz: TimezoneKey) => void
+  toggleAudioMuted: () => void
+  setActiveVideo: (video: VideoItem | null) => void
+  setVideoFilter: (filter: VideoCategory) => void
+  setLightboxItem: (item: LightboxPayload | null) => void
+  setSelectedLoreId: (id: string) => void
+  toggleCostumeFlip: (costumeId: string) => void
+  showToast: (message: string) => void
+  clearToast: () => void
+  loadAllData: () => Promise<void>
+}
+
+export function resolvePublicPath(relPath: string): string {
+  const base = import.meta.env.BASE_URL || './'
+  const cleanBase = base.endsWith('/') ? base : base + '/'
+  const cleanRel = relPath.replace(/^\/+/, '')
+  return `${cleanBase}${cleanRel}`
+}
+
+async function fetchJsonSafe<T>(relPath: string): Promise<T | null> {
+  try {
+    const res = await fetch(resolvePublicPath(relPath))
+    if (!res.ok) return null
+    return (await res.json()) as T
+  } catch {
+    return null
+  }
+}
+
+export const useAppStore = create<AppState>((set, get) => ({
+  phase: 'PRELOADER',
+  loadProgress: 0,
+  activeRealm: 'twilight',
+  hoveredDashboardRealm: null,
+  transitionProgress: 0,
+  scrollProgress: 0,
+  currentPos: 0,
+  isInsidePos04: false,
+  pos04ChamberBlend: 0,
+  realmMorphProgress: 0,
+  realmMorphActive: false,
+  loopPortalIntensity: 0,
+  jumpRequest: null,
+  lang: 'id',
+  timezone: 'WIB',
+  isAudioMuted: true,
+  activeVideo: null,
+  videoFilter: 'all',
+  lightboxItem: null,
+  selectedLoreId: 'divine-origin',
+  flippedCostumes: {},
+  toastMessage: null,
+  toastNonce: 0,
+  data: {
+    gallery360: null,
+    biodata: null,
+    lore: null,
+    videos: null,
+    pos04Gallery: null,
+    schedule: null,
+    archive: null,
+  },
+
+  setPhase: (phase) => set({ phase }),
+  setLoadProgress: (loadProgress) => set({ loadProgress }),
+  setHoveredDashboardRealm: (hoveredDashboardRealm) => set({ hoveredDashboardRealm }),
+
+  startRealmTransition: (realm) =>
+    set({
+      activeRealm: realm,
+      hoveredDashboardRealm: realm,
+      phase: 'TRANSITION_3S',
+      transitionProgress: 0,
+      scrollProgress: 0,
+      currentPos: 0,
+      isInsidePos04: false,
+      pos04ChamberBlend: 0,
+    }),
+
+  setTransitionProgress: (transitionProgress) => set({ transitionProgress }),
+
+  completeRealmTransition: () =>
+    set({
+      phase: 'SPATIAL_TOUR',
+      transitionProgress: 1,
+      scrollProgress: 0,
+      currentPos: 0,
+    }),
+
+  triggerInstantRealmSwitch: () => {
+    const nextRealm: RealmMode = get().activeRealm === 'divine' ? 'twilight' : 'divine'
+    set({
+      activeRealm: nextRealm,
+      realmMorphActive: true,
+      realmMorphProgress: 0,
+      flippedCostumes: {},
+    })
+  },
+
+  setRealmMorphState: (realmMorphActive, realmMorphProgress) =>
+    set({ realmMorphActive, realmMorphProgress }),
+
+  setScrollTelemetry: (progress, pos, loopIntensity) =>
+    set((state) => {
+      if (
+        Math.abs(state.scrollProgress - progress) < 0.0004 &&
+        state.currentPos === pos &&
+        Math.abs(state.loopPortalIntensity - loopIntensity) < 0.01
+      ) {
+        return state
+      }
+      return {
+        scrollProgress: progress,
+        currentPos: pos,
+        loopPortalIntensity: loopIntensity,
+      }
+    }),
+
+  jumpToPos: (pos) =>
+    set((state) => ({
+      isInsidePos04: false,
+      activeVideo: null,
+      lightboxItem: null,
+      jumpRequest: { pos, nonce: (state.jumpRequest?.nonce ?? 0) + 1 },
+    })),
+
+  enterPos04Chamber: () =>
+    set({
+      isInsidePos04: true,
+      activeVideo: null,
+      lightboxItem: null,
+    }),
+
+  exitPos04Chamber: (continueToPos05 = false) =>
+    set((state) => ({
+      isInsidePos04: false,
+      lightboxItem: null,
+      ...(continueToPos05
+        ? { jumpRequest: { pos: 5 as StationIndex, nonce: (state.jumpRequest?.nonce ?? 0) + 1 } }
+        : {}),
+    })),
+
+  setPos04ChamberBlend: (pos04ChamberBlend) => set({ pos04ChamberBlend }),
+
+  toggleLang: () =>
+    set((state) => ({
+      lang: state.lang === 'id' ? 'en' : 'id',
+    })),
+
+  setTimezone: (timezone) => set({ timezone }),
+
+  toggleAudioMuted: () =>
+    set((state) => ({
+      isAudioMuted: !state.isAudioMuted,
+    })),
+
+  setActiveVideo: (activeVideo) => set({ activeVideo }),
+  setVideoFilter: (videoFilter) => set({ videoFilter }),
+  setLightboxItem: (lightboxItem) => set({ lightboxItem }),
+  setSelectedLoreId: (selectedLoreId) => set({ selectedLoreId }),
+
+  toggleCostumeFlip: (costumeId) =>
+    set((state) => ({
+      flippedCostumes: {
+        ...state.flippedCostumes,
+        [costumeId]: !state.flippedCostumes[costumeId],
+      },
+    })),
+
+  showToast: (toastMessage) =>
+    set((state) => ({
+      toastMessage,
+      toastNonce: state.toastNonce + 1,
+    })),
+
+  clearToast: () => set({ toastMessage: null }),
+
+  loadAllData: async () => {
+    const [gallery360, biodata, lore, videos, pos04Gallery, schedule, archive] = await Promise.all([
+      fetchJsonSafe<Gallery360Data>('data/gallery360.json'),
+      fetchJsonSafe<BiodataData>('data/biodata.json'),
+      fetchJsonSafe<LoreData>('data/lore.json'),
+      fetchJsonSafe<VideosData>('data/videos.json'),
+      fetchJsonSafe<Pos04GalleryData>('data/pos04_gallery.json'),
+      fetchJsonSafe<ScheduleData>('data/schedule.json'),
+      fetchJsonSafe<ArchiveData>('data/archive.json'),
+    ])
+    set({
+      data: {
+        gallery360,
+        biodata,
+        lore,
+        videos,
+        pos04Gallery,
+        schedule,
+        archive,
+      },
+    })
+  },
+}))

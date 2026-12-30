@@ -1,0 +1,110 @@
+{
+  "hashtags": [
+    { "tag": "#Nephnya", "label": { "en": "General", "id": "Umum" } },
+    { "tag": "#Neponair", "label": { "en": "Live Stream", "id": "Siaran Langsung" } },
+    { "tag": "#Anyart", "label": { "en": "Fan Art", "id": "Fan Art" } },
+    { "tag": "#NephthyClip", "label": { "en": "Clips", "id": "Klip" } },
+    { "tag": "#NephFool", "label": { "en": "Memes", "id": "Meme" } },
+    { "tag": "#NephthyaAnya", "label": { "en": "Archive", "id": "Arsip" } }
+  ],
+  "rules": [
+    {
+      "index": 1,
+      "en": "Keep chat relevant to the stream topic and avoid spamming.",
+      "id": "Dimohon untuk tidak keluar dari topik pembahasan stream dan hindari spam di komentar chat."
+    },
+    {
+      "index": 2,
+      "en": "Do not troll, use abusive language, or bring up controversial/sensitive topics (SARA, discrimination, or politics).",
+      "id": "Dimohon untuk tidak troll, berkata kasar, ataupun membahas topik kontroversial (topik sensitif, SARA, dan politik)."
+    },
+    {
+      "index": 3,
+      "en": "Do not mention other content creators outside UVER ID unless Nephthya brings them up first.",
+      "id": "Dimohon untuk tidak menyebut nama konten kreator lain di luar UVER ID, terkecuali streamer yang membuka obrolan."
+    },
+    {
+      "index": 4,
+      "en": "If you are struggling, please do not use chat or donations for self-harm messages. Seek professional help—you are not alone.",
+      "id": "Jika sedang mengalami masa sulit, dimohon tidak menggunakan chat/donasi untuk pesan self-harm. Silakan cari bantuan profesional—kamu tidak sendirian."
+    },
+    {
+      "index": 5,
+      "en": "Viewers under 18 are advised to watch only under parent/guardian supervision.",
+      "id": "Penonton di bawah 18 tahun dilarang menonton stream kecuali di bawah pengawasan orang tua/wali."
+    }
+  ],
+  "support": {
+    "trakteerUrl": "https://trakteer.id/nephthyaanya/gift",
+    "youtubeUrl": "https://www.youtube.com/@nephthyaanya",
+    "title": {
+      "en": "Treat the Goddess on Trakteer",
+      "id": "Dukung Sang Dewi di Trakteer"
+    },
+    "description": {
+      "en": "Enjoying the streams, covers, and chaotic adventures? Support Nephthya Anya directly via Trakteer to help fuel future projects, outfits, and late-night gaming sessions.",
+      "id": "Suka dengan livestream, cover lagu, dan petualangan serunya? Dukung Nephthya Anya langsung lewat Trakteer untuk membantu proyek, kostum, dan sesi gaming berikutnya."
+    }
+  },
+  "socials": [
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "handle": "@nephthyaanya",
+      "url": "https://www.youtube.com/@nephthyaanya/streams"
+    },
+    {
+      "id": "x",
+      "name": "X / Twitter",
+      "handle": "@Nephnyaa",
+      "url": "https://x.com/Nephnyaa"
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "handle": "@nephthyaanya",
+      "url": "https://www.instagram.com/nephthyaanya"
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "handle": "Short Clips",
+      "url": "https://vt.tiktok.com/ZSeonbBhv"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "handle": "Nephthya Anya",
+      "url": "https://www.facebook.com/search/top?q=Nephthya%20Anya"
+    },
+    {
+      "id": "agency",
+      "name": "UVER ID",
+      "handle": "Official Portal",
+      "url": "https://uver-id.carrd.co/"
+    }
+  ],
+  "credits": [
+    {
+      "role": { "en": "Illustrator (Mama/Papa)", "id": "Ilustrator (Mama/Papa)" },
+      "name": "@jaeminhohoho",
+      "url": null
+    },
+    {
+      "role": { "en": "Live2D Rigger", "id": "Live2D Rigger" },
+      "name": "@AryasetyaKanisu",
+      "url": null
+    },
+    {
+      "role": { "en": "Agency", "id": "Agensi" },
+      "name": "UVER ID · PT Ourizone Entertainment",
+      "url": "https://uver-id.carrd.co/"
+    },
+    {
+      "role": { "en": "3D Spatial Web Development", "id": "Pengembangan Web 3D Spasial" },
+      "name": "Rayder Imut",
+      "url": "https://github.com/RayderImut"
+    }
+  ],
+  "businessEmail": "uverid.official@gmail.com"
+}

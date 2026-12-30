@@ -1,0 +1,2208 @@
+{
+  "totalSlots": 100,
+  "curvedRows": 6,
+  "itemsPerRow": 14,
+  "overheadCount": 16,
+  "items": [
+    {
+      "id": "slot_001",
+      "index": 1,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/001.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #001",
+          "id": "Siluet Punggung Fajar Emas #001"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/001.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #001",
+          "id": "Siluet Gerhana Obsidian #001"
+        }
+      }
+    },
+    {
+      "id": "slot_002",
+      "index": 2,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/002.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #002",
+          "id": "Refleksi Kaca Kuil Suci #002"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/002.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #002",
+          "id": "Sentuhan Cermin Retak #002"
+        }
+      }
+    },
+    {
+      "id": "slot_003",
+      "index": 3,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/003.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #003",
+          "id": "Kain Sheer Melayang #003"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/003.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #003",
+          "id": "Asap Ungu & Kain Terkoyak #003"
+        }
+      }
+    },
+    {
+      "id": "slot_004",
+      "index": 4,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/004.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #004",
+          "id": "Panorama Kuil Surya #004"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/004.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #004",
+          "id": "Panorama Reruntuhan Obsidian #004"
+        }
+      }
+    },
+    {
+      "id": "slot_005",
+      "index": 5,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/005.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #005",
+          "id": "Pantulan Teratai Emas #005"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/005.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #005",
+          "id": "Refleksi Kolam Cyan-Rose #005"
+        }
+      }
+    },
+    {
+      "id": "slot_006",
+      "index": 6,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/006.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #006",
+          "id": "Pendaran Ankh Surgawi #006"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/006.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #006",
+          "id": "Tatapan Gerhana Memikat #006"
+        }
+      }
+    },
+    {
+      "id": "slot_007",
+      "index": 7,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/007.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #007",
+          "id": "Siluet Punggung Fajar Emas #007"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/007.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #007",
+          "id": "Siluet Gerhana Obsidian #007"
+        }
+      }
+    },
+    {
+      "id": "slot_008",
+      "index": 8,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/008.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #008",
+          "id": "Refleksi Kaca Kuil Suci #008"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/008.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #008",
+          "id": "Sentuhan Cermin Retak #008"
+        }
+      }
+    },
+    {
+      "id": "slot_009",
+      "index": 9,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/009.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #009",
+          "id": "Kain Sheer Melayang #009"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/009.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #009",
+          "id": "Asap Ungu & Kain Terkoyak #009"
+        }
+      }
+    },
+    {
+      "id": "slot_010",
+      "index": 10,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/010.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #010",
+          "id": "Panorama Kuil Surya #010"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/010.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #010",
+          "id": "Panorama Reruntuhan Obsidian #010"
+        }
+      }
+    },
+    {
+      "id": "slot_011",
+      "index": 11,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/011.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #011",
+          "id": "Pantulan Teratai Emas #011"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/011.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #011",
+          "id": "Refleksi Kolam Cyan-Rose #011"
+        }
+      }
+    },
+    {
+      "id": "slot_012",
+      "index": 12,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/012.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #012",
+          "id": "Pendaran Ankh Surgawi #012"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/012.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #012",
+          "id": "Tatapan Gerhana Memikat #012"
+        }
+      }
+    },
+    {
+      "id": "slot_013",
+      "index": 13,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/013.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #013",
+          "id": "Siluet Punggung Fajar Emas #013"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/013.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #013",
+          "id": "Siluet Gerhana Obsidian #013"
+        }
+      }
+    },
+    {
+      "id": "slot_014",
+      "index": 14,
+      "placement": "curved_wall",
+      "rowIndex": 0,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/014.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #014",
+          "id": "Refleksi Kaca Kuil Suci #014"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/014.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #014",
+          "id": "Sentuhan Cermin Retak #014"
+        }
+      }
+    },
+    {
+      "id": "slot_015",
+      "index": 15,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/015.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #015",
+          "id": "Kain Sheer Melayang #015"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/015.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #015",
+          "id": "Asap Ungu & Kain Terkoyak #015"
+        }
+      }
+    },
+    {
+      "id": "slot_016",
+      "index": 16,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/016.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #016",
+          "id": "Panorama Kuil Surya #016"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/016.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #016",
+          "id": "Panorama Reruntuhan Obsidian #016"
+        }
+      }
+    },
+    {
+      "id": "slot_017",
+      "index": 17,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/017.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #017",
+          "id": "Pantulan Teratai Emas #017"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/017.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #017",
+          "id": "Refleksi Kolam Cyan-Rose #017"
+        }
+      }
+    },
+    {
+      "id": "slot_018",
+      "index": 18,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/018.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #018",
+          "id": "Pendaran Ankh Surgawi #018"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/018.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #018",
+          "id": "Tatapan Gerhana Memikat #018"
+        }
+      }
+    },
+    {
+      "id": "slot_019",
+      "index": 19,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/019.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #019",
+          "id": "Siluet Punggung Fajar Emas #019"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/019.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #019",
+          "id": "Siluet Gerhana Obsidian #019"
+        }
+      }
+    },
+    {
+      "id": "slot_020",
+      "index": 20,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/020.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #020",
+          "id": "Refleksi Kaca Kuil Suci #020"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/020.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #020",
+          "id": "Sentuhan Cermin Retak #020"
+        }
+      }
+    },
+    {
+      "id": "slot_021",
+      "index": 21,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/021.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #021",
+          "id": "Kain Sheer Melayang #021"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/021.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #021",
+          "id": "Asap Ungu & Kain Terkoyak #021"
+        }
+      }
+    },
+    {
+      "id": "slot_022",
+      "index": 22,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/022.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #022",
+          "id": "Panorama Kuil Surya #022"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/022.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #022",
+          "id": "Panorama Reruntuhan Obsidian #022"
+        }
+      }
+    },
+    {
+      "id": "slot_023",
+      "index": 23,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/023.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #023",
+          "id": "Pantulan Teratai Emas #023"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/023.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #023",
+          "id": "Refleksi Kolam Cyan-Rose #023"
+        }
+      }
+    },
+    {
+      "id": "slot_024",
+      "index": 24,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/024.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #024",
+          "id": "Pendaran Ankh Surgawi #024"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/024.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #024",
+          "id": "Tatapan Gerhana Memikat #024"
+        }
+      }
+    },
+    {
+      "id": "slot_025",
+      "index": 25,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/025.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #025",
+          "id": "Siluet Punggung Fajar Emas #025"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/025.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #025",
+          "id": "Siluet Gerhana Obsidian #025"
+        }
+      }
+    },
+    {
+      "id": "slot_026",
+      "index": 26,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/026.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #026",
+          "id": "Refleksi Kaca Kuil Suci #026"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/026.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #026",
+          "id": "Sentuhan Cermin Retak #026"
+        }
+      }
+    },
+    {
+      "id": "slot_027",
+      "index": 27,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/027.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #027",
+          "id": "Kain Sheer Melayang #027"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/027.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #027",
+          "id": "Asap Ungu & Kain Terkoyak #027"
+        }
+      }
+    },
+    {
+      "id": "slot_028",
+      "index": 28,
+      "placement": "curved_wall",
+      "rowIndex": 1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/028.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #028",
+          "id": "Panorama Kuil Surya #028"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/028.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #028",
+          "id": "Panorama Reruntuhan Obsidian #028"
+        }
+      }
+    },
+    {
+      "id": "slot_029",
+      "index": 29,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/029.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #029",
+          "id": "Pantulan Teratai Emas #029"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/029.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #029",
+          "id": "Refleksi Kolam Cyan-Rose #029"
+        }
+      }
+    },
+    {
+      "id": "slot_030",
+      "index": 30,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/030.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #030",
+          "id": "Pendaran Ankh Surgawi #030"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/030.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #030",
+          "id": "Tatapan Gerhana Memikat #030"
+        }
+      }
+    },
+    {
+      "id": "slot_031",
+      "index": 31,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/031.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #031",
+          "id": "Siluet Punggung Fajar Emas #031"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/031.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #031",
+          "id": "Siluet Gerhana Obsidian #031"
+        }
+      }
+    },
+    {
+      "id": "slot_032",
+      "index": 32,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/032.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #032",
+          "id": "Refleksi Kaca Kuil Suci #032"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/032.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #032",
+          "id": "Sentuhan Cermin Retak #032"
+        }
+      }
+    },
+    {
+      "id": "slot_033",
+      "index": 33,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/033.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #033",
+          "id": "Kain Sheer Melayang #033"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/033.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #033",
+          "id": "Asap Ungu & Kain Terkoyak #033"
+        }
+      }
+    },
+    {
+      "id": "slot_034",
+      "index": 34,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/034.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #034",
+          "id": "Panorama Kuil Surya #034"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/034.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #034",
+          "id": "Panorama Reruntuhan Obsidian #034"
+        }
+      }
+    },
+    {
+      "id": "slot_035",
+      "index": 35,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/035.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #035",
+          "id": "Pantulan Teratai Emas #035"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/035.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #035",
+          "id": "Refleksi Kolam Cyan-Rose #035"
+        }
+      }
+    },
+    {
+      "id": "slot_036",
+      "index": 36,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/036.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #036",
+          "id": "Pendaran Ankh Surgawi #036"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/036.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #036",
+          "id": "Tatapan Gerhana Memikat #036"
+        }
+      }
+    },
+    {
+      "id": "slot_037",
+      "index": 37,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/037.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #037",
+          "id": "Siluet Punggung Fajar Emas #037"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/037.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #037",
+          "id": "Siluet Gerhana Obsidian #037"
+        }
+      }
+    },
+    {
+      "id": "slot_038",
+      "index": 38,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/038.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #038",
+          "id": "Refleksi Kaca Kuil Suci #038"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/038.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #038",
+          "id": "Sentuhan Cermin Retak #038"
+        }
+      }
+    },
+    {
+      "id": "slot_039",
+      "index": 39,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/039.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #039",
+          "id": "Kain Sheer Melayang #039"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/039.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #039",
+          "id": "Asap Ungu & Kain Terkoyak #039"
+        }
+      }
+    },
+    {
+      "id": "slot_040",
+      "index": 40,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/040.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #040",
+          "id": "Panorama Kuil Surya #040"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/040.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #040",
+          "id": "Panorama Reruntuhan Obsidian #040"
+        }
+      }
+    },
+    {
+      "id": "slot_041",
+      "index": 41,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/041.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #041",
+          "id": "Pantulan Teratai Emas #041"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/041.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #041",
+          "id": "Refleksi Kolam Cyan-Rose #041"
+        }
+      }
+    },
+    {
+      "id": "slot_042",
+      "index": 42,
+      "placement": "curved_wall",
+      "rowIndex": 2,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/042.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #042",
+          "id": "Pendaran Ankh Surgawi #042"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/042.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #042",
+          "id": "Tatapan Gerhana Memikat #042"
+        }
+      }
+    },
+    {
+      "id": "slot_043",
+      "index": 43,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/043.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #043",
+          "id": "Siluet Punggung Fajar Emas #043"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/043.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #043",
+          "id": "Siluet Gerhana Obsidian #043"
+        }
+      }
+    },
+    {
+      "id": "slot_044",
+      "index": 44,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/044.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #044",
+          "id": "Refleksi Kaca Kuil Suci #044"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/044.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #044",
+          "id": "Sentuhan Cermin Retak #044"
+        }
+      }
+    },
+    {
+      "id": "slot_045",
+      "index": 45,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/045.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #045",
+          "id": "Kain Sheer Melayang #045"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/045.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #045",
+          "id": "Asap Ungu & Kain Terkoyak #045"
+        }
+      }
+    },
+    {
+      "id": "slot_046",
+      "index": 46,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/046.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #046",
+          "id": "Panorama Kuil Surya #046"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/046.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #046",
+          "id": "Panorama Reruntuhan Obsidian #046"
+        }
+      }
+    },
+    {
+      "id": "slot_047",
+      "index": 47,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/047.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #047",
+          "id": "Pantulan Teratai Emas #047"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/047.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #047",
+          "id": "Refleksi Kolam Cyan-Rose #047"
+        }
+      }
+    },
+    {
+      "id": "slot_048",
+      "index": 48,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/048.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #048",
+          "id": "Pendaran Ankh Surgawi #048"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/048.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #048",
+          "id": "Tatapan Gerhana Memikat #048"
+        }
+      }
+    },
+    {
+      "id": "slot_049",
+      "index": 49,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/049.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #049",
+          "id": "Siluet Punggung Fajar Emas #049"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/049.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #049",
+          "id": "Siluet Gerhana Obsidian #049"
+        }
+      }
+    },
+    {
+      "id": "slot_050",
+      "index": 50,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/050.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #050",
+          "id": "Refleksi Kaca Kuil Suci #050"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/050.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #050",
+          "id": "Sentuhan Cermin Retak #050"
+        }
+      }
+    },
+    {
+      "id": "slot_051",
+      "index": 51,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/051.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #051",
+          "id": "Kain Sheer Melayang #051"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/051.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #051",
+          "id": "Asap Ungu & Kain Terkoyak #051"
+        }
+      }
+    },
+    {
+      "id": "slot_052",
+      "index": 52,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/052.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #052",
+          "id": "Panorama Kuil Surya #052"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/052.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #052",
+          "id": "Panorama Reruntuhan Obsidian #052"
+        }
+      }
+    },
+    {
+      "id": "slot_053",
+      "index": 53,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/053.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #053",
+          "id": "Pantulan Teratai Emas #053"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/053.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #053",
+          "id": "Refleksi Kolam Cyan-Rose #053"
+        }
+      }
+    },
+    {
+      "id": "slot_054",
+      "index": 54,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/054.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #054",
+          "id": "Pendaran Ankh Surgawi #054"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/054.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #054",
+          "id": "Tatapan Gerhana Memikat #054"
+        }
+      }
+    },
+    {
+      "id": "slot_055",
+      "index": 55,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/055.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #055",
+          "id": "Siluet Punggung Fajar Emas #055"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/055.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #055",
+          "id": "Siluet Gerhana Obsidian #055"
+        }
+      }
+    },
+    {
+      "id": "slot_056",
+      "index": 56,
+      "placement": "curved_wall",
+      "rowIndex": 3,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/056.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #056",
+          "id": "Refleksi Kaca Kuil Suci #056"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/056.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #056",
+          "id": "Sentuhan Cermin Retak #056"
+        }
+      }
+    },
+    {
+      "id": "slot_057",
+      "index": 57,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/057.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #057",
+          "id": "Kain Sheer Melayang #057"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/057.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #057",
+          "id": "Asap Ungu & Kain Terkoyak #057"
+        }
+      }
+    },
+    {
+      "id": "slot_058",
+      "index": 58,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/058.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #058",
+          "id": "Panorama Kuil Surya #058"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/058.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #058",
+          "id": "Panorama Reruntuhan Obsidian #058"
+        }
+      }
+    },
+    {
+      "id": "slot_059",
+      "index": 59,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/059.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #059",
+          "id": "Pantulan Teratai Emas #059"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/059.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #059",
+          "id": "Refleksi Kolam Cyan-Rose #059"
+        }
+      }
+    },
+    {
+      "id": "slot_060",
+      "index": 60,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/060.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #060",
+          "id": "Pendaran Ankh Surgawi #060"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/060.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #060",
+          "id": "Tatapan Gerhana Memikat #060"
+        }
+      }
+    },
+    {
+      "id": "slot_061",
+      "index": 61,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/061.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #061",
+          "id": "Siluet Punggung Fajar Emas #061"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/061.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #061",
+          "id": "Siluet Gerhana Obsidian #061"
+        }
+      }
+    },
+    {
+      "id": "slot_062",
+      "index": 62,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/062.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #062",
+          "id": "Refleksi Kaca Kuil Suci #062"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/062.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #062",
+          "id": "Sentuhan Cermin Retak #062"
+        }
+      }
+    },
+    {
+      "id": "slot_063",
+      "index": 63,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/063.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #063",
+          "id": "Kain Sheer Melayang #063"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/063.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #063",
+          "id": "Asap Ungu & Kain Terkoyak #063"
+        }
+      }
+    },
+    {
+      "id": "slot_064",
+      "index": 64,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/064.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #064",
+          "id": "Panorama Kuil Surya #064"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/064.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #064",
+          "id": "Panorama Reruntuhan Obsidian #064"
+        }
+      }
+    },
+    {
+      "id": "slot_065",
+      "index": 65,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/065.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #065",
+          "id": "Pantulan Teratai Emas #065"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/065.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #065",
+          "id": "Refleksi Kolam Cyan-Rose #065"
+        }
+      }
+    },
+    {
+      "id": "slot_066",
+      "index": 66,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/066.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #066",
+          "id": "Pendaran Ankh Surgawi #066"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/066.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #066",
+          "id": "Tatapan Gerhana Memikat #066"
+        }
+      }
+    },
+    {
+      "id": "slot_067",
+      "index": 67,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/067.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #067",
+          "id": "Siluet Punggung Fajar Emas #067"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/067.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #067",
+          "id": "Siluet Gerhana Obsidian #067"
+        }
+      }
+    },
+    {
+      "id": "slot_068",
+      "index": 68,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/068.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #068",
+          "id": "Refleksi Kaca Kuil Suci #068"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/068.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #068",
+          "id": "Sentuhan Cermin Retak #068"
+        }
+      }
+    },
+    {
+      "id": "slot_069",
+      "index": 69,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/069.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #069",
+          "id": "Kain Sheer Melayang #069"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/069.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #069",
+          "id": "Asap Ungu & Kain Terkoyak #069"
+        }
+      }
+    },
+    {
+      "id": "slot_070",
+      "index": 70,
+      "placement": "curved_wall",
+      "rowIndex": 4,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/070.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #070",
+          "id": "Panorama Kuil Surya #070"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/070.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #070",
+          "id": "Panorama Reruntuhan Obsidian #070"
+        }
+      }
+    },
+    {
+      "id": "slot_071",
+      "index": 71,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/071.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #071",
+          "id": "Pantulan Teratai Emas #071"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/071.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #071",
+          "id": "Refleksi Kolam Cyan-Rose #071"
+        }
+      }
+    },
+    {
+      "id": "slot_072",
+      "index": 72,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/072.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #072",
+          "id": "Pendaran Ankh Surgawi #072"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/072.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #072",
+          "id": "Tatapan Gerhana Memikat #072"
+        }
+      }
+    },
+    {
+      "id": "slot_073",
+      "index": 73,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/073.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #073",
+          "id": "Siluet Punggung Fajar Emas #073"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/073.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #073",
+          "id": "Siluet Gerhana Obsidian #073"
+        }
+      }
+    },
+    {
+      "id": "slot_074",
+      "index": 74,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/074.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #074",
+          "id": "Refleksi Kaca Kuil Suci #074"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/074.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #074",
+          "id": "Sentuhan Cermin Retak #074"
+        }
+      }
+    },
+    {
+      "id": "slot_075",
+      "index": 75,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/075.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #075",
+          "id": "Kain Sheer Melayang #075"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/075.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #075",
+          "id": "Asap Ungu & Kain Terkoyak #075"
+        }
+      }
+    },
+    {
+      "id": "slot_076",
+      "index": 76,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/076.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #076",
+          "id": "Panorama Kuil Surya #076"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/076.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #076",
+          "id": "Panorama Reruntuhan Obsidian #076"
+        }
+      }
+    },
+    {
+      "id": "slot_077",
+      "index": 77,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/077.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #077",
+          "id": "Pantulan Teratai Emas #077"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/077.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #077",
+          "id": "Refleksi Kolam Cyan-Rose #077"
+        }
+      }
+    },
+    {
+      "id": "slot_078",
+      "index": 78,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/078.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #078",
+          "id": "Pendaran Ankh Surgawi #078"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/078.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #078",
+          "id": "Tatapan Gerhana Memikat #078"
+        }
+      }
+    },
+    {
+      "id": "slot_079",
+      "index": 79,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/079.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #079",
+          "id": "Siluet Punggung Fajar Emas #079"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/079.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #079",
+          "id": "Siluet Gerhana Obsidian #079"
+        }
+      }
+    },
+    {
+      "id": "slot_080",
+      "index": 80,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/080.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #080",
+          "id": "Refleksi Kaca Kuil Suci #080"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/080.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #080",
+          "id": "Sentuhan Cermin Retak #080"
+        }
+      }
+    },
+    {
+      "id": "slot_081",
+      "index": 81,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/081.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #081",
+          "id": "Kain Sheer Melayang #081"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/081.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #081",
+          "id": "Asap Ungu & Kain Terkoyak #081"
+        }
+      }
+    },
+    {
+      "id": "slot_082",
+      "index": 82,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/082.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #082",
+          "id": "Panorama Kuil Surya #082"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/082.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #082",
+          "id": "Panorama Reruntuhan Obsidian #082"
+        }
+      }
+    },
+    {
+      "id": "slot_083",
+      "index": 83,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/083.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #083",
+          "id": "Pantulan Teratai Emas #083"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/083.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #083",
+          "id": "Refleksi Kolam Cyan-Rose #083"
+        }
+      }
+    },
+    {
+      "id": "slot_084",
+      "index": 84,
+      "placement": "curved_wall",
+      "rowIndex": 5,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/084.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #084",
+          "id": "Pendaran Ankh Surgawi #084"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/084.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #084",
+          "id": "Tatapan Gerhana Memikat #084"
+        }
+      }
+    },
+    {
+      "id": "slot_085",
+      "index": 85,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/085.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #085",
+          "id": "Siluet Punggung Fajar Emas #085"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/085.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #085",
+          "id": "Siluet Gerhana Obsidian #085"
+        }
+      }
+    },
+    {
+      "id": "slot_086",
+      "index": 86,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/086.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #086",
+          "id": "Refleksi Kaca Kuil Suci #086"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/086.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #086",
+          "id": "Sentuhan Cermin Retak #086"
+        }
+      }
+    },
+    {
+      "id": "slot_087",
+      "index": 87,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/087.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #087",
+          "id": "Kain Sheer Melayang #087"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/087.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #087",
+          "id": "Asap Ungu & Kain Terkoyak #087"
+        }
+      }
+    },
+    {
+      "id": "slot_088",
+      "index": 88,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/088.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #088",
+          "id": "Panorama Kuil Surya #088"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/088.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #088",
+          "id": "Panorama Reruntuhan Obsidian #088"
+        }
+      }
+    },
+    {
+      "id": "slot_089",
+      "index": 89,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/089.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #089",
+          "id": "Pantulan Teratai Emas #089"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/089.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #089",
+          "id": "Refleksi Kolam Cyan-Rose #089"
+        }
+      }
+    },
+    {
+      "id": "slot_090",
+      "index": 90,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/090.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #090",
+          "id": "Pendaran Ankh Surgawi #090"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/090.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #090",
+          "id": "Tatapan Gerhana Memikat #090"
+        }
+      }
+    },
+    {
+      "id": "slot_091",
+      "index": 91,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/091.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #091",
+          "id": "Siluet Punggung Fajar Emas #091"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/091.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #091",
+          "id": "Siluet Gerhana Obsidian #091"
+        }
+      }
+    },
+    {
+      "id": "slot_092",
+      "index": 92,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/092.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #092",
+          "id": "Refleksi Kaca Kuil Suci #092"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/092.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #092",
+          "id": "Sentuhan Cermin Retak #092"
+        }
+      }
+    },
+    {
+      "id": "slot_093",
+      "index": 93,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/093.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #093",
+          "id": "Kain Sheer Melayang #093"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/093.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #093",
+          "id": "Asap Ungu & Kain Terkoyak #093"
+        }
+      }
+    },
+    {
+      "id": "slot_094",
+      "index": 94,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/094.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #094",
+          "id": "Panorama Kuil Surya #094"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/094.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #094",
+          "id": "Panorama Reruntuhan Obsidian #094"
+        }
+      }
+    },
+    {
+      "id": "slot_095",
+      "index": 95,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/095.webp",
+        "tag": "Lotus Pool · Morning",
+        "title": {
+          "en": "Golden Lotus Reflection #095",
+          "id": "Pantulan Teratai Emas #095"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/095.webp",
+        "tag": "Neon Pool · Midnight",
+        "title": {
+          "en": "Cyan-Rose Pool Reflection #095",
+          "id": "Refleksi Kolam Cyan-Rose #095"
+        }
+      }
+    },
+    {
+      "id": "slot_096",
+      "index": 96,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/096.webp",
+        "tag": "Solar Halo · Portrait",
+        "title": {
+          "en": "Celestial Ankh Radiance #096",
+          "id": "Pendaran Ankh Surgawi #096"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/096.webp",
+        "tag": "Eclipse Gaze · Portrait",
+        "title": {
+          "en": "Seductive Eclipse Gaze #096",
+          "id": "Tatapan Gerhana Memikat #096"
+        }
+      }
+    },
+    {
+      "id": "slot_097",
+      "index": 97,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/097.webp",
+        "tag": "Back-View · Golden Dawn",
+        "title": {
+          "en": "Sunlit Back Silhouette #097",
+          "id": "Siluet Punggung Fajar Emas #097"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/097.webp",
+        "tag": "Back-View · Eclipse",
+        "title": {
+          "en": "Obsidian Eclipse Silhouette #097",
+          "id": "Siluet Gerhana Obsidian #097"
+        }
+      }
+    },
+    {
+      "id": "slot_098",
+      "index": 98,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/098.webp",
+        "tag": "Glass-Press · Sanctuary",
+        "title": {
+          "en": "Sanctuary Glass Reflection #098",
+          "id": "Refleksi Kaca Kuil Suci #098"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/098.webp",
+        "tag": "Glass-Press · Mirror",
+        "title": {
+          "en": "Fractured Mirror Press #098",
+          "id": "Sentuhan Cermin Retak #098"
+        }
+      }
+    },
+    {
+      "id": "slot_099",
+      "index": 99,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/099.webp",
+        "tag": "Sheer Silk · Floating",
+        "title": {
+          "en": "Floating Sheer Drape #099",
+          "id": "Kain Sheer Melayang #099"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/099.webp",
+        "tag": "Tattered Silk · Aura",
+        "title": {
+          "en": "Corrupted Mist & Tattered Hem #099",
+          "id": "Asap Ungu & Kain Terkoyak #099"
+        }
+      }
+    },
+    {
+      "id": "slot_100",
+      "index": 100,
+      "placement": "overhead_stream",
+      "rowIndex": -1,
+      "divine": {
+        "path": "assets/divine/pos04_gallery/100.webp",
+        "tag": "16:9 Widescreen · Temple",
+        "title": {
+          "en": "Sacred Temple Panorama #100",
+          "id": "Panorama Kuil Surya #100"
+        }
+      },
+      "twilight": {
+        "path": "assets/twilight/pos04_gallery/100.webp",
+        "tag": "16:9 Widescreen · Ruins",
+        "title": {
+          "en": "Obsidian Ruins Widescreen #100",
+          "id": "Panorama Reruntuhan Obsidian #100"
+        }
+      }
+    }
+  ]
+}
