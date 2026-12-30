@@ -86,7 +86,7 @@ function Gallery360Frame({ item, angle, radius, onSelect }: GalleryFrameProps) {
     >
       {/* Warm Golden Hairline Frame */}
       <mesh position={[0, 0, -0.02]}>
-        <planeGeometry args={[1.7, 2.12]} />
+        <planeGeometry args={[2.5, 3.1]} />
         <meshBasicMaterial
           color={hovered ? '#D4AF37' : '#E8C15A'}
           transparent
@@ -95,7 +95,7 @@ function Gallery360Frame({ item, angle, radius, onSelect }: GalleryFrameProps) {
         />
       </mesh>
       <mesh>
-        <planeGeometry args={[1.58, 2.0]} />
+        <planeGeometry args={[2.35, 2.95]} />
         <meshBasicMaterial map={texture} side={THREE.DoubleSide} toneMapped={false} />
       </mesh>
     </group>
@@ -555,13 +555,13 @@ export function Cover360Scene() {
         breathingAmplitude={0.048}
       />
 
-      {/* Surrounding 360° Ring of 20 Casual Photos (Sides & Back ONLY — Zero Behind Main Stage) */}
+      {/* Surrounding 360° Ring of 20 Large Casual Photos (Sides & Back ONLY — Zero Behind Main Stage) */}
       {ringFrames.map(({ item, angle }) => (
         <Gallery360Frame
           key={item.id}
           item={item}
           angle={angle}
-          radius={10.6}
+          radius={12.2}
           onSelect={handleSelect}
         />
       ))}

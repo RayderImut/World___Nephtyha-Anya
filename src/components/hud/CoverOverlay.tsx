@@ -1,14 +1,15 @@
-import { useState } from 'react'
-import { Compass, RotateCcw, SlidersHorizontal } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Compass, RotateCcw, Settings } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 
 /**
  * Minimalist peripheral HUD for COVER_360:
  * - Top-left label: `☥ NEPHTHYA ANYA · GOLDEN OASIS`
  * - Top-right controls:
- *   * Sensitivity button (`editorial-cta`, identical style to other buttons):
+ *   * Icon-only Settings gear button (`editorial-cta`):
  *     - Hover: reveals a refined informative tooltip explaining manual drag sensitivity.
  *     - Click: opens the sensitivity slider & preset controls (0.3x – 2.5x).
+ *     - Click outside / Escape: closes the sensitivity popup immediately.
  *   * Front View reset & Language toggle.
  */
 export function CoverOverlay() {
@@ -19,6 +20,27 @@ export function CoverOverlay() {
   const toggleLang = useAppStore((s) => s.toggleLang)
   const [showSensPanel, setShowSensPanel] = useState(false)
   const [hoverSensBtn, setHoverSensBtn] = useState(false)
+  const sensWrapperRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!showSensPanel) return
+
+    const onPointerDownOutside = (e: PointerEvent) => {
+      if (sensWrapperRef.current && !sensWrapperRef.current.contains(e.target as Node)) {
+        setShowSensPanel(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowSensPanel(false)
+    }
+
+    document.addEventListener('pointerdown', onPointerDownOutside, true)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDownOutside, true)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [showSensPanel])
 
   if (phase !== 'COVER_360') return null
 
@@ -35,8 +57,9 @@ export function CoverOverlay() {
         </p>
 
         <div className="pointer-events-auto relative flex flex-wrap items-center justify-end gap-4 sm:gap-5">
-          {/* Sensitivity Button (Identical editorial-cta visual + Hover Tooltip + Click Controls) */}
+          {/* Icon-Only Settings Gear Button for Sensitivity */}
           <div
+            ref={sensWrapperRef}
             className="relative"
             onMouseEnter={() => setHoverSensBtn(true)}
             onMouseLeave={() => setHoverSensBtn(false)}
@@ -45,13 +68,11 @@ export function CoverOverlay() {
               id="cover-sensitivity-btn"
               type="button"
               onClick={() => setShowSensPanel((v) => !v)}
+              aria-label={lang === 'id' ? 'Pengaturan Sensitivitas Kursor' : 'Cursor Sensitivity Settings'}
               aria-expanded={showSensPanel}
               className="editorial-cta text-xs"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>
-                {lang === 'id' ? 'Sensitivitas' : 'Sensitivity'} {lookSensitivity.toFixed(1)}x
-              </span>
+              <Settings className="h-4 w-4" />
             </button>
 
             {/* Refined Informative Hover Tooltip (shown when hovering before clicking) */}
