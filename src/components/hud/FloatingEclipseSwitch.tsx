@@ -27,6 +27,14 @@ export function FloatingEclipseSwitch() {
   const [hoverRealmBtn, setHoverRealmBtn] = useState(false)
   const sensWrapperRef = useRef<HTMLDivElement>(null)
 
+  // Always clear hover tooltips & popups on phase or realm transitions so nothing ever sticks
+  useEffect(() => {
+    setHoverExitBtn(false)
+    setHoverSensBtn(false)
+    setHoverRealmBtn(false)
+    setShowSensPanel(false)
+  }, [phase, activeRealm])
+
   useEffect(() => {
     if (!showSensPanel) return
     const onPointerDownOutside = (e: PointerEvent) => {
@@ -181,7 +189,10 @@ export function FloatingEclipseSwitch() {
           <button
             id="exit-mode-btn"
             type="button"
-            onClick={returnToDashboardPortal}
+            onClick={() => {
+              setHoverExitBtn(false)
+              returnToDashboardPortal()
+            }}
             aria-label={lang === 'id' ? 'Keluar ke Dashboard Mode' : 'Exit to Dashboard Mode'}
             className="editorial-cta text-xs"
           >

@@ -25,6 +25,12 @@ export function CoverOverlay() {
   const frontLabelTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
+    setHoverSensBtn(false)
+    setShowSensPanel(false)
+    setShowFrontLabel(false)
+  }, [phase])
+
+  useEffect(() => {
     return () => {
       if (frontLabelTimerRef.current !== null) {
         window.clearTimeout(frontLabelTimerRef.current)

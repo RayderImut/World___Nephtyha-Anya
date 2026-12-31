@@ -22,6 +22,12 @@ export function DashboardSplitUI() {
   const sensWrapperRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    setShowInfo(false)
+    setHoverSensBtn(false)
+    setShowSensPanel(false)
+  }, [phase])
+
+  useEffect(() => {
     if (!showSensPanel) return
     const onPointerDownOutside = (e: PointerEvent) => {
       if (sensWrapperRef.current && !sensWrapperRef.current.contains(e.target as Node)) {
