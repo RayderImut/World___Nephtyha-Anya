@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
-import { Calendar, Maximize2, Minimize2, Play, Radio } from 'lucide-react'
+import { Calendar, Maximize2, Minimize2, Play, Radio, Youtube } from 'lucide-react'
 import * as THREE from 'three'
 import { useAppStore } from '../../../store/useAppStore'
 import type { VideoCategory, VideoItem } from '../../../types/data'
@@ -238,18 +238,18 @@ export function Pos03MediaVortex() {
         scale={spec.scale}
       />
 
-      {/* Steady Locked Media Vortex Panel with Real-Time Sync, Release Dates & Minimize/Maximize */}
+      {/* Spacious Forward-Positioned Media Vortex Panel with Real-Time Sync, Go Watch YouTube & Minimize/Maximize */}
       {currentPos === 3 && (
-        <Html position={[-1.4, 0.25, 1.2]} center transform={false} style={{ pointerEvents: 'auto' }}>
+        <Html position={[-0.65, 0.2, 2.25]} center transform={false} style={{ pointerEvents: 'auto' }}>
           <div
-            className="spatial-info-veil w-[88vw] max-w-[820px] select-none space-y-4 transition-all duration-300"
+            className="spatial-info-veil w-[95vw] max-w-[1180px] select-none space-y-5 transition-all duration-300"
             onMouseEnter={() => setHoveredBlade(true)}
             onMouseLeave={() => {
               setHoveredBlade(false)
               setHoveredVideo(null)
             }}
           >
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2.5">
                   <p className="borderless-eyebrow">
@@ -266,12 +266,12 @@ export function Pos03MediaVortex() {
                     <span>{isLiveSynced ? 'REAL-TIME' : 'AUTO-SYNC'}</span>
                   </span>
                 </div>
-                <h2 className="borderless-heading text-2xl sm:text-3xl font-bold mt-1">
+                <h2 className="borderless-heading text-2xl sm:text-4xl font-bold mt-1">
                   {lang === 'id' ? 'Livestream, Cover & Sorotan' : 'Streams, Covers & Highlights'}
                 </h2>
               </div>
 
-              {/* Filter Tabs + Minimize / Maximize Toggle */}
+              {/* Filter Tabs + Minimize / Maximize Toggle + Icon-Only YouTube "Go Watch" Button */}
               <div className="flex flex-wrap items-center gap-4">
                 {CATEGORIES.map((cat) => {
                   const active = videoFilter === cat.key
@@ -295,14 +295,14 @@ export function Pos03MediaVortex() {
                   type="button"
                   onClick={() => setIsMaximized((v) => !v)}
                   className="editorial-cta text-[11px] py-1"
-                  title={
+                  aria-label={
                     isMaximized
                       ? lang === 'id'
-                        ? 'Perkecil (tampilkan video terbaru saja)'
-                        : 'Minimize (show latest videos only)'
+                        ? 'Perkecil daftar video'
+                        : 'Minimize video list'
                       : lang === 'id'
-                        ? 'Perbesar (tampilkan semua urutan video ke bawah)'
-                        : 'Maximize (show all videos in order)'
+                        ? 'Perbesar semua daftar video'
+                        : 'Maximize all videos'
                   }
                 >
                   {isMaximized ? (
@@ -321,6 +321,47 @@ export function Pos03MediaVortex() {
                     </>
                   )}
                 </button>
+
+                {/* Icon-Only YouTube "Go Watch" Button with Interactive Visual Hover Card */}
+                <div className="group relative">
+                  <a
+                    id="pos03-go-watch-youtube-btn"
+                    href="https://www.youtube.com/@nephthyaanya"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={
+                      lang === 'id'
+                        ? 'Go Watch — Tonton Langsung di Channel YouTube Nephthya Anya'
+                        : 'Go Watch — Watch Directly on Nephthya Anya YouTube Channel'
+                    }
+                    className="editorial-cta p-2.5"
+                  >
+                    <Youtube className="anim-youtube h-5 w-5 text-[#EF4444]" />
+                  </a>
+
+                  <div
+                    role="tooltip"
+                    className="pointer-events-none absolute right-0 top-full mt-2.5 w-64 rounded-xl px-4 py-3 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-40 shadow-2xl backdrop-blur-md"
+                    style={{
+                      background: isDivine
+                        ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.97), rgba(252, 236, 198, 0.95))'
+                        : 'linear-gradient(145deg, rgba(16, 20, 38, 0.97), rgba(10, 12, 24, 0.95))',
+                      border: isDivine
+                        ? '1px solid rgba(239, 68, 68, 0.42)'
+                        : '1px solid rgba(239, 68, 68, 0.5)',
+                      color: isDivine ? '#2A1C13' : '#F8FAFF',
+                    }}
+                  >
+                    <p className="font-display text-[10.5px] font-extrabold tracking-[0.22em] uppercase text-[#EF4444]">
+                      GO WATCH · YOUTUBE
+                    </p>
+                    <p className="mt-1 text-[11.5px] leading-relaxed opacity-90">
+                      {lang === 'id'
+                        ? 'Ayo tonton langsung di channel resmi YouTube Nephthya Anya — nikmati livestream, cover lagu, dan shorts terbaru!'
+                        : 'Watch directly on Nephthya Anya’s official YouTube channel — catch live streams, song covers, and shorts!'}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -331,9 +372,9 @@ export function Pos03MediaVortex() {
               onWheel={(e) => {
                 if (isMaximized) e.stopPropagation()
               }}
-              className={`grid gap-3 pr-1 transition-all duration-300 ${
+              className={`grid gap-4 pr-1 transition-all duration-300 ${
                 isMaximized
-                  ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-h-[60vh] overflow-y-auto'
+                  ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-h-[68vh] overflow-y-auto'
                   : 'grid-cols-2 sm:grid-cols-4'
               }`}
             >
