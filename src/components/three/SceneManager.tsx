@@ -231,6 +231,132 @@ function RealmSkyRig({ mode }: { mode: 'divine' | 'twilight' }) {
   )
 }
 
+/**
+ * World-Anchored Celestial Sky FX (Fixed in 3D World Space — NEVER glued to screen/camera!):
+ * - Divine  : Faint, delicate rain of 320 falling stars high across the entire world sky.
+ * - Twilight: Tasteful, sparse 14 high-altitude diagonal falling meteors across the world sky.
+ */
+function WorldSkyCelestialFX({ mode }: { mode: 'divine' | 'twilight' }) {
+  const isDivine = mode === 'divine'
+
+  // 1. Faint Divine Starlight Rain (single GPU Points draw call across world footprint)
+  const starCount = 320
+  const starPointsRef = useRef<THREE.Points>(null)
+  const { starPositions, starSpeeds } = useMemo(() => {
+    const pos = new Float32Array(starCount * 3)
+    const spd = new Float32Array(starCount)
+    for (let i = 0; i < starCount; i++) {
+      // Spread across the entire 8-station 3D world footprint (x: -200..160, z: -640..80, y: 15..205)
+      const h1 = ((i * 73.13) % 1 + 1) % 1
+      const h2 = ((i * 37.91) % 1 + 1) % 1
+      const h3 = ((i * 19.47) % 1 + 1) % 1
+      pos[i * 3] = -200 + h1 * 360
+      pos[i * 3 + 1] = 15 + h2 * 190
+      pos[i * 3 + 2] = -640 + h3 * 720
+      spd[i] = 4.2 + (i % 5) * 1.4
+    }
+    return { starPositions: pos, starSpeeds: spd }
+  }, [])
+
+  // 2. Tasteful, Sparse Twilight High-Sky Meteors (14 meteors anchored to world sky)
+  const meteorRefs = useRef<Array<THREE.Group | null>>([])
+  const meteors = useMemo(
+    () =>
+      Array.from({ length: 14 }, (_, i) => ({
+        startX: -160 + ((i * 53) % 300),
+        startY: 75 + (i % 5) * 26,
+        startZ: -600 + ((i * 97) % 640),
+        speed: 0.26 + (i % 4) * 0.08,
+        phase: (i * 0.41) % 1,
+        length: 7.5 + (i % 3) * 3.0,
+        color: i % 3 === 0 ? '#FF6EB4' : i % 2 === 0 ? '#7CEEFF' : '#EAF2FF',
+      })),
+    []
+  )
+
+  useFrame((state, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05)
+
+    if (isDivine && starPointsRef.current) {
+      const attr = starPointsRef.current.geometry.getAttribute('position') as THREE.BufferAttribute
+      const arr = attr.array as Float32Array
+      for (let i = 0; i < starCount; i++) {
+        let y = arr[i * 3 + 1] - starSpeeds[i] * dt
+        if (y < 10) y = 205
+        arr[i * 3 + 1] = y
+      }
+      attr.needsUpdate = true
+    }
+
+    if (!isDivine) {
+      const t = state.clock.getElapsedTime()
+      for (let i = 0; i < meteors.length; i++) {
+        const grp = meteorRefs.current[i]
+        if (!grp) continue
+        const m = meteors[i]
+        const cycle = (t * m.speed + m.phase) % 1.65
+        if (cycle > 1.0) {
+          grp.visible = false
+          continue
+        }
+        grp.visible = true
+        const travel = cycle * 72
+        grp.position.set(m.startX - travel * 0.85, m.startY - travel * 0.48, m.startZ)
+        const fadeScale = Math.sin(cycle * Math.PI)
+        grp.scale.set(1, Math.max(0.12, fadeScale), 1)
+      }
+    }
+  })
+
+  if (isDivine) {
+    return (
+      <points ref={starPointsRef} frustumCulled={false}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[starPositions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          color="#FFF7D6"
+          size={0.95}
+          transparent
+          opacity={0.4}
+          sizeAttenuation
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </points>
+    )
+  }
+
+  return (
+    <group>
+      {meteors.map((m, idx) => (
+        <group
+          key={`world-meteor-${idx}`}
+          ref={(el) => {
+            meteorRefs.current[idx] = el
+          }}
+          rotation={[0, 0, -Math.PI * 0.32]}
+        >
+          <mesh position={[0, -m.length * 0.5, 0]}>
+            <sphereGeometry args={[0.24, 6, 6]} />
+            <meshBasicMaterial color="#FFFFFF" transparent opacity={0.75} depthWrite={false} />
+          </mesh>
+          <mesh>
+            <cylinderGeometry args={[0.02, 0.16, m.length, 6]} />
+            <meshBasicMaterial
+              color={m.color}
+              transparent
+              opacity={0.55}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
 function RealmMorphQuad() {
   const active = useAppStore((s) => s.realmMorphActive)
   const activeRealm = useAppStore((s) => s.activeRealm)
@@ -312,7 +438,10 @@ function AtmosphericRig() {
       <fogExp2 attach="fog" args={[fogColor, fogDensity]} />
 
       {phase !== 'PRELOADER' && phase !== 'COVER_360' && phase !== 'DASHBOARD_PORTAL' && (
-        <RealmSkyRig mode={isDivineLook ? 'divine' : 'twilight'} />
+        <>
+          <RealmSkyRig mode={isDivineLook ? 'divine' : 'twilight'} />
+          <WorldSkyCelestialFX mode={isDivineLook ? 'divine' : 'twilight'} />
+        </>
       )}
 
       {isCoverSunlit ? (
