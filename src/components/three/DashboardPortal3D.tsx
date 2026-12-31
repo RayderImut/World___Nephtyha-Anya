@@ -26,9 +26,9 @@ interface MeteorSeed {
 }
 
 /**
- * Wide Panoramic 3D Falling Meteor Shower (76 meteors originating behind & above the viewer (+Z)
- * and streaking forward into the distant -Z night sky across the high sky & ±90° sides,
- * staying cleanly above/outside the Dashboard portal images).
+ * Multi-Directional Panoramic 3D Meteor Shower (84 meteors streaking from all directions:
+ * back-to-front, front-to-back, right-to-left, and left-to-right across the high sky & ±90° sides,
+ * while staying cleanly above/behind/outside the Dashboard portal images).
  */
 function TwilightMeteorShower() {
   const meteorRefs = useRef<Array<THREE.Group | null>>([])
@@ -38,21 +38,52 @@ function TwilightMeteorShower() {
     const dirVec = new THREE.Vector3()
     const palette = ['#FF5CA8', '#6CF2FF', '#C084FC', '#F4F8FF', '#38BDF8']
 
-    return Array.from({ length: 76 }, (_, i) => {
-      // Spread evenly across left, center-overhead, and right skies
+    return Array.from({ length: 84 }, (_, i) => {
+      const pattern = i % 4
       const u = ((i * 0.61803398875) % 1) * 2 - 1 // [-1, 1]
-      const startX = u * 64
-      // Keep center-band meteors high overhead so they pass well above the Dashboard panels;
-      // side meteors (|x| > 24) can streak lower along the ±90° left/right skies
-      const isCenterBand = Math.abs(startX) < 26
-      const startY = isCenterBand ? 24 + (i % 6) * 3.4 : 16 + (i % 8) * 3.4
-      // Start behind the viewer (+Z) so meteors streak from behind us forward into the -Z horizon
-      const startZ = 8 + (i % 7) * 4.2
+      let startX = 0
+      let startY = 26
+      let startZ = -48
+      let vx = 0
+      let vy = -18
+      let vz = -50
 
-      // Streak strongly forward (-Z) into the distance while falling gently downward (-Y)
-      const vx = u * (6 + (i % 4) * 2.2)
-      const vy = -(14 + (i % 5) * 2.4)
-      const vz = -(64 + (i % 5) * 7.5)
+      if (pattern === 0) {
+        // Back-to-front: launch from behind/above viewer (+Z) forward into the distant -Z horizon
+        startX = u * 64
+        const isCenter = Math.abs(startX) < 26
+        startY = isCenter ? 24 + (i % 6) * 3.4 : 16 + (i % 8) * 3.4
+        startZ = 8 + (i % 7) * 4.0
+        vx = u * (6 + (i % 4) * 2.0)
+        vy = -(14 + (i % 5) * 2.4)
+        vz = -(64 + (i % 5) * 7.0)
+      } else if (pattern === 1) {
+        // Front-to-back: launch from distant -Z sky sweeping forward (+Z) behind portals
+        const theta = u * Math.PI * 0.58
+        const dist = 62 + (i % 5) * 6.0
+        startX = Math.sin(theta) * dist
+        startY = 22 + (i % 6) * 3.5
+        startZ = -Math.cos(theta) * dist - 16
+        vx = -Math.sign(startX || 1) * (4 + (i % 3) * 1.8)
+        vy = -(20 + (i % 5) * 2.2)
+        vz = 26 + (i % 4) * 3.0
+      } else if (pattern === 2) {
+        // Right-to-left diagonal across the wide rear/side sky
+        startX = 32 + (i % 7) * 6.5
+        startY = 20 + (i % 6) * 3.6
+        startZ = -34 - (i % 7) * 5.8
+        vx = -(46 + (i % 5) * 6.5)
+        vy = -(18 + (i % 5) * 2.4)
+        vz = (u * 10)
+      } else {
+        // Left-to-right diagonal across the wide rear/side sky
+        startX = -(32 + (i % 7) * 6.5)
+        startY = 20 + (i % 6) * 3.6
+        startZ = -34 - (i % 7) * 5.8
+        vx = 46 + (i % 5) * 6.5
+        vy = -(18 + (i % 5) * 2.4)
+        vz = (u * 10)
+      }
 
       dirVec.set(vx, vy, vz).normalize()
       const quat = new THREE.Quaternion().setFromUnitVectors(downAxis, dirVec)
@@ -65,9 +96,9 @@ function TwilightMeteorShower() {
         vy,
         vz,
         quat,
-        speed: 0.36 + (i % 6) * 0.1,
-        phase: (i * 0.193) % 1.28,
-        length: 5.5 + (i % 5) * 1.8,
+        speed: 0.34 + (i % 6) * 0.1,
+        phase: (i * 0.173) % 1.28,
+        length: 5.2 + (i % 5) * 1.8,
         color: palette[i % palette.length],
       }
     })
