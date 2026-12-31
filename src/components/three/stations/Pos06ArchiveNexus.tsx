@@ -16,7 +16,6 @@ import { StationFocusGroup } from './StationFocusGroup'
 export function Pos06ArchiveNexus() {
   const activeRealm = useAppStore((s) => s.activeRealm)
   const lang = useAppStore((s) => s.lang)
-  const toggleLang = useAppStore((s) => s.toggleLang)
   const currentPos = useAppStore((s) => s.currentPos)
   const archive = useAppStore((s) => s.data.archive)
   const showToast = useAppStore((s) => s.showToast)
@@ -97,23 +96,13 @@ export function Pos06ArchiveNexus() {
       {currentPos === 6 && (
         <Html position={[0, 0.25, 1.0]} center transform={false} style={{ pointerEvents: 'auto' }}>
           <div className="spatial-info-veil w-[90vw] max-w-[980px] select-none space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div>
-                <p className="borderless-eyebrow">
-                  POS 06 · {isDivine ? "SACRED ARCHIVE · MUMMY'S NEXUS" : "FORBIDDEN ARCHIVE · MUMMY'S NEXUS"}
-                </p>
-                <h2 className="borderless-heading text-2xl sm:text-3xl font-bold mt-1">
-                  {lang === 'id' ? 'Tagar Resmi & Prasasti Aturan' : 'Official Hashtags & Stream Guidelines'}
-                </h2>
-              </div>
-
-              <button
-                type="button"
-                onClick={toggleLang}
-                className="editorial-cta text-xs self-start sm:self-auto"
-              >
-                {lang === 'id' ? 'Bahasa: ID → EN' : 'Language: EN → ID'}
-              </button>
+            <div>
+              <p className="borderless-eyebrow">
+                POS 06 · {isDivine ? "SACRED ARCHIVE · MUMMY'S NEXUS" : "FORBIDDEN ARCHIVE · MUMMY'S NEXUS"}
+              </p>
+              <h2 className="borderless-heading text-2xl sm:text-3xl font-bold mt-1">
+                {lang === 'id' ? 'Tagar Resmi & Prasasti Aturan' : 'Official Hashtags & Stream Guidelines'}
+              </h2>
             </div>
 
             {/* 6 One-Click Copy Hashtag Crystals */}
