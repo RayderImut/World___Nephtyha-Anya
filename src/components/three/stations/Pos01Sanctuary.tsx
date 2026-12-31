@@ -39,6 +39,7 @@ export function Pos01Sanctuary() {
   const lang = useAppStore((s) => s.lang)
   const currentPos = useAppStore((s) => s.currentPos)
   const biodata = useAppStore((s) => s.data.biodata)
+  const setLightboxItem = useAppStore((s) => s.setLightboxItem)
   const isDivine = activeRealm === 'divine'
 
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
@@ -126,9 +127,42 @@ export function Pos01Sanctuary() {
       {currentPos === 1 && (
         <Html position={[0, 0.2, 0.8]} center transform={false} style={{ pointerEvents: 'auto' }}>
           <div className="flex flex-col lg:flex-row items-center gap-8 w-[90vw] max-w-[960px] select-none">
-            {/* Glassmorphism 3D-Tilt Portrait Card Holder */}
+            {/* Glassmorphism 3D-Tilt Portrait Card Holder (Clickable -> Scroll-Zoom Lightbox) */}
             <div
-              className={`sanctuary-card-holder relative w-[240px] sm:w-[270px] shrink-0 rounded-2xl p-3 ${
+              role="button"
+              tabIndex={0}
+              onClick={() =>
+                setLightboxItem({
+                  title: isDivine
+                    ? lang === 'id'
+                      ? 'Profil Nephthya Anya — Mode Divine'
+                      : 'Nephthya Anya Profile — Divine Mode'
+                    : lang === 'id'
+                      ? 'Profil Nephthya Anya — Mode Twilight'
+                      : 'Nephthya Anya Profile — Twilight Mode',
+                  subtitle: isDivine
+                    ? 'POS 01 · DIVINE PERSONA · PASTEL SANCTUARY'
+                    : 'POS 01 · TWILIGHT PERSONA · FRACTURED MIRROR HALL',
+                  caption: isDivine
+                    ? lang === 'id'
+                      ? 'Sisi hangat, ceria, dan elegan sang Dewi Nephthys yang menyukai obrolan santai, menggambar, dan musik lembut bersama para Mummy.'
+                      : 'The warm, radiant, and cheerful side of Goddess Nephthys who enjoys cozy chats, drawing, and gentle music with her Mummies.'
+                    : lang === 'id'
+                      ? 'Sisi corrupted berani, tajam, dan penuh karisma gerhana Nephthya Anya di bawah naungan langit malam Mode Twilight.'
+                      : 'The bold, daring corrupted side of Nephthya Anya radiating eclipse charisma beneath the moonlit Twilight realm.',
+                  assetPath: spec.path,
+                  realm: activeRealm,
+                  variant: 'character',
+                  slotIndex: 11,
+                })
+              }
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  e.currentTarget.click()
+                }
+              }}
+              className={`sanctuary-card-holder relative w-[240px] sm:w-[270px] shrink-0 rounded-2xl p-3 cursor-pointer ${
                 !isDivine ? 'hover-micro-glitch' : ''
               }`}
               onPointerMove={handleCardMove}

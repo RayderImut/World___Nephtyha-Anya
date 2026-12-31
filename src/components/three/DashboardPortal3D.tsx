@@ -800,7 +800,7 @@ export function DashboardPortal3D() {
           {/* UPPER CONCAVE 180° SEMI-CIRCLE BAND: MODE DIVINE */}
           <group
             ref={divineGroupRef}
-            position={[0, 5.1, 0]}
+            position={[0, 6.1, 0]}
             onPointerOver={(e) => {
               e.stopPropagation()
               handleRealmHover('divine')
@@ -946,7 +946,7 @@ export function DashboardPortal3D() {
           {/* LOWER CONCAVE 180° SEMI-CIRCLE BAND: MODE TWILIGHT */}
           <group
             ref={twilightGroupRef}
-            position={[0, -1.6, 0]}
+            position={[0, -2.6, 0]}
             onPointerOver={(e) => {
               e.stopPropagation()
               handleRealmHover('twilight')

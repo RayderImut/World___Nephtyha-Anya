@@ -23,6 +23,28 @@ export function LightboxModal() {
     setPan({ x: 0, y: 0 })
   }, [lightboxItem])
 
+  // Strictly isolate scroll-wheel zoom from the 3D website (Lenis / CameraRig / browser scroll)
+  useEffect(() => {
+    if (!lightboxItem) return
+    const onCaptureWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      const delta = e.deltaY < 0 ? 0.22 : -0.22
+      setZoom((prev) => {
+        const next = Math.max(1, Math.min(4, Number((prev + delta).toFixed(2))))
+        if (next <= 1.01) {
+          setPan({ x: 0, y: 0 })
+          return 1
+        }
+        return next
+      })
+    }
+    window.addEventListener('wheel', onCaptureWheel, { passive: false, capture: true })
+    return () => {
+      window.removeEventListener('wheel', onCaptureWheel, { capture: true })
+    }
+  }, [lightboxItem])
+
   const imgSrc = useMemo(() => {
     if (!lightboxItem) return ''
     return resolveImageSrc(
@@ -40,15 +62,6 @@ export function LightboxModal() {
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     e.preventDefault()
     e.stopPropagation()
-    const delta = e.deltaY < 0 ? 0.22 : -0.22
-    setZoom((prev) => {
-      const next = Math.max(1, Math.min(4, Number((prev + delta).toFixed(2))))
-      if (next <= 1.01) {
-        setPan({ x: 0, y: 0 })
-        return 1
-      }
-      return next
-    })
   }
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {

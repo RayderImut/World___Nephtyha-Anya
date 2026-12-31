@@ -202,11 +202,11 @@ export function CinemaVideoDirector() {
         </div>
       )}
 
-      {/* Bottom-Left Cinema Video Button (next to AudioToggle) */}
+      {/* Bottom-Left Cinema Video Button (neatly beside icon-only AudioToggle) */}
       {!cinemaModeActive && (
         <div
           ref={wrapperRef}
-          className="fixed bottom-5 left-5 sm:left-8 translate-x-[215px] sm:translate-x-[235px] z-30 select-none"
+          className="fixed bottom-5 left-5 sm:left-8 translate-x-[54px] sm:translate-x-[58px] z-30 select-none"
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
         >

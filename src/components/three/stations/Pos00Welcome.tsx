@@ -144,20 +144,45 @@ export function Pos00Welcome() {
         })}
       </group>
 
-      {/* Large Welcoming 2.5D Transparent Character (Always in Front of the Scrolling Photo Stream) */}
+      {/* Large Welcoming 2.5D Transparent Character (~1.25x Larger than Info Box, Clickable for Scroll-Zoom Lightbox) */}
       <CharacterDepthPlane
         assetPath={spec.path}
         realm={activeRealm}
         title={spec.title}
         subtitle={spec.subtitle}
-        width={4.8}
-        height={6.6}
-        position={[3.1, 0.1, 0.8]}
+        width={6.1}
+        height={8.4}
+        position={[3.45, 0.25, 0.8]}
         rotation={[0, -0.18, 0]}
         anchorY={spec.anchorY}
         scale={spec.scale}
-        parallaxStrength={0.28}
-        breathingAmplitude={0.07}
+        parallaxStrength={0.22}
+        breathingAmplitude={0.06}
+        onClick={() =>
+          setLightboxItem({
+            title: isDivine
+              ? lang === 'id'
+                ? 'Nephthya Anya — Mode Divine'
+                : 'Nephthya Anya — Divine Mode'
+              : lang === 'id'
+                ? 'Nephthya Anya — Mode Twilight'
+                : 'Nephthya Anya — Twilight Mode',
+            subtitle: isDivine
+              ? 'POS 00 · SUNLIT WELCOME COURTYARD'
+              : 'POS 00 · OBSIDIAN WELCOME RUINS',
+            caption: isDivine
+              ? lang === 'id'
+                ? 'Wujud agung sang Dewi Mesir Nephthys dalam balutan gaun putih-emas di beranda Mode Divine.'
+                : 'The radiant Egyptian Goddess Nephthys in pearl-white and gold regalia at the Divine welcome courtyard.'
+              : lang === 'id'
+                ? 'Sisi corrupted berani Nephthya Anya dalam balutan obsidian-ungu di beranda Mode Twilight.'
+                : 'The bold corrupted side of Nephthya Anya in obsidian-violet regalia at the Twilight welcome ruins.',
+            assetPath: spec.path,
+            realm: activeRealm,
+            variant: 'character',
+            slotIndex: 0,
+          })
+        }
       />
 
       {/* Left-Side Borderless Editorial Identity — Distinct Divine (Goddess) vs Twilight (Corrupted Succubus) */}

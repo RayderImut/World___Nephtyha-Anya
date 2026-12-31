@@ -31,9 +31,6 @@ export function Pos04ChamberHUD() {
       const distFromBottom = window.innerHeight - e.clientY
       if (distFromBottom <= 72) {
         setArrowVisible(true)
-      } else if (distFromBottom > 190) {
-        setArrowVisible(false)
-        setInfoOpen(false)
       } else if (!infoOpen && distFromBottom > 110) {
         setArrowVisible(false)
       }
@@ -52,8 +49,7 @@ export function Pos04ChamberHUD() {
       className="fixed inset-x-0 bottom-0 z-30 flex flex-col items-center px-6 pb-1.5 select-none"
       style={{ pointerEvents: 'none' }}
       onMouseLeave={() => {
-        setArrowVisible(false)
-        setInfoOpen(false)
+        if (!infoOpen) setArrowVisible(false)
       }}
     >
       {/* Hidden Pos 04 Info & Controls Panel (ONLY opens when clicking the bottom-edge arrow button) */}

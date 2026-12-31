@@ -162,9 +162,10 @@ export function Pos03MediaVortex() {
   const [liveVideos, setLiveVideos] = useState<VideoItem[] | null>(null)
   const [isLiveSynced, setIsLiveSynced] = useState(false)
 
-  // True 3D orbital animation state for the 4 media cards revolving around the center character
+  // True 3D orbital animation state for the 4 compact media cards revolving around the dominant center character
   const orbitPhaseRef = useRef(0.35)
   const orbitCardRefs = useRef<Array<THREE.Group | null>>([null, null, null, null])
+  const orbitDomRefs = useRef<Array<HTMLDivElement | null>>([null, null, null, null])
 
   const isDivine = activeRealm === 'divine'
   const spec = REALM_ASSETS[activeRealm].pos03_pose
@@ -176,18 +177,33 @@ export function Pos03MediaVortex() {
     const speed = hoveredOrbit ? 0.0 : isDivine ? 0.24 : 0.28
     orbitPhaseRef.current = (orbitPhaseRef.current + dt * speed) % (Math.PI * 2)
 
-    const rx = 5.35
-    const rz = 3.25
-    const tiltY = 1.45
+    // Wide horizontal orbit around the dominant center character's sides
+    const rx = 6.3
+    const rz = 1.65
+    const tiltY = 1.55
 
     for (let i = 0; i < 4; i++) {
       const grp = orbitCardRefs.current[i]
       if (!grp) continue
       const theta = orbitPhaseRef.current + (i * Math.PI) / 2
-      const x = Math.cos(theta) * rx
-      const z = Math.sin(theta) * rz
-      const y = -Math.cos(theta) * tiltY + 0.15
+      const sinT = Math.sin(theta)
+      const cosT = Math.cos(theta)
+      const x = cosT * rx
+      const z = sinT * rz
+      const y = -cosT * tiltY + 0.15
       grp.position.set(x, y, z)
+
+      // Smoothly tuck & fade cards when passing behind the center character so her portrait ALWAYS dominates!
+      const domEl = orbitDomRefs.current[i]
+      if (domEl) {
+        const behindCenter = sinT < 0 && Math.abs(x) < 3.6
+        const centerProximity = behindCenter ? 1 - Math.abs(x) / 3.6 : 0
+        const opacity = behindCenter ? Math.max(0.14, 1 - centerProximity * 0.86) : 0.96
+        const depthScale = 0.82 + ((sinT + 1) * 0.5) * 0.22
+        domEl.style.opacity = opacity.toFixed(3)
+        domEl.style.transform = `scale(${depthScale.toFixed(3)})`
+        domEl.style.pointerEvents = behindCenter && centerProximity > 0.45 ? 'none' : 'auto'
+      }
     }
   })
 
@@ -383,14 +399,14 @@ export function Pos03MediaVortex() {
       {/* Tilted 3D Glowing Orbital Ribbon + Animated Audio Waveform Bars */}
       <OrbitalMediaRibbon isDivine={isDivine} slowed={hoveredOrbit} />
 
-      {/* Center Hero Character Cutout (Placeholder — easily swappable with user's final photo) */}
+      {/* Center Hero Character Cutout — Large & Dominant Centerpiece */}
       <CharacterDepthPlane
         assetPath={spec.path}
         realm={activeRealm}
         title={spec.title}
         subtitle={spec.subtitle}
-        width={4.6}
-        height={6.8}
+        width={6.2}
+        height={9.0}
         position={[0, -0.35, 0]}
         rotation={[0, 0, 0]}
         anchorY={spec.anchorY}
@@ -398,7 +414,7 @@ export function Pos03MediaVortex() {
       />
 
       {/* =====================================================================
-          4 ORBITING MEDIA CARDS CONTINUOUSLY REVOLVING AROUND CENTER CHARACTER
+          4 COMPACT ORBITING MEDIA CARDS REVOLVING CLEANLY AROUND CENTER CHARACTER
          ===================================================================== */}
       {currentPos === 3 && !isMaximized && (
         <>
@@ -408,25 +424,28 @@ export function Pos03MediaVortex() {
               orbitCardRefs.current[0] = el
             }}
           >
-            <Html position={[0, 0, 0]} center transform distanceFactor={8.6} style={{ pointerEvents: 'auto' }}>
+            <Html position={[0, 0, 0]} center transform distanceFactor={6.2} style={{ pointerEvents: 'auto' }}>
               <div
+                ref={(el) => {
+                  orbitDomRefs.current[0] = el
+                }}
                 onMouseEnter={() => setHoveredOrbit(true)}
                 onMouseLeave={() => {
                   setHoveredOrbit(false)
                   setHoveredVideo(null)
                 }}
-                className="w-[265px] sm:w-[295px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.04]"
+                className="w-[220px] sm:w-[240px] rounded-2xl p-2.5 backdrop-blur-md select-none transition-opacity duration-150"
                 style={glassCardStyle}
               >
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between mb-1.5">
                   <p
-                    className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase"
+                    className="font-display text-[9.5px] font-extrabold tracking-[0.18em] uppercase"
                     style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
                   >
                     STREAM ARCHIVES
                   </p>
                   <span
-                    className="inline-flex items-center gap-1 text-[8.5px] font-bold tracking-[0.16em] uppercase"
+                    className="inline-flex items-center gap-1 text-[8px] font-bold tracking-[0.14em] uppercase"
                     style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
                   >
                     <Radio className="h-2.5 w-2.5 animate-pulse" />
@@ -434,7 +453,7 @@ export function Pos03MediaVortex() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-3 gap-1">
                   {streamVideos.map((v) => (
                     <button
                       key={v.id}
@@ -442,7 +461,7 @@ export function Pos03MediaVortex() {
                       onMouseEnter={() => setHoveredVideo(v)}
                       onMouseLeave={() => setHoveredVideo((p) => (p?.id === v.id ? null : p))}
                       onClick={() => setActiveVideo(v)}
-                      className="group relative overflow-hidden rounded-md bg-black aspect-video"
+                      className="group relative overflow-hidden rounded bg-black aspect-video"
                       title={v.title[lang]}
                     >
                       <img
@@ -452,23 +471,23 @@ export function Pos03MediaVortex() {
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
                       />
                       <span className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/10 transition-colors">
-                        <Play className="h-3 w-3 text-white fill-white drop-shadow" />
+                        <Play className="h-2.5 w-2.5 text-white fill-white drop-shadow" />
                       </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="mt-2 flex items-center justify-between text-[9.5px] opacity-80">
-                  <span className="truncate max-w-[180px]" style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}>
+                <div className="mt-1.5 flex items-center justify-between text-[9px] opacity-80">
+                  <span className="truncate max-w-[140px]" style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}>
                     {streamVideos[0] ? formatReleaseDate(streamVideos[0].published, lang) : 'YouTube'}
                   </span>
                   <button
                     type="button"
                     onClick={() => openCategoryDrawer('live')}
-                    className="font-bold uppercase tracking-[0.14em] hover:underline"
+                    className="font-bold uppercase tracking-[0.12em] hover:underline"
                     style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
                   >
-                    {lang === 'id' ? 'Lihat Semua' : 'View All'}
+                    {lang === 'id' ? 'Semua' : 'All'}
                   </button>
                 </div>
               </div>
@@ -482,43 +501,50 @@ export function Pos03MediaVortex() {
             }}
           >
             {coverVideo && (
-              <Html position={[0, 0, 0]} center transform distanceFactor={8.6} style={{ pointerEvents: 'auto' }}>
-                <button
-                  type="button"
-                  onMouseEnter={() => {
-                    setHoveredOrbit(true)
-                    setHoveredVideo(coverVideo)
+              <Html position={[0, 0, 0]} center transform distanceFactor={6.2} style={{ pointerEvents: 'auto' }}>
+                <div
+                  ref={(el) => {
+                    orbitDomRefs.current[1] = el
                   }}
-                  onMouseLeave={() => {
-                    setHoveredOrbit(false)
-                    setHoveredVideo(null)
-                    setPreviewVideoId(null)
-                  }}
-                  onClick={() => setActiveVideo(coverVideo)}
-                  className="group text-left w-[250px] sm:w-[275px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.05]"
-                  style={glassCardStyle}
+                  className="transition-opacity duration-150"
                 >
-                  <p
-                    className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase mb-2"
-                    style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                  <button
+                    type="button"
+                    onMouseEnter={() => {
+                      setHoveredOrbit(true)
+                      setHoveredVideo(coverVideo)
+                    }}
+                    onMouseLeave={() => {
+                      setHoveredOrbit(false)
+                      setHoveredVideo(null)
+                      setPreviewVideoId(null)
+                    }}
+                    onClick={() => setActiveVideo(coverVideo)}
+                    className="group text-left w-[205px] sm:w-[225px] rounded-2xl p-2.5 backdrop-blur-md select-none"
+                    style={glassCardStyle}
                   >
-                    ORIGINAL & COVER SONGS
-                  </p>
-                  {renderVideoThumb(coverVideo)}
-                  <p
-                    className="mt-2 text-[11px] font-semibold line-clamp-1"
-                    style={{ color: isDivine ? '#2A1C13' : '#F8FAFF' }}
-                  >
-                    {coverVideo.title[lang]}
-                  </p>
-                  <p
-                    className="mt-0.5 flex items-center gap-1 text-[9.5px] opacity-80"
-                    style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}
-                  >
-                    <Calendar className="h-2.5 w-2.5" />
-                    <span>{formatReleaseDate(coverVideo.published, lang) || 'YouTube'}</span>
-                  </p>
-                </button>
+                    <p
+                      className="font-display text-[9.5px] font-extrabold tracking-[0.18em] uppercase mb-1.5"
+                      style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                    >
+                      ORIGINAL & COVER SONGS
+                    </p>
+                    {renderVideoThumb(coverVideo)}
+                    <p
+                      className="mt-1.5 text-[10.5px] font-semibold line-clamp-1"
+                      style={{ color: isDivine ? '#2A1C13' : '#F8FAFF' }}
+                    >
+                      {coverVideo.title[lang]}
+                    </p>
+                    <p
+                      className="mt-0.5 flex items-center gap-1 text-[9px] opacity-80"
+                      style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}
+                    >
+                      <Calendar className="h-2.5 w-2.5" />
+                      <span>{formatReleaseDate(coverVideo.published, lang) || 'YouTube'}</span>
+                    </p>
+                  </button>
+                </div>
               </Html>
             )}
           </group>
@@ -530,43 +556,50 @@ export function Pos03MediaVortex() {
             }}
           >
             {musicVideo && (
-              <Html position={[0, 0, 0]} center transform distanceFactor={8.6} style={{ pointerEvents: 'auto' }}>
-                <button
-                  type="button"
-                  onMouseEnter={() => {
-                    setHoveredOrbit(true)
-                    setHoveredVideo(musicVideo)
+              <Html position={[0, 0, 0]} center transform distanceFactor={6.2} style={{ pointerEvents: 'auto' }}>
+                <div
+                  ref={(el) => {
+                    orbitDomRefs.current[2] = el
                   }}
-                  onMouseLeave={() => {
-                    setHoveredOrbit(false)
-                    setHoveredVideo(null)
-                    setPreviewVideoId(null)
-                  }}
-                  onClick={() => setActiveVideo(musicVideo)}
-                  className="group text-left w-[250px] sm:w-[275px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.05]"
-                  style={glassCardStyle}
+                  className="transition-opacity duration-150"
                 >
-                  <p
-                    className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase mb-2"
-                    style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                  <button
+                    type="button"
+                    onMouseEnter={() => {
+                      setHoveredOrbit(true)
+                      setHoveredVideo(musicVideo)
+                    }}
+                    onMouseLeave={() => {
+                      setHoveredOrbit(false)
+                      setHoveredVideo(null)
+                      setPreviewVideoId(null)
+                    }}
+                    onClick={() => setActiveVideo(musicVideo)}
+                    className="group text-left w-[205px] sm:w-[225px] rounded-2xl p-2.5 backdrop-blur-md select-none"
+                    style={glassCardStyle}
                   >
-                    MUSIC VIDEOS
-                  </p>
-                  {renderVideoThumb(musicVideo)}
-                  <p
-                    className="mt-2 text-[11px] font-semibold line-clamp-1"
-                    style={{ color: isDivine ? '#2A1C13' : '#F8FAFF' }}
-                  >
-                    {musicVideo.title[lang]}
-                  </p>
-                  <p
-                    className="mt-0.5 flex items-center gap-1 text-[9.5px] opacity-80"
-                    style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}
-                  >
-                    <Calendar className="h-2.5 w-2.5" />
-                    <span>{formatReleaseDate(musicVideo.published, lang) || 'YouTube'}</span>
-                  </p>
-                </button>
+                    <p
+                      className="font-display text-[9.5px] font-extrabold tracking-[0.18em] uppercase mb-1.5"
+                      style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                    >
+                      MUSIC VIDEOS
+                    </p>
+                    {renderVideoThumb(musicVideo)}
+                    <p
+                      className="mt-1.5 text-[10.5px] font-semibold line-clamp-1"
+                      style={{ color: isDivine ? '#2A1C13' : '#F8FAFF' }}
+                    >
+                      {musicVideo.title[lang]}
+                    </p>
+                    <p
+                      className="mt-0.5 flex items-center gap-1 text-[9px] opacity-80"
+                      style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}
+                    >
+                      <Calendar className="h-2.5 w-2.5" />
+                      <span>{formatReleaseDate(musicVideo.published, lang) || 'YouTube'}</span>
+                    </p>
+                  </button>
+                </div>
               </Html>
             )}
           </group>
@@ -577,19 +610,22 @@ export function Pos03MediaVortex() {
               orbitCardRefs.current[3] = el
             }}
           >
-            <Html position={[0, 0, 0]} center transform distanceFactor={8.6} style={{ pointerEvents: 'auto' }}>
+            <Html position={[0, 0, 0]} center transform distanceFactor={6.2} style={{ pointerEvents: 'auto' }}>
               <div
+                ref={(el) => {
+                  orbitDomRefs.current[3] = el
+                }}
                 onMouseEnter={() => setHoveredOrbit(true)}
                 onMouseLeave={() => {
                   setHoveredOrbit(false)
                   setHoveredVideo(null)
                 }}
-                className="w-[265px] sm:w-[295px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.04]"
+                className="w-[220px] sm:w-[240px] rounded-2xl p-2.5 backdrop-blur-md select-none transition-opacity duration-150"
                 style={glassCardStyle}
               >
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between mb-1.5">
                   <p
-                    className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase"
+                    className="font-display text-[9.5px] font-extrabold tracking-[0.18em] uppercase"
                     style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
                   >
                     CLIPS & SHORTS
@@ -597,14 +633,14 @@ export function Pos03MediaVortex() {
                   <button
                     type="button"
                     onClick={() => openCategoryDrawer('shorts')}
-                    className="text-[9.5px] font-bold uppercase tracking-[0.14em] hover:underline"
+                    className="text-[9px] font-bold uppercase tracking-[0.12em] hover:underline"
                     style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
                   >
                     {lang === 'id' ? 'Semua' : 'All'}
                   </button>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-3 gap-1">
                   {shortVideos.map((v) => (
                     <button
                       key={v.id}
@@ -612,7 +648,7 @@ export function Pos03MediaVortex() {
                       onMouseEnter={() => setHoveredVideo(v)}
                       onMouseLeave={() => setHoveredVideo((p) => (p?.id === v.id ? null : p))}
                       onClick={() => setActiveVideo(v)}
-                      className="group relative overflow-hidden rounded-lg bg-black aspect-[9/14]"
+                      className="group relative overflow-hidden rounded-md bg-black aspect-[9/14]"
                       title={v.title[lang]}
                     >
                       <img
@@ -622,7 +658,7 @@ export function Pos03MediaVortex() {
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
                       />
                       <span className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/5 transition-colors">
-                        <Play className="h-3.5 w-3.5 text-white fill-white drop-shadow" />
+                        <Play className="h-3 w-3 text-white fill-white drop-shadow" />
                       </span>
                     </button>
                   ))}

@@ -810,7 +810,7 @@ export function Cover360Scene() {
         </div>
       </Html>
 
-      {/* Right Side of Front Floating Block: Grand 16:9 Transparent Main Cover Character (~1.25x Larger than Info Panel, Safe Gap) */}
+      {/* Right Side of Front Floating Block: Grand 16:9 Transparent Main Cover Character (~1.25x Larger than Info Panel, Clickable) */}
       <CharacterDepthPlane
         assetPath={SHARED_ASSETS.cover_main.path}
         realm="divine"
@@ -819,9 +819,26 @@ export function Cover360Scene() {
         width={10.8}
         height={6.08}
         position={[4.55, 2.05, -9.1]}
-        rotation={[0, -0.06, 0]}
-        parallaxStrength={0.14}
-        breathingAmplitude={0.048}
+        rotation={[0, -0.34, 0]}
+        parallaxStrength={0.1}
+        breathingAmplitude={0.045}
+        onClick={() =>
+          setLightboxItem({
+            title:
+              lang === 'id'
+                ? 'Kostum Default Nephthya Anya'
+                : 'Nephthya Anya Default Costume',
+            subtitle: 'UVER ID · 3RD GENERATION · OFFICIAL DEFAULT THEME',
+            caption:
+              lang === 'id'
+                ? 'Ini adalah kostum default resmi dari tema VTuber Nephthya Anya, memadukan balutan emas Mesir kuno dengan karisma sang Dewi Nephthys.'
+                : 'This is the official default costume of VTuber Nephthya Anya, blending ancient Egyptian gold regalia with Goddess Nephthys’ radiance.',
+            assetPath: SHARED_ASSETS.cover_main.path,
+            realm: 'divine',
+            variant: 'character',
+            slotIndex: 0,
+          })
+        }
       />
 
       {/* Surrounding 360° Ring of 20 Large Casual Photos (Comfortably Spaced — Zero Behind Main Stage) */}
