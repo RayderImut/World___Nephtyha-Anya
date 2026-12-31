@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Compass, RotateCcw, Settings } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
+import { GlobalLanguagePicker } from './GlobalLanguagePicker'
 
 /**
  * Minimalist peripheral HUD for COVER_360:
@@ -17,7 +18,6 @@ export function CoverOverlay() {
   const lang = useAppStore((s) => s.lang)
   const lookSensitivity = useAppStore((s) => s.lookSensitivity)
   const setLookSensitivity = useAppStore((s) => s.setLookSensitivity)
-  const toggleLang = useAppStore((s) => s.toggleLang)
   const [showSensPanel, setShowSensPanel] = useState(false)
   const [hoverSensBtn, setHoverSensBtn] = useState(false)
   const [showFrontLabel, setShowFrontLabel] = useState(false)
@@ -182,14 +182,7 @@ export function CoverOverlay() {
             )}
           </button>
 
-          <button
-            id="cover-lang-toggle"
-            type="button"
-            onClick={toggleLang}
-            className="editorial-cta text-xs"
-          >
-            {lang.toUpperCase()}
-          </button>
+          <GlobalLanguagePicker isBright={true} id="cover-lang-toggle" />
         </div>
       </div>
 

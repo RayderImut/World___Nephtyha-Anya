@@ -8,6 +8,7 @@ import { FloatingEclipseSwitch } from './components/hud/FloatingEclipseSwitch'
 import { LightboxModal } from './components/hud/LightboxModal'
 import { PhaseTransitionVeil } from './components/hud/PhaseTransitionVeil'
 import { Pos04ChamberHUD } from './components/hud/Pos04ChamberHUD'
+import { Pos07DangerZoneButton } from './components/hud/Pos07DangerZoneButton'
 import { PreloaderOverlay } from './components/hud/PreloaderOverlay'
 import { RayderPortfolioModal } from './components/hud/RayderPortfolioModal'
 import { ToastNotification } from './components/hud/ToastNotification'
@@ -102,6 +103,7 @@ export function App() {
       <FloatingEclipseSwitch />
       <ConstellationHUD />
       <Pos04ChamberHUD />
+      <Pos07DangerZoneButton />
       <AudioToggle />
       <VideoModal />
       <LightboxModal />

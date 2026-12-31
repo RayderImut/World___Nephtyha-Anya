@@ -1,0 +1,101 @@
+import { useEffect, useState } from 'react'
+import { AlertTriangle } from 'lucide-react'
+import { useAppStore } from '../../store/useAppStore'
+
+/**
+ * Pos 07 Bottom-Right Interactive Danger Zone Warning Icon:
+ * - Visible ONLY at Pos 07 (both Mode Divine and Mode Twilight).
+ * - Displays an interactive warning triangle icon at the very bottom-right corner.
+ * - Hovering reveals a dramatic visual warning card ("DANGER ZONE") with hazard explanation.
+ */
+export function Pos07DangerZoneButton() {
+  const phase = useAppStore((s) => s.phase)
+  const currentPos = useAppStore((s) => s.currentPos)
+  const activeRealm = useAppStore((s) => s.activeRealm)
+  const lang = useAppStore((s) => s.lang)
+  const [hovered, setHovered] = useState(false)
+
+  useEffect(() => {
+    setHovered(false)
+  }, [phase, currentPos, activeRealm])
+
+  if (phase !== 'SPATIAL_TOUR' || currentPos !== 7) return null
+
+  const isDivine = activeRealm === 'divine'
+
+  return (
+    <div
+      className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-30 select-none"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <button
+        id="pos07-danger-zone-btn"
+        type="button"
+        aria-label="Danger Zone Warning"
+        className="group flex h-11 w-11 items-center justify-center rounded-full shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-110"
+        style={{
+          background: isDivine
+            ? 'linear-gradient(145deg, rgba(255, 241, 212, 0.92), rgba(254, 215, 170, 0.88))'
+            : 'linear-gradient(145deg, rgba(46, 14, 26, 0.92), rgba(24, 10, 22, 0.94))',
+          border: isDivine
+            ? '1.5px solid rgba(220, 38, 38, 0.65)'
+            : '1.5px solid rgba(255, 77, 109, 0.78)',
+          boxShadow: hovered
+            ? '0 0 24px rgba(239, 68, 68, 0.65)'
+            : '0 8px 22px rgba(220, 38, 38, 0.32)',
+        }}
+      >
+        <AlertTriangle
+          className="h-5 w-5 animate-pulse"
+          style={{ color: isDivine ? '#DC2626' : '#FF4D6D' }}
+        />
+      </button>
+
+      {hovered && (
+        <div
+          role="tooltip"
+          className="pointer-events-none absolute bottom-full right-0 mb-3 w-72 rounded-2xl px-4 py-3.5 shadow-2xl backdrop-blur-md transition-all duration-200"
+          style={{
+            background: isDivine
+              ? 'linear-gradient(145deg, rgba(255, 246, 236, 0.97), rgba(254, 226, 226, 0.95))'
+              : 'linear-gradient(145deg, rgba(36, 12, 24, 0.97), rgba(18, 8, 20, 0.96))',
+            border: isDivine
+              ? '1.5px solid rgba(220, 38, 38, 0.55)'
+              : '1.5px solid rgba(255, 77, 109, 0.62)',
+            color: isDivine ? '#2A1414' : '#FFF1F4',
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle
+              className="h-4 w-4 shrink-0"
+              style={{ color: isDivine ? '#DC2626' : '#FF4D6D' }}
+            />
+            <p
+              className="font-display text-xs font-extrabold tracking-[0.24em] uppercase"
+              style={{ color: isDivine ? '#B91C1C' : '#FF4D6D' }}
+            >
+              DANGER ZONE
+            </p>
+          </div>
+          <div
+            className="my-2 h-px w-full"
+            style={{
+              background: isDivine
+                ? 'linear-gradient(90deg, rgba(220,38,38,0.55), transparent)'
+                : 'linear-gradient(90deg, rgba(255,77,109,0.65), transparent)',
+            }}
+          />
+          <p
+            className="text-[11.5px] leading-relaxed"
+            style={{ color: isDivine ? '#4C1D1D' : '#F8D4DC' }}
+          >
+            {lang === 'id'
+              ? 'Area yang sangat berbahaya jika dimasuki sembarangan. Zona terlarang di ujung dunia Nephthya Anya — harap berhati-hati sebelum melangkah lebih jauh.'
+              : 'A highly dangerous area if entered carelessly. Forbidden zone at the edge of Nephthya Anya’s realm — proceed with extreme caution.'}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}

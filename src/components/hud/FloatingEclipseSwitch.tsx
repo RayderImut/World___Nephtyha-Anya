@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Compass, DoorOpen, Moon, Settings, Sun } from 'lucide-react'
 import { STATIONS, useAppStore } from '../../store/useAppStore'
+import { GlobalLanguagePicker } from './GlobalLanguagePicker'
 
 /**
  * Top HUD Bar & Floating Eclipse Switch during SPATIAL_TOUR:
@@ -18,7 +19,6 @@ export function FloatingEclipseSwitch() {
   const lookSensitivity = useAppStore((s) => s.lookSensitivity)
   const setLookSensitivity = useAppStore((s) => s.setLookSensitivity)
   const triggerInstantRealmSwitch = useAppStore((s) => s.triggerInstantRealmSwitch)
-  const toggleLang = useAppStore((s) => s.toggleLang)
   const returnToDashboardPortal = useAppStore((s) => s.returnToDashboardPortal)
 
   const [showSensPanel, setShowSensPanel] = useState(false)
@@ -231,15 +231,7 @@ export function FloatingEclipseSwitch() {
           )}
         </div>
 
-        <button
-          id="tour-lang-toggle"
-          type="button"
-          onClick={toggleLang}
-          title={lang === 'id' ? 'Ganti Bahasa (ID / EN)' : 'Switch Language (EN / ID)'}
-          className="editorial-cta text-xs"
-        >
-          {lang.toUpperCase()}
-        </button>
+        <GlobalLanguagePicker isBright={isDivine} id="tour-lang-toggle" />
 
         <div
           className="relative"

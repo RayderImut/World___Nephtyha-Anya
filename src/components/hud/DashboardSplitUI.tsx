@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Info, Settings } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 import { REALM_ASSETS, resolveImageSrc } from '../../utils/AssetRegistry'
+import { GlobalLanguagePicker } from './GlobalLanguagePicker'
 
 /**
  * Minimalist peripheral HUD for Phase 2 (`DASHBOARD_PORTAL`) & 3s Transition (`TRANSITION_3S`):
@@ -101,8 +102,9 @@ export function DashboardSplitUI() {
         <span>{lang === 'id' ? 'Kembali ke Cover' : 'Back to Cover'}</span>
       </button>
 
-      {/* Top-Right: Icon-Only Sensitivity Gear + Single Info (i) Button */}
+      {/* Top-Right: Icon-Only Sensitivity Gear + Global Language Globe + Single Info (i) Button */}
       <div className="pointer-events-auto flex items-center gap-4">
+        <GlobalLanguagePicker isBright={isBright} id="dashboard-lang-toggle" />
         <div
           ref={sensWrapperRef}
           className="relative"
