@@ -476,16 +476,16 @@ export function Cover360Scene() {
   const isTransitioningOutRef = useRef(false)
   const camGlideRef = useRef({ y: 2.25, z: -3.6 })
 
-  // Smooth arrival glide whenever entering Cover (from Preloader or returning from Dashboard)
+  // Smooth portal emergence glide whenever entering Cover (from Preloader or returning from Dashboard)
   useEffect(() => {
     isTransitioningOutRef.current = false
-    camGlideRef.current = { y: 2.25, z: -3.6 }
-    camera.position.set(0, 2.25, -3.6)
+    camGlideRef.current = { y: 2.35, z: -5.8 }
+    camera.position.set(0, 2.35, -5.8)
     const arrival = gsap.to(camGlideRef.current, {
       y: 1.7,
       z: 0,
-      duration: 0.85,
-      ease: 'power2.out',
+      duration: 0.98,
+      ease: 'power3.out',
     })
     return () => {
       arrival.kill()

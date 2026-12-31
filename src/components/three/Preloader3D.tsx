@@ -351,24 +351,46 @@ export function Preloader3D() {
     particleMat.uniforms.uProgress.value = THREE.MathUtils.clamp(p / 0.55, 0, 1)
 
     if (emblemRef.current) {
-      const targetRotY = state.pointer.x * 0.28 + Math.sin(elapsed * 0.6) * 0.12
-      const targetRotX = -state.pointer.y * 0.22
-      emblemRef.current.rotation.y = THREE.MathUtils.damp(emblemRef.current.rotation.y, targetRotY, 4.5, dt)
-      emblemRef.current.rotation.x = THREE.MathUtils.damp(emblemRef.current.rotation.x, targetRotX, 4.5, dt)
+      const targetRotY = state.pointer.x * 1.15
+      const targetRotX = -state.pointer.y * 0.95
+      emblemRef.current.rotation.y = THREE.MathUtils.damp(emblemRef.current.rotation.y, targetRotY, 12, dt)
+      emblemRef.current.rotation.x = THREE.MathUtils.damp(emblemRef.current.rotation.x, targetRotX, 12, dt)
       const resonanceScale = 0.78 + THREE.MathUtils.smoothstep(p, 0, 1) * 0.26
       emblemRef.current.scale.setScalar(resonanceScale)
     }
 
     if (glyphRingRef.current) {
-      const alignAlpha = THREE.MathUtils.smoothstep(p, 0.3, 0.75)
-      glyphRingRef.current.rotation.z = elapsed * 0.55
-      glyphRingRef.current.rotation.x = Math.PI * 0.22
-      glyphRingRef.current.scale.setScalar(0.5 + alignAlpha * 0.5)
+      const alignAlpha = THREE.MathUtils.smoothstep(p, 0.2, 0.75)
+      glyphRingRef.current.rotation.z = elapsed * 4.4
+      glyphRingRef.current.rotation.x = THREE.MathUtils.damp(
+        glyphRingRef.current.rotation.x,
+        Math.PI * 0.18 - state.pointer.y * 0.85,
+        14,
+        dt
+      )
+      glyphRingRef.current.rotation.y = THREE.MathUtils.damp(
+        glyphRingRef.current.rotation.y,
+        state.pointer.x * 0.95,
+        14,
+        dt
+      )
+      glyphRingRef.current.scale.setScalar(0.55 + alignAlpha * 0.45)
     }
 
     if (outerRingRef.current) {
-      outerRingRef.current.rotation.z = -elapsed * 0.35
-      outerRingRef.current.rotation.y = Math.sin(elapsed * 0.4) * 0.25
+      outerRingRef.current.rotation.z = -elapsed * 3.6
+      outerRingRef.current.rotation.y = THREE.MathUtils.damp(
+        outerRingRef.current.rotation.y,
+        state.pointer.x * 1.25,
+        14,
+        dt
+      )
+      outerRingRef.current.rotation.x = THREE.MathUtils.damp(
+        outerRingRef.current.rotation.x,
+        -state.pointer.y * 1.05,
+        14,
+        dt
+      )
     }
 
     if (!dropTriggeredRef.current) {

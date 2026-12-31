@@ -128,6 +128,8 @@ interface AppState {
   lightboxItem: LightboxPayload | null
   isPortfolioOpen: boolean
   pos07SkyView: null | 'danger_zone' | 'rayder_showcase'
+  autoPlayActive: boolean
+  autoPlayIntervalSec: number
   selectedLoreId: string
   flippedCostumes: Record<string, boolean>
   toastMessage: string | null
@@ -139,6 +141,8 @@ interface AppState {
   setLoadProgress: (progress: number) => void
   setHoveredDashboardRealm: (realm: RealmMode | null) => void
   startRealmTransition: (realm: RealmMode) => void
+  startAutoPlayTour: (realm: RealmMode, intervalSec: number) => void
+  stopAutoPlayTour: () => void
   setTransitionProgress: (p: number) => void
   completeRealmTransition: () => void
   triggerInstantRealmSwitch: () => void
@@ -206,6 +210,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   lightboxItem: null,
   isPortfolioOpen: false,
   pos07SkyView: null,
+  autoPlayActive: false,
+  autoPlayIntervalSec: 5,
   selectedLoreId: 'divine-origin',
   flippedCostumes: {},
   toastMessage: null,
@@ -220,7 +226,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     archive: null,
   },
 
-  setPhase: (phase) => set({ phase, pos07SkyView: null }),
+  setPhase: (phase) =>
+    set((state) => ({
+      phase,
+      pos07SkyView: null,
+      autoPlayActive: phase === 'SPATIAL_TOUR' || phase === 'TRANSITION_3S' ? state.autoPlayActive : false,
+    })),
   returnToDashboardPortal: () => {
     const st = get()
     if (typeof window !== 'undefined') {
@@ -232,6 +243,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       isInsidePos04: false,
       pos04ChamberBlend: 0,
       pos07SkyView: null,
+      autoPlayActive: false,
       activeVideo: null,
       lightboxItem: null,
       transitionProgress: 0,
@@ -254,6 +266,27 @@ export const useAppStore = create<AppState>((set, get) => ({
       pos04ChamberBlend: 0,
       pos07SkyView: null,
     })),
+
+  startAutoPlayTour: (realm, intervalSec) => {
+    const safeSec = Math.max(1, Math.min(60, Math.round(intervalSec)))
+    set((state) => ({
+      activeRealm: realm,
+      hoveredDashboardRealm: realm,
+      phase: 'TRANSITION_3S',
+      transitionProgress: 0,
+      autoPlayActive: true,
+      autoPlayIntervalSec: safeSec,
+      scrollProgress: 0,
+      currentPos: 0,
+      realmProgress: { ...state.realmProgress, [realm]: 0 },
+      realmLastPos: { ...state.realmLastPos, [realm]: 0 },
+      isInsidePos04: false,
+      pos04ChamberBlend: 0,
+      pos07SkyView: null,
+    }))
+  },
+
+  stopAutoPlayTour: () => set({ autoPlayActive: false }),
 
   setTransitionProgress: (transitionProgress) => set({ transitionProgress }),
 

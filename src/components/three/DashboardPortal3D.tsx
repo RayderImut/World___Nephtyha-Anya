@@ -615,12 +615,13 @@ export function DashboardPortal3D() {
           window.dispatchEvent(
             new CustomEvent('nephthya:portal-veil', { detail: { direction: 'to-cover' } })
           )
-        }, 320)
+        }, 360)
+        // Smoothly pull backward into the glowing portal before emerging into Cover
         gsap.to(camYRef.current, {
-          y: 2.4,
-          z: 5.8,
-          duration: 0.85,
-          ease: 'power3.inOut',
+          y: 2.45,
+          z: 11.5,
+          duration: 0.96,
+          ease: 'power3.in',
           onComplete: () => {
             useAppStore.getState().setPhase('COVER_360')
           },

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Compass, DoorOpen, Moon, Settings, Sun } from 'lucide-react'
+import { Compass, DoorOpen, Moon, Settings, Square, Sun } from 'lucide-react'
 import { STATIONS, useAppStore } from '../../store/useAppStore'
 import { GlobalLanguagePicker } from './GlobalLanguagePicker'
 
@@ -8,6 +8,7 @@ import { GlobalLanguagePicker } from './GlobalLanguagePicker'
  * - Icon-only Settings gear button (`#tour-sensitivity-btn`) for adjusting cursor drag sensitivity
  *   (especially useful at Pos 02 Concave Hall of Costumes & Pos 04 Gallery), with hover tooltip
  *   and automatic click-outside close.
+ * - Live Auto-Play indicator & 1-click Stop pill when Auto-Play Tour is running.
  * - Exit Door button (`#exit-mode-btn`) right beside the Language translator button (`#tour-lang-toggle`).
  * - Instant Divine <-> Twilight switch AT THE SAME POS (`#floating-eclipse-switch`).
  */
@@ -20,6 +21,9 @@ export function FloatingEclipseSwitch() {
   const setLookSensitivity = useAppStore((s) => s.setLookSensitivity)
   const triggerInstantRealmSwitch = useAppStore((s) => s.triggerInstantRealmSwitch)
   const returnToDashboardPortal = useAppStore((s) => s.returnToDashboardPortal)
+  const autoPlayActive = useAppStore((s) => s.autoPlayActive)
+  const autoPlayIntervalSec = useAppStore((s) => s.autoPlayIntervalSec)
+  const stopAutoPlayTour = useAppStore((s) => s.stopAutoPlayTour)
 
   const [showSensPanel, setShowSensPanel] = useState(false)
   const [hoverSensBtn, setHoverSensBtn] = useState(false)
@@ -75,8 +79,31 @@ export function FloatingEclipseSwitch() {
         </p>
       </div>
 
-      {/* Top-Right Controls: Settings Gear + Exit Door Icon + ID/EN + Divine/Twilight Switch */}
+      {/* Top-Right Controls: Auto-Play Stop Pill + Settings Gear + Exit Door Icon + Globe + Divine/Twilight Switch */}
       <div className="pointer-events-auto flex items-center gap-4 sm:gap-5">
+        {autoPlayActive && (
+          <button
+            id="stop-autoplay-btn"
+            type="button"
+            onClick={stopAutoPlayTour}
+            className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10.5px] font-bold tracking-[0.16em] uppercase shadow-lg backdrop-blur-md transition-transform hover:scale-105"
+            style={{
+              background: isDivine
+                ? 'linear-gradient(135deg, rgba(255, 250, 236, 0.94), rgba(252, 236, 198, 0.92))'
+                : 'linear-gradient(135deg, rgba(16, 22, 42, 0.94), rgba(10, 14, 28, 0.92))',
+              border: isDivine
+                ? '1px solid rgba(184, 131, 20, 0.5)'
+                : '1px solid rgba(92, 238, 255, 0.5)',
+              color: isDivine ? '#7A4A03' : '#5CEEFF',
+            }}
+          >
+            <span className="h-2 w-2 rounded-full bg-current animate-pulse" />
+            <span>
+              AUTO-PLAY · {autoPlayIntervalSec}s
+            </span>
+            <Square className="h-3 w-3 fill-current" />
+          </button>
+        )}
         {/* Icon-Only Sensitivity Gear Control */}
         <div
           ref={sensWrapperRef}

@@ -253,6 +253,31 @@ export function CameraRig() {
     }
   }, [pos07SkyView, phase])
 
+  // Auto-Play Tour: smoothly advances Pos 00 -> Pos 07 -> Pos 00 every autoPlayIntervalSec seconds
+  const autoPlayActive = useAppStore((s) => s.autoPlayActive)
+  const autoPlayIntervalSec = useAppStore((s) => s.autoPlayIntervalSec)
+  useEffect(() => {
+    if (phase !== 'SPATIAL_TOUR' || !autoPlayActive) return
+    const ms = Math.max(1000, autoPlayIntervalSec * 1000)
+    const timer = window.setInterval(() => {
+      const st = useAppStore.getState()
+      if (
+        st.phase !== 'SPATIAL_TOUR' ||
+        !st.autoPlayActive ||
+        st.isInsidePos04 ||
+        st.pos07SkyView !== null ||
+        st.activeVideo !== null ||
+        st.lightboxItem !== null ||
+        st.isPortfolioOpen
+      ) {
+        return
+      }
+      const nextPos = ((st.currentPos + 1) % 8) as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
+      st.jumpToPos(nextPos)
+    }, ms)
+    return () => window.clearInterval(timer)
+  }, [phase, autoPlayActive, autoPlayIntervalSec])
+
   // Handle Constellation HUD Quick-Jump & "Skip to Pos 05" / "Continue to Pos 05"
   useEffect(() => {
     if (!jumpRequest || phase !== 'SPATIAL_TOUR') return

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import {
-  AlertTriangle,
   ArrowDown,
   Crown,
   Dumbbell,
@@ -625,48 +624,17 @@ export function Pos07SkyRealms() {
         </mesh>
 
         {/* =====================================================================
-            SKY REALM A: DANGER ZONE — SAME FLOATING CARD LAYOUT & DIVINE/TWILIGHT THEME
+            SKY REALM A: DANGER ZONE — PURE 5 HUGE PHOTO CARDS LEFT TO RIGHT
+            Zero header text, zero card text; return button lives at bottom-right HUD.
            ===================================================================== */}
         {pos07SkyView === 'danger_zone' && skyReady && (
-          <Html position={[0, 0.2, 0.5]} center transform={false} style={{ pointerEvents: 'auto' }}>
-            <div className="spatial-info-veil w-[95vw] max-w-[1220px] select-none space-y-5">
-              {/* Header + Descend Back Button (Identical structure to Rayder Imut Showcase) */}
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <p className="borderless-eyebrow flex items-center gap-2">
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                    <span>DANGER ZONE · 3D SKY ARCHIVE</span>
-                  </p>
-                  <h2 className="borderless-heading text-2xl sm:text-3xl font-bold">
-                    {lang === 'id'
-                      ? 'Koleksi 5 Foto Terlarang Nephthya Anya'
-                      : "Nephthya Anya's 5 Forbidden Sky Relics"}
-                  </h2>
-                  <p className="borderless-body text-xs sm:text-sm max-w-2xl">
-                    {lang === 'id'
-                      ? 'Melayang bebas di angkasa sesuai tema duniamu — klik salah satu dari lima foto besar di bawah untuk melihat resolusi penuh.'
-                      : 'Floating freely in your active realm’s sky — click any of the five monumental photos below to inspect in full resolution.'}
-                  </p>
-                </div>
-
-                <button
-                  id="descend-danger-zone-btn"
-                  type="button"
-                  onClick={() => setPos07SkyView(null)}
-                  className="editorial-cta text-xs"
-                >
-                  <ArrowDown className="h-4 w-4" />
-                  <span>{lang === 'id' ? 'Turun ke Pos 07' : 'Descend to Pos 07'}</span>
-                </button>
-              </div>
-
-              <div className="hairline-rule w-full" />
-
-              {/* 5 Large Lined-Up Photo Cards with Captivating Titles */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <Html position={[0, 0.1, 0.5]} center transform={false} style={{ pointerEvents: 'auto' }}>
+            <div className="w-[96vw] max-w-[1440px] select-none px-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
                 {DANGER_PHOTOS.map((item, idx) => (
-                  <article
+                  <button
                     key={item.id}
+                    type="button"
                     onClick={() =>
                       setLightboxItem({
                         title: item.title[lang],
@@ -678,32 +646,19 @@ export function Pos07SkyRealms() {
                         slotIndex: item.slotIndex,
                       })
                     }
-                    className="group cursor-pointer flex flex-col justify-between rounded-2xl p-3 transition-all duration-300 hover:-translate-y-1.5"
+                    aria-label={item.title[lang]}
+                    className="group relative aspect-[2/3] w-full overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] focus:outline-none"
                     style={cardSurfaceStyle}
                   >
-                    <div className="space-y-3">
-                      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black/15">
-                        <img
-                          src={dangerImageUrls[idx]}
-                          alt={item.title[lang]}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <span className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Maximize2 className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-
-                      <div className="space-y-1">
-                        <p className="borderless-eyebrow text-[9px]">{item.subtitle[lang]}</p>
-                        <h3 className="borderless-heading text-sm font-bold leading-snug">
-                          {item.title[lang]}
-                        </h3>
-                        <p className="borderless-body text-[11px] leading-relaxed line-clamp-2">
-                          {item.caption[lang]}
-                        </p>
-                      </div>
-                    </div>
-                  </article>
+                    <img
+                      src={dangerImageUrls[idx]}
+                      alt={item.title[lang]}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Maximize2 className="h-4 w-4" />
+                    </span>
+                  </button>
                 ))}
               </div>
             </div>

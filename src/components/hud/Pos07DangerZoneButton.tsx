@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, ArrowDown } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 
 /**
- * Pos 07 Bottom-Right Interactive Danger Zone Warning Icon:
- * - Visible ONLY at Pos 07 (both Mode Divine and Mode Twilight).
- * - Displays an interactive warning triangle icon at the very bottom-right corner.
- * - Hovering reveals a dramatic visual warning card ("DANGER ZONE") with hazard explanation.
+ * Pos 07 Bottom-Right Interactive Danger Zone Warning Icon & Danger Zone Return Button:
+ * - At Pos 07 ground level: displays warning triangle icon with hover card; clicking launches rocket ascent.
+ * - Inside Danger Zone sky view: displays the 'Turun ke Pos 07' button cleanly at the very bottom-right corner.
  */
 export function Pos07DangerZoneButton() {
   const phase = useAppStore((s) => s.phase)
@@ -21,9 +20,37 @@ export function Pos07DangerZoneButton() {
     setHovered(false)
   }, [phase, currentPos, activeRealm, pos07SkyView])
 
-  if (phase !== 'SPATIAL_TOUR' || currentPos !== 7 || pos07SkyView !== null) return null
+  if (phase !== 'SPATIAL_TOUR' || currentPos !== 7) return null
 
   const isDivine = activeRealm === 'divine'
+
+  // When inside Danger Zone, place the 'Turun ke Pos 07' button at the very bottom-right corner
+  if (pos07SkyView === 'danger_zone') {
+    return (
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 select-none">
+        <button
+          id="descend-danger-zone-btn"
+          type="button"
+          onClick={() => setPos07SkyView(null)}
+          className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold tracking-[0.16em] uppercase shadow-2xl backdrop-blur-md transition-transform duration-200 hover:scale-105"
+          style={{
+            background: isDivine
+              ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.96), rgba(252, 236, 198, 0.94))'
+              : 'linear-gradient(145deg, rgba(16, 22, 42, 0.96), rgba(10, 14, 28, 0.94))',
+            border: isDivine
+              ? '1px solid rgba(184, 131, 20, 0.5)'
+              : '1px solid rgba(92, 238, 255, 0.48)',
+            color: isDivine ? '#2A1C13' : '#F4F8FF',
+          }}
+        >
+          <ArrowDown className="h-4 w-4" />
+          <span>{lang === 'id' ? 'Turun ke Pos 07' : 'Descend to Pos 07'}</span>
+        </button>
+      </div>
+    )
+  }
+
+  if (pos07SkyView !== null) return null
 
   return (
     <div
