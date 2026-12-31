@@ -292,11 +292,11 @@ export function Pos08CinemaSanctuary() {
   const isDivine = activeRealm === 'divine'
   const videoSrc = useMemo(() => resolvePublicPath('assets/shared/divine_animation.mp4'), [])
 
-  // Auto-play muted when arriving at Pos 08, pause cleanly when leaving Pos 08
+  // Auto-play muted when arriving at Pos 08 in Divine mode; pause cleanly otherwise
   useEffect(() => {
     const vid = videoRef.current
     if (!vid) return
-    if (currentPos === 8) {
+    if (currentPos === 8 && isDivine) {
       vid
         .play()
         .then(() => setIsPlaying(true))
@@ -305,7 +305,7 @@ export function Pos08CinemaSanctuary() {
       vid.pause()
       setIsPlaying(false)
     }
-  }, [currentPos])
+  }, [currentPos, isDivine])
 
   const togglePlay = () => {
     const vid = videoRef.current
@@ -341,13 +341,21 @@ export function Pos08CinemaSanctuary() {
       {/* Realm-Specific Atmospheric Sky Decorations */}
       {isDivine ? <Pos08DivineStarfall /> : <Pos08TwilightMeteors />}
 
-      {/* Frameless 9:16 Vertical Cinema Video Blending Seamlessly Into the World */}
-      {currentPos === 8 && (
+      {/* Frameless 9:16 Vertical Cinema Video (Divine only; Twilight kept cleanly empty until Twilight video is added) */}
+      {currentPos === 8 && isDivine && (
         <Html position={[0, 0.1, 0]} center transform={false} style={{ pointerEvents: 'auto' }}>
           <div className="flex flex-col items-center gap-3 select-none">
-            {/* Pure Frameless 9:16 Video Surface */}
+            {/* Pure Frameless 9:16 Video Surface — strictly preserves 9:16 in normal & fullscreen */}
+            <style>{`
+              .pos08-cinema-video:fullscreen {
+                object-fit: contain !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                background: #000000 !important;
+              }
+            `}</style>
             <div
-              className="relative aspect-[9/16] h-[76vh] max-h-[680px] overflow-hidden rounded-2xl"
+              className="relative aspect-[9/16] h-[76vh] max-h-[680px] max-w-[90vw] overflow-hidden rounded-2xl"
               style={{
                 boxShadow: isDivine
                   ? '0 24px 64px -14px rgba(184, 131, 20, 0.36)'
@@ -363,7 +371,7 @@ export function Pos08CinemaSanctuary() {
                 controls
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
-                className="h-full w-full object-cover"
+                className="pos08-cinema-video h-full w-full object-contain bg-transparent"
               />
             </div>
 
