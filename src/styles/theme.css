@@ -251,6 +251,49 @@
   animation: microGlitch 0.28s steps(2, end) 1;
 }
 
+/* Pos 07 Support Icon Living Animations */
+@keyframes pos07Heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.28); }
+  28% { transform: scale(1.04); }
+  42% { transform: scale(1.22); }
+  70% { transform: scale(1); }
+}
+
+@keyframes pos07YoutubePop {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.22) rotate(-6deg); }
+  55% { transform: scale(1.16) rotate(5deg); }
+  80% { transform: scale(1.2) rotate(-2deg); }
+}
+
+@keyframes pos07SunRadiate {
+  0% { transform: rotate(0deg) scale(1.08); }
+  50% { transform: rotate(180deg) scale(1.22); }
+  100% { transform: rotate(360deg) scale(1.08); }
+}
+
+@keyframes pos07MoonFloat {
+  0%, 100% { transform: translateY(0px) rotate(-8deg) scale(1.1); }
+  50% { transform: translateY(-4px) rotate(12deg) scale(1.2); }
+}
+
+.group:hover .anim-heartbeat {
+  animation: pos07Heartbeat 0.95s ease-in-out infinite;
+}
+
+.group:hover .anim-youtube {
+  animation: pos07YoutubePop 0.85s ease-in-out infinite;
+}
+
+.group:hover .anim-sun {
+  animation: pos07SunRadiate 3.6s linear infinite;
+}
+
+.group:hover .anim-moon {
+  animation: pos07MoonFloat 1.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hover-micro-glitch:hover {
     animation: none;
