@@ -287,20 +287,32 @@ export function Pos08CinemaSanctuary() {
 
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const [isPlaying, setIsPlaying] = useState(true)
-  const [isMuted, setIsMuted] = useState(true)
+  const [isMuted, setIsMuted] = useState(false)
 
   const isDivine = activeRealm === 'divine'
   const videoSrc = useMemo(() => resolvePublicPath('assets/shared/divine_animation.mp4'), [])
 
-  // Auto-play muted when arriving at Pos 08 in Divine mode; pause cleanly otherwise
+  // Auto-play WITH SOUND when arriving at Pos 08 in Divine mode (graceful muted fallback if browser blocks)
   useEffect(() => {
     const vid = videoRef.current
     if (!vid) return
     if (currentPos === 8 && isDivine) {
+      vid.muted = false
+      setIsMuted(false)
       vid
         .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false))
+        .then(() => {
+          setIsPlaying(true)
+          setIsMuted(false)
+        })
+        .catch(() => {
+          vid.muted = true
+          setIsMuted(true)
+          vid
+            .play()
+            .then(() => setIsPlaying(true))
+            .catch(() => setIsPlaying(false))
+        })
     } else {
       vid.pause()
       setIsPlaying(false)
