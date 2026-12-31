@@ -92,56 +92,114 @@ function TwilightMeteorShower() {
 }
 
 /**
- * Abundant, delicate falling golden-white starlight rain in the background sky (z = -24..-58)
- * when hovering Mode Divine on the Dashboard — single GPU draw call so it never blocks visuals or FPS.
+ * Pure-white falling stars leaving luminous trailing light streaks in the background sky (z = -24..-58)
+ * when hovering Mode Divine on the Dashboard — rendered in just 2 GPU draw calls (Points + LineSegments)
+ * so it looks breathtaking without blocking visuals or hurting FPS.
  */
 function DivineStarlightRain() {
-  const count = 180
+  const count = 150
   const pointsRef = useRef<THREE.Points>(null)
+  const trailsRef = useRef<THREE.LineSegments>(null)
 
-  const { positions, speeds } = useMemo(() => {
-    const pos = new Float32Array(count * 3)
+  const { starPositions, trailPositions, trailColors, speeds, trailLengths } = useMemo(() => {
+    const sPos = new Float32Array(count * 3)
+    const tPos = new Float32Array(count * 6)
+    const tCol = new Float32Array(count * 6)
     const spd = new Float32Array(count)
+    const tLen = new Float32Array(count)
+
+    const headColor = new THREE.Color('#FFFFFF')
+    const tailColor = new THREE.Color('#FFE082')
+
     for (let i = 0; i < count; i++) {
       const angle = ((i / count) - 0.5) * Math.PI * 1.15 + ((i * 7) % 11) * 0.015
       const dist = 25 + (i % 7) * 5.2
-      pos[i * 3] = Math.sin(angle) * dist
-      pos[i * 3 + 1] = -8 + ((i * 17.3) % 44)
-      pos[i * 3 + 2] = -Math.cos(angle) * dist
-      spd[i] = 3.2 + (i % 5) * 1.15
+      const x = Math.sin(angle) * dist
+      const y = -8 + ((i * 17.3) % 44)
+      const z = -Math.cos(angle) * dist
+      const len = 1.6 + (i % 5) * 0.55
+
+      sPos[i * 3] = x
+      sPos[i * 3 + 1] = y
+      sPos[i * 3 + 2] = z
+
+      // Trail vertex 0: bright white star head
+      tPos[i * 6] = x
+      tPos[i * 6 + 1] = y
+      tPos[i * 6 + 2] = z
+      tCol[i * 6] = headColor.r
+      tCol[i * 6 + 1] = headColor.g
+      tCol[i * 6 + 2] = headColor.b
+
+      // Trail vertex 1: soft luminous trailing streak above the falling star
+      tPos[i * 6 + 3] = x
+      tPos[i * 6 + 4] = y + len
+      tPos[i * 6 + 5] = z
+      tCol[i * 6 + 3] = tailColor.r * 0.25
+      tCol[i * 6 + 4] = tailColor.g * 0.25
+      tCol[i * 6 + 5] = tailColor.b * 0.25
+
+      spd[i] = 4.2 + (i % 5) * 1.35
+      tLen[i] = len
     }
-    return { positions: pos, speeds: spd }
+    return { starPositions: sPos, trailPositions: tPos, trailColors: tCol, speeds: spd, trailLengths: tLen }
   }, [])
 
   useFrame((_, rawDelta) => {
     const pts = pointsRef.current
-    if (!pts) return
+    const trl = trailsRef.current
+    if (!pts || !trl) return
     const dt = Math.min(rawDelta, 0.05)
-    const attr = pts.geometry.getAttribute('position') as THREE.BufferAttribute
-    const arr = attr.array as Float32Array
+
+    const sAttr = pts.geometry.getAttribute('position') as THREE.BufferAttribute
+    const sArr = sAttr.array as Float32Array
+    const tAttr = trl.geometry.getAttribute('position') as THREE.BufferAttribute
+    const tArr = tAttr.array as Float32Array
+
     for (let i = 0; i < count; i++) {
-      let y = arr[i * 3 + 1] - speeds[i] * dt
-      if (y < -12) y = 32
-      arr[i * 3 + 1] = y
+      let y = sArr[i * 3 + 1] - speeds[i] * dt
+      if (y < -12) y = 34
+      sArr[i * 3 + 1] = y
+      tArr[i * 6 + 1] = y
+      tArr[i * 6 + 4] = y + trailLengths[i]
     }
-    attr.needsUpdate = true
+    sAttr.needsUpdate = true
+    tAttr.needsUpdate = true
   })
 
   return (
-    <points ref={pointsRef}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <pointsMaterial
-        color="#FFF3B8"
-        size={0.34}
-        transparent
-        opacity={0.78}
-        sizeAttenuation
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </points>
+    <group>
+      {/* Pure-White Falling Star Heads */}
+      <points ref={pointsRef}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[starPositions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          color="#FFFFFF"
+          size={0.32}
+          transparent
+          opacity={0.92}
+          sizeAttenuation
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </points>
+
+      {/* Luminous Trailing Light Streaks behind each falling white star */}
+      <lineSegments ref={trailsRef}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[trailPositions, 3]} />
+          <bufferAttribute attach="attributes-color" args={[trailColors, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial
+          vertexColors
+          transparent
+          opacity={0.72}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </lineSegments>
+    </group>
   )
 }
 
@@ -293,13 +351,21 @@ export function DashboardPortal3D() {
 
   useEffect(() => {
     if (phase === 'DASHBOARD_PORTAL') {
-      camYRef.current = { y: 1.7, z: 0 }
+      camYRef.current = { y: 2.3, z: 3.6 }
       yawRef.current = 0
       targetYawRef.current = 0
       pitchRef.current = 0
-      camera.position.set(0, 1.7, 0)
+      camera.position.set(0, 2.3, 3.6)
       camera.rotation.set(0, 0, 0)
-      return
+      const arrival = gsap.to(camYRef.current, {
+        y: 1.7,
+        z: 0,
+        duration: 0.9,
+        ease: 'power2.out',
+      })
+      return () => {
+        arrival.kill()
+      }
     }
 
     if (phase === 'TRANSITION_3S') {

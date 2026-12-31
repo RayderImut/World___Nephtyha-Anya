@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
+import gsap from 'gsap'
+import { LayoutGrid } from 'lucide-react'
 import * as THREE from 'three'
 import { createGodRaysMaterial } from '../../shaders/GodRaysShader'
 import { useAppStore } from '../../store/useAppStore'
@@ -470,6 +472,28 @@ export function Cover360Scene() {
     []
   )
 
+  const [hoverDashBtn, setHoverDashBtn] = useState(false)
+  const isTransitioningOutRef = useRef(false)
+  const camGlideRef = useRef({ y: 1.7, z: 0 })
+
+  const handleEnterDashboard = () => {
+    if (isTransitioningOutRef.current) return
+    isTransitioningOutRef.current = true
+    const twoPi = Math.PI * 2
+    targetYawRef.current = Math.round(targetYawRef.current / twoPi) * twoPi
+    targetPitchRef.current = 0
+
+    gsap.to(camGlideRef.current, {
+      y: 2.35,
+      z: -6.2,
+      duration: 0.95,
+      ease: 'power3.inOut',
+      onComplete: () => {
+        returnToDashboardPortal()
+      },
+    })
+  }
+
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05)
 
@@ -479,7 +503,9 @@ export function Cover360Scene() {
 
     eulerRef.current.set(pitchRef.current, yawRef.current, 0, 'YXZ')
     camera.quaternion.setFromEuler(eulerRef.current)
-    camera.position.lerp(new THREE.Vector3(0, 1.7, 0), 1 - Math.exp(-6 * dt))
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, 0, 6, dt)
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, camGlideRef.current.y, 7, dt)
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, camGlideRef.current.z, 7, dt)
 
     godRaysMat.uniforms.uTime.value += dt
     if (cloudsGroupRef.current) {
@@ -695,19 +721,47 @@ export function Cover360Scene() {
           </div>
 
           <div className="pt-2">
-            <button
-              id="enter-dashboard-btn"
-              type="button"
-              onClick={returnToDashboardPortal}
+            <div
+              className="relative inline-block"
               style={{ pointerEvents: 'auto' }}
-              className="editorial-cta text-xs text-[#7A520B]"
+              onMouseEnter={() => setHoverDashBtn(true)}
+              onMouseLeave={() => setHoverDashBtn(false)}
             >
-              <span>
-                {lang === 'id'
-                  ? 'Masuk ke Mode Dashboard →'
-                  : 'Enter Dashboard Mode →'}
-              </span>
-            </button>
+              <button
+                id="enter-dashboard-btn"
+                type="button"
+                onClick={handleEnterDashboard}
+                aria-label={
+                  lang === 'id'
+                    ? 'Masuk ke Mode Dashboard Pemilihan Karakter'
+                    : 'Enter Character Selection Dashboard Mode'
+                }
+                className="editorial-cta text-xs text-[#7A520B] p-2.5"
+              >
+                <LayoutGrid className="h-5 w-5" />
+              </button>
+
+              {hoverDashBtn && (
+                <div
+                  role="tooltip"
+                  className="pointer-events-none absolute left-0 top-full mt-2.5 w-64 rounded-xl px-4 py-3 shadow-2xl backdrop-blur-md transition-all duration-200 z-40"
+                  style={{
+                    background: 'linear-gradient(145deg, rgba(255, 250, 236, 0.96), rgba(252, 236, 198, 0.94))',
+                    border: '1px solid rgba(184, 131, 20, 0.45)',
+                    color: '#2A1C13',
+                  }}
+                >
+                  <p className="font-display text-[10px] font-bold tracking-[0.2em] uppercase text-[#9A6B12]">
+                    {lang === 'id' ? 'Masuk ke Mode Dashboard' : 'Enter Dashboard Mode'}
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#4E3624]">
+                    {lang === 'id'
+                      ? 'Buka ruang pemilihan karakter & tema Mode Divine atau Twilight.'
+                      : 'Open the character & Dual-Realm Mode Divine / Twilight selection portal.'}
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </Html>
