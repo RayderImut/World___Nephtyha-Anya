@@ -47,27 +47,27 @@ const SKY_DOME_VERTEX = /* glsl */ `
 `
 
 /**
- * Mode Divine Sky Dome (Zero-Glare Balanced Dawn):
- * - Upper sky : Soft morning sky blue (#9CC5EE)
- * - Upper-mid : Soft non-glaring warm white (#F5EFE2) + rich golden yellow (#F0C45A)
- * - Lower base: Soft warm sunrise apricot-orange (#E8A264)
+ * Mode Divine Sky Dome (Zero-Glare Serene Blue-Gold Sky):
+ * - Zenith    : Calm serene sky blue (#6CA5E2)
+ * - Upper sky : Soft pastel sky blue (#92C1EC) starting visibly right above the horizon
+ * - Horizon   : Gentle non-glaring warm cream-gold (#EEDB9A -> #E5B974)
  */
 const DIVINE_SKY_FRAGMENT = /* glsl */ `
   varying vec3 vLocalDir;
   void main() {
     float y = clamp(vLocalDir.y, -1.0, 1.0);
 
-    vec3 lowOrange = vec3(0.89, 0.60, 0.37);
-    vec3 horizonAmber = vec3(0.95, 0.75, 0.44);
-    vec3 solarYellow = vec3(0.95, 0.81, 0.41);
-    vec3 softPearl = vec3(0.95, 0.93, 0.87);
-    vec3 softSkyBlue = vec3(0.61, 0.77, 0.93);
+    vec3 lowApricot   = vec3(0.86, 0.64, 0.44);
+    vec3 horizonGold  = vec3(0.92, 0.81, 0.56);
+    vec3 softMist     = vec3(0.88, 0.91, 0.94);
+    vec3 softSkyBlue  = vec3(0.58, 0.77, 0.94);
+    vec3 sereneZenith = vec3(0.42, 0.65, 0.89);
 
-    vec3 col = lowOrange;
-    col = mix(col, horizonAmber, smoothstep(-0.35, -0.02, y));
-    col = mix(col, solarYellow, smoothstep(-0.02, 0.14, y));
-    col = mix(col, softPearl, smoothstep(0.14, 0.30, y));
-    col = mix(col, softSkyBlue, smoothstep(0.28, 0.72, y));
+    vec3 col = lowApricot;
+    col = mix(col, horizonGold, smoothstep(-0.32, -0.02, y));
+    col = mix(col, softMist, smoothstep(-0.02, 0.12, y));
+    col = mix(col, softSkyBlue, smoothstep(0.08, 0.34, y));
+    col = mix(col, sereneZenith, smoothstep(0.32, 0.78, y));
 
     gl_FragColor = vec4(col, 1.0);
   }
