@@ -7,9 +7,15 @@
     {
       "id": "01_pantai",
       "index": 1,
-      "path": "assets/gallery360/01_pantai.webp",
-      "title": { "en": "Golden Beach Breeze", "id": "Pantai Senja" },
-      "subtitle": { "en": "Summer Pastel Resort", "id": "Busana Pantai Pastel" },
+      "path": "assets/shared/gallery_360/classic_01.webp",
+      "title": {
+        "en": "Golden Beach Breeze",
+        "id": "Pantai Senja"
+      },
+      "subtitle": {
+        "en": "Summer Pastel Resort",
+        "id": "Busana Pantai Pastel"
+      },
       "caption": {
         "en": "Nephthya Anya enjoying the warm ocean breeze in her sunlit pastel summer beachwear.",
         "id": "Nephthya Anya menikmati angin laut hangat dalam balutan busana pantai pastel."
@@ -18,9 +24,15 @@
     {
       "id": "02_autumn_street",
       "index": 2,
-      "path": "assets/gallery360/02_autumn_street.webp",
-      "title": { "en": "Autumn Street", "id": "Jalanan Musim Gugur" },
-      "subtitle": { "en": "Amber Leaves Walk", "id": "Jalan Sore Daun Gugur" },
+      "path": "assets/shared/gallery_360/classic_02.webp",
+      "title": {
+        "en": "Autumn Street",
+        "id": "Jalanan Musim Gugur"
+      },
+      "subtitle": {
+        "en": "Amber Leaves Walk",
+        "id": "Jalan Sore Daun Gugur"
+      },
       "caption": {
         "en": "Strolling beneath falling golden maple leaves in cozy knitwear.",
         "id": "Berjalan santai di bawah guguran daun maple keemasan dengan rajutan hangat."
@@ -29,9 +41,15 @@
     {
       "id": "03_arcade",
       "index": 3,
-      "path": "assets/gallery360/03_arcade.webp",
-      "title": { "en": "Neon Arcade", "id": "Arena Arcade" },
-      "subtitle": { "en": "High-Score Hunter", "id": "Pemburu Skor Tertinggi" },
+      "path": "assets/shared/gallery_360/classic_03.webp",
+      "title": {
+        "en": "Neon Arcade",
+        "id": "Arena Arcade"
+      },
+      "subtitle": {
+        "en": "High-Score Hunter",
+        "id": "Pemburu Skor Tertinggi"
+      },
       "caption": {
         "en": "Glowing cabinets and rhythm games — Nephthya in competitive casual street style.",
         "id": "Lampu neon dan mesin gim ritme — gaya kasual kompetitif ala Nephthya."
@@ -40,9 +58,15 @@
     {
       "id": "04_cafe",
       "index": 4,
-      "path": "assets/gallery360/04_cafe.webp",
-      "title": { "en": "Artisan Cafe", "id": "Kafe Roti Hangat" },
-      "subtitle": { "en": "Freshly Baked Bread", "id": "Aroma Roti Panggang" },
+      "path": "assets/shared/gallery_360/classic_04.webp",
+      "title": {
+        "en": "Artisan Cafe",
+        "id": "Kafe Roti Hangat"
+      },
+      "subtitle": {
+        "en": "Freshly Baked Bread",
+        "id": "Aroma Roti Panggang"
+      },
       "caption": {
         "en": "Surrounded by the aroma of freshly baked bread and soft afternoon light.",
         "id": "Dikelilingi aroma roti yang baru dipanggang dan cahaya sore yang lembut."
@@ -51,9 +75,15 @@
     {
       "id": "05_studio",
       "index": 5,
-      "path": "assets/gallery360/05_studio.webp",
-      "title": { "en": "Vocal Studio", "id": "Studio Rekaman" },
-      "subtitle": { "en": "Behind the Mic", "id": "Di Balik Mikrofon" },
+      "path": "assets/shared/gallery_360/classic_05.webp",
+      "title": {
+        "en": "Vocal Studio",
+        "id": "Studio Rekaman"
+      },
+      "subtitle": {
+        "en": "Behind the Mic",
+        "id": "Di Balik Mikrofon"
+      },
       "caption": {
         "en": "Preparing emotional vocal covers and rock arrangements inside the acoustic booth.",
         "id": "Menyiapkan cover vokal penuh penghayatan dan aransemen rock di ruang rekaman."
@@ -62,9 +92,15 @@
     {
       "id": "06_gaming_room",
       "index": 6,
-      "path": "assets/gallery360/06_gaming_room.webp",
-      "title": { "en": "Gaming Room", "id": "Ruang Gaming" },
-      "subtitle": { "en": "Late-Night Raid", "id": "Mabar Tengah Malam" },
+      "path": "assets/shared/gallery_360/classic_06.webp",
+      "title": {
+        "en": "Gaming Room",
+        "id": "Ruang Gaming"
+      },
+      "subtitle": {
+        "en": "Late-Night Raid",
+        "id": "Mabar Tengah Malam"
+      },
       "caption": {
         "en": "Dual-monitor battlestation ready for Where Winds Meet and Honor of Kings.",
         "id": "Meja gaming penuh layar siap untuk mabar Where Winds Meet dan Honor of Kings."
@@ -73,9 +109,15 @@
     {
       "id": "07_cyberpunk",
       "index": 7,
-      "path": "assets/gallery360/07_cyberpunk.webp",
-      "title": { "en": "Cyberpunk District", "id": "Distrik Cyberpunk" },
-      "subtitle": { "en": "Hologram Twilight", "id": "Senja Hologram" },
+      "path": "assets/shared/gallery_360/classic_07.webp",
+      "title": {
+        "en": "Cyberpunk District",
+        "id": "Distrik Cyberpunk"
+      },
+      "subtitle": {
+        "en": "Hologram Twilight",
+        "id": "Senja Hologram"
+      },
       "caption": {
         "en": "Futuristic visor and cyan-rose reflections across a rain-slicked skyline.",
         "id": "Gaya futuristik dengan pantulan neon cyan dan rose di kota hujan masa depan."
@@ -84,9 +126,15 @@
     {
       "id": "08_kampus",
       "index": 8,
-      "path": "assets/gallery360/08_kampus.webp",
-      "title": { "en": "Modern Campus", "id": "Suasana Kampus" },
-      "subtitle": { "en": "Academy Uniform", "id": "Seragam Akademi" },
+      "path": "assets/shared/gallery_360/classic_08.webp",
+      "title": {
+        "en": "Modern Campus",
+        "id": "Suasana Kampus"
+      },
+      "subtitle": {
+        "en": "Academy Uniform",
+        "id": "Seragam Akademi"
+      },
       "caption": {
         "en": "The modern schoolgirl form that bridges ancient Egyptian deity and daily life.",
         "id": "Wujud gadis sekolah modern yang menjembatani dewi Mesir kuno dan keseharian."
@@ -95,9 +143,15 @@
     {
       "id": "09_cozy_streamer",
       "index": 9,
-      "path": "assets/gallery360/09_cozy_streamer.webp",
-      "title": { "en": "Cozy Streamer", "id": "Streamer Santai" },
-      "subtitle": { "en": "Freetalk Corner", "id": "Sudut Freetalk" },
+      "path": "assets/shared/gallery_360/classic_09.webp",
+      "title": {
+        "en": "Cozy Streamer",
+        "id": "Streamer Santai"
+      },
+      "subtitle": {
+        "en": "Freetalk Corner",
+        "id": "Sudut Freetalk"
+      },
       "caption": {
         "en": "Oversized cardigan and warm desk lamp for chill zatsudan with Mummy.",
         "id": "Kardigan hangat dan lampu meja temaram untuk obrolan santai bersama Mummy."
@@ -106,9 +160,15 @@
     {
       "id": "10_rooftop",
       "index": 10,
-      "path": "assets/gallery360/10_rooftop.webp",
-      "title": { "en": "Twilight Rooftop", "id": "Atap Langit Senja" },
-      "subtitle": { "en": "Endless Sky View", "id": "Panorama Langit Senja" },
+      "path": "assets/shared/gallery_360/classic_10.webp",
+      "title": {
+        "en": "Twilight Rooftop",
+        "id": "Atap Langit Senja"
+      },
+      "subtitle": {
+        "en": "Endless Sky View",
+        "id": "Panorama Langit Senja"
+      },
       "caption": {
         "en": "Watching the horizon shift from golden dawn into deep twilight.",
         "id": "Menatap cakrawala yang berubah dari fajar emas menuju senja pekat."
@@ -117,9 +177,15 @@
     {
       "id": "11_winter",
       "index": 11,
-      "path": "assets/gallery360/11_winter.webp",
-      "title": { "en": "Winter Snowfall", "id": "Salju Musim Dingin" },
-      "subtitle": { "en": "Soft Scarf & Coat", "id": "Syal & Mantel Hangat" },
+      "path": "assets/shared/gallery_360/classic_11.webp",
+      "title": {
+        "en": "Winter Snowfall",
+        "id": "Salju Musim Dingin"
+      },
+      "subtitle": {
+        "en": "Soft Scarf & Coat",
+        "id": "Syal & Mantel Hangat"
+      },
       "caption": {
         "en": "Gentle winter snowflakes against pastel wool and glowing street lanterns.",
         "id": "Kepingan salju lembut berpadu mantel pastel dan lentera jalanan."
@@ -128,9 +194,15 @@
     {
       "id": "12_matsuri",
       "index": 12,
-      "path": "assets/gallery360/12_matsuri.webp",
-      "title": { "en": "Summer Matsuri", "id": "Festival Matsuri" },
-      "subtitle": { "en": "Yukata & Fireworks", "id": "Yukata & Kembang Api" },
+      "path": "assets/shared/gallery_360/classic_12.webp",
+      "title": {
+        "en": "Summer Matsuri",
+        "id": "Festival Matsuri"
+      },
+      "subtitle": {
+        "en": "Yukata & Fireworks",
+        "id": "Yukata & Kembang Api"
+      },
       "caption": {
         "en": "Festive lantern glow and fireworks reflecting in her golden-turquoise eyes.",
         "id": "Cahaya lentera festival dan kembang api yang memantul di matanya."
@@ -139,9 +211,15 @@
     {
       "id": "13_gym",
       "index": 13,
-      "path": "assets/gallery360/13_gym.webp",
-      "title": { "en": "Active Gym", "id": "Studio Kebugaran" },
-      "subtitle": { "en": "Sporty Energy", "id": "Energi Sporty" },
+      "path": "assets/shared/gallery_360/classic_13.webp",
+      "title": {
+        "en": "Active Gym",
+        "id": "Studio Kebugaran"
+      },
+      "subtitle": {
+        "en": "Sporty Energy",
+        "id": "Energi Sporty"
+      },
       "caption": {
         "en": "Playful athletic style ready for endurance marathon streams.",
         "id": "Gaya atletis penuh semangat untuk maraton livestream berjam-jam."
@@ -150,9 +228,15 @@
     {
       "id": "14_perpustakaan",
       "index": 14,
-      "path": "assets/gallery360/14_perpustakaan.webp",
-      "title": { "en": "Quiet Library", "id": "Perpustakaan Tenang" },
-      "subtitle": { "en": "Ordered Archives", "id": "Rak Buku Tertata Rapi" },
+      "path": "assets/shared/gallery_360/classic_14.webp",
+      "title": {
+        "en": "Quiet Library",
+        "id": "Perpustakaan Tenang"
+      },
+      "subtitle": {
+        "en": "Ordered Archives",
+        "id": "Rak Buku Tertata Rapi"
+      },
       "caption": {
         "en": "Neatly arranged shelves and peaceful pages — one of Nephthya's favorite vibes.",
         "id": "Rak buku tertata rapi dan suasana hening — salah satu hal favorit Nephthya."
@@ -161,9 +245,15 @@
     {
       "id": "15_gurun_mesir",
       "index": 15,
-      "path": "assets/gallery360/15_gurun_mesir.webp",
-      "title": { "en": "Egyptian Desert", "id": "Gurun Mesir Kuno" },
-      "subtitle": { "en": "Ancestral Sands", "id": "Pasir Leluhur" },
+      "path": "assets/shared/gallery_360/classic_15.webp",
+      "title": {
+        "en": "Egyptian Desert",
+        "id": "Gurun Mesir Kuno"
+      },
+      "subtitle": {
+        "en": "Ancestral Sands",
+        "id": "Pasir Leluhur"
+      },
       "caption": {
         "en": "Returning to the golden dunes and sacred temples of Goddess Nephthys.",
         "id": "Kembali ke bukit pasir emas dan kuil suci milik Dewi Nephthys."
@@ -172,9 +262,15 @@
     {
       "id": "16_backstage_rock",
       "index": 16,
-      "path": "assets/gallery360/16_backstage_rock.webp",
-      "title": { "en": "Backstage Rock", "id": "Backstage Konser Rock" },
-      "subtitle": { "en": "Idol on Stage", "id": "Idol Mencari Panggung" },
+      "path": "assets/shared/gallery_360/classic_16.webp",
+      "title": {
+        "en": "Backstage Rock",
+        "id": "Backstage Konser Rock"
+      },
+      "subtitle": {
+        "en": "Idol on Stage",
+        "id": "Idol Mencari Panggung"
+      },
       "caption": {
         "en": "Electric guitar amps and stage spotlights before a fiery rock cover.",
         "id": "Amplifier gitar elektrik dan lampu panggung sebelum penampilan rock cover."
@@ -183,9 +279,15 @@
     {
       "id": "17_studio_lukis",
       "index": 17,
-      "path": "assets/gallery360/17_studio_lukis.webp",
-      "title": { "en": "Atelier Painting", "id": "Studio Lukis" },
-      "subtitle": { "en": "Pastel Canvas", "id": "Kanvas Warna Pastel" },
+      "path": "assets/shared/gallery_360/classic_17.webp",
+      "title": {
+        "en": "Atelier Painting",
+        "id": "Studio Lukis"
+      },
+      "subtitle": {
+        "en": "Pastel Canvas",
+        "id": "Kanvas Warna Pastel"
+      },
       "caption": {
         "en": "Mixing bright pastel pigments and gold leaf across sunlit canvases.",
         "id": "Meracik pigmen pastel cerah dan tinta emas di atas kanvas bercahaya."
@@ -194,9 +296,15 @@
     {
       "id": "18_stasiun_hujan",
       "index": 18,
-      "path": "assets/gallery360/18_stasiun_hujan.webp",
-      "title": { "en": "Rainy Station", "id": "Stasiun Hujan" },
-      "subtitle": { "en": "Petrichor Evening", "id": "Sore Berhujan" },
+      "path": "assets/shared/gallery_360/classic_18.webp",
+      "title": {
+        "en": "Rainy Station",
+        "id": "Stasiun Hujan"
+      },
+      "subtitle": {
+        "en": "Petrichor Evening",
+        "id": "Sore Berhujan"
+      },
       "caption": {
         "en": "Clear umbrella on a quiet platform listening to her beloved rainy-day rhythm.",
         "id": "Payung bening di peron sunyi sambil mendengarkan rintik hujan favoritnya."
@@ -205,9 +313,15 @@
     {
       "id": "19_rumah_kaca",
       "index": 19,
-      "path": "assets/gallery360/19_rumah_kaca.webp",
-      "title": { "en": "Glass Conservatory", "id": "Rumah Kaca" },
-      "subtitle": { "en": "Botanical Dawn", "id": "Fajar Botani" },
+      "path": "assets/shared/gallery_360/classic_19.webp",
+      "title": {
+        "en": "Glass Conservatory",
+        "id": "Rumah Kaca"
+      },
+      "subtitle": {
+        "en": "Botanical Dawn",
+        "id": "Fajar Botani"
+      },
       "caption": {
         "en": "Sunbeams filtering through glass arches and blooming lotus flora.",
         "id": "Berkas sinar mentari menembus lengkungan kaca dan kelopak bunga teratai."
@@ -216,9 +330,15 @@
     {
       "id": "20_minimarket",
       "index": 20,
-      "path": "assets/gallery360/20_minimarket.webp",
-      "title": { "en": "Midnight Konbini", "id": "Minimarket Malam" },
-      "subtitle": { "en": "Late Snack Run", "id": "Jajan Tengah Malam" },
+      "path": "assets/shared/gallery_360/classic_01.webp",
+      "title": {
+        "en": "Midnight Konbini",
+        "id": "Minimarket Malam"
+      },
+      "subtitle": {
+        "en": "Late Snack Run",
+        "id": "Jajan Tengah Malam"
+      },
       "caption": {
         "en": "Warm convenience store glow after wrapping up a late-night livestream.",
         "id": "Cahaya hangat minimarket malam setelah menyelesaikan livestream panjang."
