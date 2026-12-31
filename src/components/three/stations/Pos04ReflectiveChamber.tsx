@@ -273,18 +273,19 @@ export function Pos04ReflectiveChamber() {
   const lang = useAppStore((s) => s.lang)
   const currentPos = useAppStore((s) => s.currentPos)
   const isInsidePos04 = useAppStore((s) => s.isInsidePos04)
-  const pos04ChamberBlend = useAppStore((s) => s.pos04ChamberBlend)
   const enterPos04Chamber = useAppStore((s) => s.enterPos04Chamber)
   const jumpToPos = useAppStore((s) => s.jumpToPos)
   const galleryData = useAppStore((s) => s.data.pos04Gallery)
   const setLightboxItem = useAppStore((s) => s.setLightboxItem)
 
   const [poolVersion, setPoolVersion] = useState(0)
+  const [hoverEnterDoor, setHoverEnterDoor] = useState(false)
   const lotusRef = useRef<THREE.InstancedMesh>(null)
   const clockRef = useRef(0)
 
   const isDivine = activeRealm === 'divine'
-  const showGalleryInterior = isInsidePos04 || pos04ChamberBlend > 0.04
+  const showGalleryInterior = isInsidePos04
+  const shouldPreMountInterior = isInsidePos04 || (currentPos >= 3 && currentPos <= 5)
   const waterMat = useMemo(() => createWaterRippleMaterial(true), [])
   useEffect(() => () => waterMat.dispose(), [waterMat])
 
@@ -439,15 +440,52 @@ export function Pos04ReflectiveChamber() {
             </div>
 
             <div className="flex items-center justify-center gap-8 pt-3">
-              <button
-                id="pos04-enter-btn"
-                type="button"
-                onClick={enterPos04Chamber}
-                className="editorial-cta text-sm"
+              <div
+                className="relative"
+                onMouseEnter={() => setHoverEnterDoor(true)}
+                onMouseLeave={() => setHoverEnterDoor(false)}
               >
-                <DoorOpen className="h-4 w-4" />
-                <span>{lang === 'id' ? 'Masuk ke Ruangan' : 'Enter Chamber'}</span>
-              </button>
+                <button
+                  id="pos04-enter-btn"
+                  type="button"
+                  onClick={enterPos04Chamber}
+                  aria-label={lang === 'id' ? 'Masuk ke Ruangan Galeri' : 'Enter Photo Gallery Chamber'}
+                  className="editorial-cta text-sm px-2.5 py-2"
+                >
+                  <DoorOpen className="h-5 w-5" />
+                </button>
+
+                {hoverEnterDoor && (
+                  <div
+                    role="tooltip"
+                    className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-3 w-64 rounded-xl px-4 py-3 text-center shadow-2xl backdrop-blur-md transition-all duration-200"
+                    style={{
+                      background: isDivine
+                        ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.96), rgba(252, 236, 198, 0.94))'
+                        : 'linear-gradient(145deg, rgba(16, 20, 38, 0.96), rgba(10, 12, 24, 0.94))',
+                      border: isDivine
+                        ? '1px solid rgba(184, 131, 20, 0.45)'
+                        : '1px solid rgba(92, 238, 255, 0.4)',
+                      color: isDivine ? '#2A1C13' : '#F8FAFF',
+                    }}
+                  >
+                    <p
+                      className="font-display text-[11px] font-bold tracking-[0.2em] uppercase"
+                      style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
+                    >
+                      {lang === 'id' ? 'Masuk ke Ruangan Galeri' : 'Enter Photo Gallery'}
+                    </p>
+                    <p
+                      className="mt-1 text-[11px] leading-relaxed"
+                      style={{ color: isDivine ? '#4E3624' : '#CFD7EC' }}
+                    >
+                      {lang === 'id'
+                        ? 'Klik pintu untuk masuk ke pameran foto 100+ koleksi 3D.'
+                        : 'Click the door to enter the 100+ 3D photo exhibition.'}
+                    </p>
+                  </div>
+                )}
+              </div>
 
               <button
                 id="pos04-skip-btn"
@@ -463,9 +501,9 @@ export function Pos04ReflectiveChamber() {
         </Html>
       )}
 
-      {/* STAGE B: Gallery Interior — COMPLETELY HIDDEN behind Gate until "Masuk ke Ruangan" is clicked */}
-      {showGalleryInterior && (
-        <group>
+      {/* STAGE B: Gallery Interior — Pre-mounted near Pos 04 with visible={showGalleryInterior} for ZERO enter/exit lag */}
+      {shouldPreMountInterior && (
+        <group visible={showGalleryInterior}>
           {/* STRUCTURE 1: Strict 180° Concave Half-Cylinder Panoramic Wall (-90° Left to +90° Right, 6 Rows, Zero Pillars) */}
           <group>
             {curvedRows.map((rowItems, rowIndex) => (

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, ChevronUp, LogOut } from 'lucide-react'
+import { ArrowRight, LogOut } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 
 /**
- * Pos04ChamberHUD — Auto-Hiding Bottom Dock while inside Pos 04 Chamber:
- * - Tucked down out of the way by default so the 100+ gallery stays unobstructed.
- * - Slides smoothly upward whenever the cursor moves near the bottom of the screen.
+ * Pos04ChamberHUD — Completely Hidden Bottom Dock while inside Pos 04 Chamber:
+ * - Zero visible pill or bar by default so the 100+ gallery stays 100% unobstructed.
+ * - Slides smoothly upward only when the cursor moves to the bottom edge of the screen.
  */
 export function Pos04ChamberHUD() {
   const phase = useAppStore((s) => s.phase)
@@ -23,9 +23,9 @@ export function Pos04ChamberHUD() {
 
     const onPointerMove = (e: PointerEvent) => {
       const distFromBottom = window.innerHeight - e.clientY
-      if (distFromBottom <= 115) {
+      if (distFromBottom <= 95) {
         setRevealed(true)
-      } else if (distFromBottom > 190) {
+      } else if (distFromBottom > 180) {
         setRevealed(false)
       }
     }
@@ -45,28 +45,12 @@ export function Pos04ChamberHUD() {
       onMouseLeave={() => setRevealed(false)}
       style={{ pointerEvents: 'none' }}
     >
-      {/* Subtle Bottom Edge Peek Indicator when tucked away */}
-      <div
-        className={`mb-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] tracking-[0.2em] uppercase transition-opacity duration-300 ${
-          revealed ? 'opacity-0 pointer-events-none' : 'opacity-65 pointer-events-auto cursor-pointer'
-        }`}
-        onClick={() => setRevealed(true)}
-        style={{
-          background: isDivine ? 'rgba(255, 250, 236, 0.72)' : 'rgba(16, 20, 38, 0.72)',
-          border: isDivine ? '1px solid rgba(184, 131, 20, 0.3)' : '1px solid rgba(92, 238, 255, 0.28)',
-          color: isDivine ? '#7A520B' : '#5CEEFF',
-        }}
-      >
-        <ChevronUp className="h-3 w-3" />
-        <span>{lang === 'id' ? 'Info & Navigasi' : 'Info & Controls'}</span>
-      </div>
-
-      {/* Sliding Chamber Info & Controls Dock */}
+      {/* Sliding Chamber Info & Controls Dock (100% hidden until cursor approaches bottom edge) */}
       <div
         className={`spatial-info-veil-compact pointer-events-auto flex flex-col items-center gap-2.5 max-w-2xl transition-all duration-300 ease-out ${
           revealed
             ? 'translate-y-0 opacity-100'
-            : 'translate-y-[115%] opacity-0 pointer-events-none'
+            : 'translate-y-[125%] opacity-0 pointer-events-none'
         }`}
       >
         <p className="borderless-eyebrow text-[10px] text-center">

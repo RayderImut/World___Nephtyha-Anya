@@ -202,15 +202,16 @@ export function CameraRig() {
     }
   }, [isInsidePos04, activeVideo, lightboxItem, isPortfolioOpen])
 
-  // Smooth GSAP camera glide into / out of Pos 04 Chamber
+  // Smooth zero-jank GSAP camera glide into / out of Pos 04 Chamber (pure ref tween — zero React re-renders per frame)
   useEffect(() => {
     if (phase !== 'SPATIAL_TOUR') return
+    const targetVal = isInsidePos04 ? 1 : 0
     const tween = gsap.to(chamberBlendRef.current, {
-      value: isInsidePos04 ? 1 : 0,
-      duration: 1.45,
-      ease: 'power3.inOut',
-      onUpdate: () => {
-        setPos04ChamberBlend(chamberBlendRef.current.value)
+      value: targetVal,
+      duration: 1.1,
+      ease: 'power2.inOut',
+      onComplete: () => {
+        setPos04ChamberBlend(targetVal)
       },
     })
     return () => {
