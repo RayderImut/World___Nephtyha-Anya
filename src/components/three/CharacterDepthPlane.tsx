@@ -156,6 +156,7 @@ export function CharacterDepthPlane({
         onClick={
           onClick
             ? (e) => {
+                if (e.delta > 5) return
                 e.stopPropagation()
                 onClick()
               }

@@ -53,15 +53,15 @@ export const DIVINE_CONTROL_POINTS: THREE.Vector3[] = [
 
   // Pos 07 (21/27): The Offering Altar
   new THREE.Vector3(0, 134, -548),
-  // 07 -> 08: Maju mulus ke Solar Cinema Sanctuary
-  new THREE.Vector3(0, 138, -578),
-  new THREE.Vector3(0, 142, -604),
+  // 07 -> 08: Meroket tinggi 5x lipat ke atas (+180Y) menuju Solar Cinema Sanctuary
+  new THREE.Vector3(0, 214, -558),
+  new THREE.Vector3(0, 294, -578),
 
-  // Pos 08 (24/27): Solar Cinema Sanctuary (Giant Video Stage)
-  new THREE.Vector3(0, 142, -626),
-  // Loop 08 -> 00: Mundur jauh, berputar 180°, kembali mulus ke Pos 00
-  new THREE.Vector3(48, 120, -420),
-  new THREE.Vector3(48, 52, -135),
+  // Pos 08 (24/27): Solar Cinema Sanctuary (High-Altitude Giant 9:16 Video Stage)
+  new THREE.Vector3(0, 314, -604),
+  // Loop 08 -> 00: Jatuh menukik jauh dari ketinggian langsung mendarat presisi ke Pos 00
+  new THREE.Vector3(0, 248, -390),
+  new THREE.Vector3(0, 96, -120),
 ]
 
 export const TWILIGHT_CONTROL_POINTS: THREE.Vector3[] = [
@@ -109,15 +109,15 @@ export const TWILIGHT_CONTROL_POINTS: THREE.Vector3[] = [
 
   // Pos 07 (21/27): The Twilight Offering Altar
   new THREE.Vector3(-76, 156, -360),
-  // 07 -> 08: Maju mulus ke Eclipse Cinema Abyss
-  new THREE.Vector3(-76, 160, -390),
-  new THREE.Vector3(-76, 164, -416),
+  // 07 -> 08: Meroket tinggi 5x lipat ke atas (+180Y) menuju Eclipse Cinema Abyss
+  new THREE.Vector3(-76, 236, -370),
+  new THREE.Vector3(-76, 316, -390),
 
-  // Pos 08 (24/27): Eclipse Cinema Abyss (Giant Video Stage)
-  new THREE.Vector3(-76, 164, -438),
-  // Loop 08 -> 00: Mundur jauh lalu berputar 180°, looping mulus kembali ke Pos 00
-  new THREE.Vector3(-116, 128, -250),
-  new THREE.Vector3(-54, 52, -80),
+  // Pos 08 (24/27): Eclipse Cinema Abyss (High-Altitude Giant 9:16 Video Stage)
+  new THREE.Vector3(-76, 336, -416),
+  // Loop 08 -> 00: Jatuh menukik jauh dari ketinggian langsung mendarat presisi ke Pos 00
+  new THREE.Vector3(-48, 256, -260),
+  new THREE.Vector3(-12, 98, -82),
 ]
 
 export const divineCameraCurve = new THREE.CatmullRomCurve3(
@@ -163,11 +163,6 @@ const _scratchTangent = new THREE.Vector3()
 const _scratchEuler = new THREE.Euler(0, 0, 0, 'YXZ')
 const _scratchQuatA = new THREE.Quaternion()
 
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1)
-  return t * t * (3 - 2 * t)
-}
-
 export interface CameraSample {
   position: THREE.Vector3
   quaternion: THREE.Quaternion
@@ -193,14 +188,14 @@ export function sampleCameraState(
   let loopPortalIntensity = 0
 
   if (seg === 8) {
-    // Seamless Loop (Pos 08 -> Pos 00): Pull backward + rotate 180° + portal surge
-    const spin = Math.sin(local * Math.PI)
-    const yaw = local < 0.5 ? smoothstep(0.08, 0.48, local) * Math.PI : Math.PI + smoothstep(0.52, 0.92, local) * Math.PI
-    const pitch = -0.14 * spin
-    const roll = (realm === 'divine' ? 0.08 : -0.09) * spin
+    // High-Altitude Sky-Drop (Pos 08 -> Pos 00): Dramatic downward plunge with crisp, level POV landing at Pos 00
+    const diveEnvelope = Math.sin(local * Math.PI)
+    const pitch = -0.34 * diveEnvelope
+    const yaw = (realm === 'divine' ? 0.04 : -0.06) * diveEnvelope
+    const roll = (realm === 'divine' ? 0.05 : -0.06) * diveEnvelope
     _scratchEuler.set(pitch, yaw, roll, 'YXZ')
     outQuat.setFromEuler(_scratchEuler)
-    loopPortalIntensity = Math.sin(local * Math.PI)
+    loopPortalIntensity = diveEnvelope * 0.72
   } else {
     // Gentle cinematic bank & pitch following tangent mid-flight, settling to crisp -Z at stations
     curve.getTangent(tNorm, _scratchTangent)
