@@ -323,25 +323,27 @@ export function CameraRig() {
       desiredQuatRef.current.slerp(identityQuat, blend)
     }
 
-    // Rocket-launch straight upward (+68m) into Pos 07 Sky Realms (Danger Zone Vault / Rayder Showcase)
+    // Rocket-launch straight upward (+68m) into Pos 07 Sky Realms (Danger Zone / Rayder Showcase)
     const skyBlend = skyRocketBlendRef.current.value
     if (skyBlend > 0.0005) {
       const pos07Anchor = getStationCameraAnchor(activeRealm, 7)
-      const skyTarget = new THREE.Vector3(pos07Anchor.x, pos07Anchor.y + 68, pos07Anchor.z + 2.5)
-      desiredPosRef.current.copy(pos07Anchor).lerp(skyTarget, skyBlend)
-      // Tilt camera slightly upward during mid-launch like a rocket blasting into space, then level out cleanly
-      const launchPitch = Math.sin(skyBlend * Math.PI) * 0.28
-      const skyQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(launchPitch, 0, 0, 'YXZ'))
-      desiredQuatRef.current.slerp(skyQuat, Math.min(1, skyBlend * 1.4))
+      desiredPosRef.current.set(
+        pos07Anchor.x,
+        pos07Anchor.y + 68 * skyBlend,
+        pos07Anchor.z + 2.5 * skyBlend
+      )
+      const launchPitch = Math.sin(skyBlend * Math.PI) * 0.24
+      scratchEulerRef.current.set(launchPitch, 0, 0, 'YXZ')
+      offsetQuatRef.current.setFromEuler(scratchEulerRef.current)
+      desiredQuatRef.current.slerp(offsetQuatRef.current, Math.min(1, skyBlend * 1.4))
     }
 
-    // Full 360° manual drag look inside Pos 04 Chamber; ±90° at Pos 02; ±45° inside Pos 07 Danger Zone Vault
+    // Full 360° manual drag look inside Pos 04 Chamber; ±90° at Pos 02; ±45° inside Pos 07 Danger Zone
     const isInsideChamber = blend > 0.6
     const isPos02Look = sample.nearestPos === 2 && scrollVel < 0.018
     const isDangerSkyLook = skyBlend > 0.6 && useAppStore.getState().pos07SkyView === 'danger_zone'
 
     if (!isInsideChamber && !isPos02Look && !isDangerSkyLook) {
-      // Smoothly recenter forward as soon as the user exits Pos 04, Danger Zone, or scrolls away from Pos 02
       const twoPi = Math.PI * 2
       targetFreeYawRef.current = targetFreeYawRef.current % twoPi
       targetFreeYawRef.current = THREE.MathUtils.damp(targetFreeYawRef.current, 0, 7.5, dt)
@@ -350,7 +352,7 @@ export function CameraRig() {
     freeYawRef.current = THREE.MathUtils.damp(freeYawRef.current, targetFreeYawRef.current, 8.8, dt)
 
     const parallaxScale =
-      sample.nearestPos === 3 || sample.nearestPos === 4 || skyBlend > 0.1 ? 0 : 0.028
+      sample.nearestPos === 3 || sample.nearestPos === 4 || skyBlend > 0.05 ? 0 : 0.028
     scratchEulerRef.current.set(
       state.pointer.y * parallaxScale * 0.6,
       freeYawRef.current - state.pointer.x * parallaxScale,
@@ -364,6 +366,10 @@ export function CameraRig() {
       camera.position.copy(desiredPosRef.current)
       camera.quaternion.copy(desiredQuatRef.current)
       snapNextFrameRef.current = false
+    } else if (skyBlend > 0.0005 && skyBlend < 0.9995) {
+      // Follow GSAP's easing curve directly during rocket flight (no double-damping lag)
+      camera.position.copy(desiredPosRef.current)
+      camera.quaternion.slerp(desiredQuatRef.current, 1 - Math.exp(-14 * dt))
     } else {
       const factor = 1 - Math.exp(-7.8 * dt)
       camera.position.lerp(desiredPosRef.current, factor)

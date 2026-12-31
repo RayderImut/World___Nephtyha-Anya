@@ -32,10 +32,10 @@ const DANGER_PHOTOS: DangerPhotoSpec[] = [
     path: '/assets/shared/danger_zone/danger_01.webp',
     slotIndex: 901,
     title: { en: 'FORBIDDEN ECLIPSE ARCHIVE', id: 'ARSIP GERHANA TERLARANG' },
-    subtitle: { en: 'SEALED MEMORY · CLASS Ω', id: 'MEMORI TERSEGEL · KELAS Ω' },
+    subtitle: { en: 'SEALED MEMORY · 01', id: 'MEMORI TERSEGEL · 01' },
     caption: {
-      en: 'A forbidden crimson silhouette captured beyond the outer boundary of Nephthya Anya’s spatial realm.',
-      id: 'Siluet merah terlarang yang tertangkap di luar batas terjauh dunia spasial Nephthya Anya.',
+      en: 'A hidden silhouette captured beyond the outer boundary of Nephthya Anya’s spatial realm.',
+      id: 'Siluet tersembunyi yang tertangkap di luar batas terjauh dunia spasial Nephthya Anya.',
     },
   },
   {
@@ -43,10 +43,10 @@ const DANGER_PHOTOS: DangerPhotoSpec[] = [
     path: '/assets/shared/danger_zone/danger_02.webp',
     slotIndex: 902,
     title: { en: "THE UNSEALED PHARAOH'S GAZE", id: 'TATAPAN FIRAUN YANG TERBUKA' },
-    subtitle: { en: 'HIGH-VOLTAGE ANOMALY · 02', id: 'ANOMALI TEGANGAN TINGGI · 02' },
+    subtitle: { en: 'RARE ANOMALY · 02', id: 'ANOMALI LANGKA · 02' },
     caption: {
-      en: 'Ancient solar eyes awakened inside the restricted upper vault — gazing straight through the observer.',
-      id: 'Mata surya kuno yang terbangun di ruang brankas atas — menatap langsung menembus pengunjung.',
+      en: 'Ancient solar eyes awakened high in the open sky — gazing straight through the observer.',
+      id: 'Mata surya kuno yang terbangun tinggi di angkasa terbuka — menatap langsung menembus pengunjung.',
     },
   },
   {
@@ -54,7 +54,7 @@ const DANGER_PHOTOS: DangerPhotoSpec[] = [
     path: '/assets/shared/danger_zone/danger_03.webp',
     slotIndex: 903,
     title: { en: 'NEON CORRUPTION: ZERO HOUR', id: 'KORUPSI NEON: DETIK NOL' },
-    subtitle: { en: 'CRITICAL BREACH · 03', id: 'PELANGGARAN KRITIS · 03' },
+    subtitle: { en: 'CRITICAL RESONANCE · 03', id: 'RESONANSI PUNCAK · 03' },
     caption: {
       en: 'The exact instant Divine radiance collided with Twilight obsidian lightning at maximum resonance.',
       id: 'Momen tepat ketika cahaya Divine bertabrakan dengan petir obsidian Twilight pada resonansi puncak.',
@@ -67,8 +67,8 @@ const DANGER_PHOTOS: DangerPhotoSpec[] = [
     title: { en: 'SHATTERED CROWN OF NEPHTHYS', id: 'MAHKOTA PECAH SANG NEPHTHYS' },
     subtitle: { en: 'RESTRICTED RELIC · 04', id: 'RELIK TERBATAS · 04' },
     caption: {
-      en: 'Fragments of an ancient golden diadem suspended in zero-gravity above the Offering Altar.',
-      id: 'Pecahan mahkota emas kuno yang melayang tanpa gravitasi tinggi di atas Altar Persembahan.',
+      en: 'Fragments of an ancient golden diadem suspended in open air high above the Offering Altar.',
+      id: 'Pecahan mahkota emas kuno yang melayang bebas di udara tinggi di atas Altar Persembahan.',
     },
   },
   {
@@ -85,107 +85,105 @@ const DANGER_PHOTOS: DangerPhotoSpec[] = [
 ]
 
 /**
- * Vertical rocket speed-streaks rushing downward during ascent/descent between Pos 07 and y = +68.
+ * Ultra-lightweight InstancedMesh rocket speed-streaks (1 GPU draw call)
+ * rushing downward during ascent/descent between Pos 07 and y = +68.
  */
-function RocketAscentStreaks({ active, isDanger }: { active: boolean; isDanger: boolean }) {
-  const streaksRef = useRef<THREE.Group>(null)
+function RocketAscentStreaks({ active, isDivine }: { active: boolean; isDivine: boolean }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null)
+  const dummy = useMemo(() => new THREE.Object3D(), [])
 
   const streaks = useMemo(
     () =>
-      Array.from({ length: 42 }, (_, i) => {
-        const angle = (i / 42) * Math.PI * 2
+      Array.from({ length: 36 }, (_, i) => {
+        const angle = (i / 36) * Math.PI * 2
         const r = 6.5 + (i % 6) * 2.4
         return {
           x: Math.cos(angle) * r,
-          y: 6 + ((i * 5.3) % 58),
+          y: 6 + ((i * 5.7) % 58),
           z: Math.sin(angle) * r - 4,
-          len: 3.5 + (i % 4) * 1.6,
-          speed: 24 + (i % 5) * 6,
-          color: isDanger
-            ? i % 2 === 0
-              ? '#FF4D6D'
-              : '#FBBF24'
-            : i % 2 === 0
-              ? '#5CEEFF'
-              : '#F6D365',
+          len: 3.2 + (i % 4) * 1.4,
+          speed: 26 + (i % 5) * 6,
         }
       }),
-    [isDanger]
+    []
   )
 
   useFrame((_, rawDelta) => {
-    if (!active || !streaksRef.current) return
+    if (!active || !meshRef.current) return
     const dt = Math.min(rawDelta, 0.05)
-    const children = streaksRef.current.children
-    for (let i = 0; i < children.length; i++) {
-      const m = children[i]
-      m.position.y -= streaks[i].speed * dt
-      if (m.position.y < 2) {
-        m.position.y = 66
-      }
+    for (let i = 0; i < streaks.length; i++) {
+      const s = streaks[i]
+      s.y -= s.speed * dt
+      if (s.y < 2) s.y = 66
+      dummy.position.set(s.x, s.y, s.z)
+      dummy.scale.set(1, s.len, 1)
+      dummy.updateMatrix()
+      meshRef.current.setMatrixAt(i, dummy.matrix)
     }
+    meshRef.current.instanceMatrix.needsUpdate = true
   })
 
-  if (!active) return null
-
   return (
-    <group ref={streaksRef}>
-      {streaks.map((s, idx) => (
-        <mesh key={`streak-${idx}`} position={[s.x, s.y, s.z]}>
-          <cylinderGeometry args={[0.025, 0.025, s.len, 6]} />
-          <meshBasicMaterial
-            color={s.color}
-            transparent
-            opacity={0.72}
-            depthWrite={false}
-            blending={THREE.AdditiveBlending}
-          />
-        </mesh>
-      ))}
-    </group>
+    <instancedMesh ref={meshRef} args={[undefined, undefined, streaks.length]} visible={active} frustumCulled={false}>
+      <cylinderGeometry args={[0.022, 0.022, 1, 5]} />
+      <meshBasicMaterial
+        color={isDivine ? '#F6D365' : '#7CEEFF'}
+        transparent
+        opacity={0.62}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </instancedMesh>
   )
 }
 
 /**
- * Single Huge 3D Framed Photo inside the Danger Zone Sky Vault.
+ * Single Huge Floating 3D Photo inside the Open-Sky Danger Zone Gallery.
+ * Follows the active realm's theme (no red background, floats cleanly in open air).
  */
 function DangerZonePhotoFrame({
   item,
   index,
   total,
+  isVisible,
+  showLabels,
 }: {
   item: DangerPhotoSpec
   index: number
   total: number
+  isVisible: boolean
+  showLabels: boolean
 }) {
+  const activeRealm = useAppStore((s) => s.activeRealm)
   const lang = useAppStore((s) => s.lang)
   const setLightboxItem = useAppStore((s) => s.setLightboxItem)
   const [hovered, setHovered] = useState(false)
   const groupRef = useRef<THREE.Group>(null)
+  const isDivine = activeRealm === 'divine'
 
+  // Pre-resolved using lightweight 'card' variant so launching never stutters the main thread
   const texture = useMemo(
     () =>
       resolveTexture(
         item.path,
-        'twilight',
-        'character',
+        activeRealm,
+        'card',
         item.title.en,
         item.subtitle.en,
         item.slotIndex
       ),
-    [item]
+    [item, activeRealm]
   )
 
-  // Arrange 5 huge photos in a wide, gently curved gallery arc directly in front of the viewer
   const centerIdx = (total - 1) / 2
   const offset = index - centerIdx
-  const angle = offset * 0.28 // -0.56 .. +0.56 rad
+  const angle = offset * 0.27
   const arcRadius = 21.5
   const baseX = Math.sin(angle) * arcRadius
   const baseZ = -Math.cos(angle) * arcRadius + 8.5
 
   useFrame((_, rawDelta) => {
-    if (!groupRef.current) return
+    if (!isVisible || !groupRef.current) return
     const dt = Math.min(rawDelta, 0.05)
     const targetScale = hovered ? 1.07 : 1.0
     const nextScale = THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 7, dt)
@@ -195,20 +193,20 @@ function DangerZonePhotoFrame({
   return (
     <group
       ref={groupRef}
-      position={[baseX, 0.3, baseZ]}
+      position={[baseX, 0.15, baseZ]}
       rotation={[0, -angle, 0]}
     >
-      {/* Glowing Crimson-Gold Frame Backing */}
-      <mesh position={[0, 0, -0.08]}>
-        <planeGeometry args={[5.55, 7.15]} />
+      {/* Subtle Realm-Matched Rim Glow (Gold in Divine, Soft Cyan in Twilight — never red) */}
+      <mesh position={[0, 0, -0.06]}>
+        <planeGeometry args={[5.42, 7.02]} />
         <meshBasicMaterial
-          color={hovered ? '#FF4D6D' : '#991B1B'}
+          color={isDivine ? '#E5B95C' : '#5CEEFF'}
           transparent
-          opacity={hovered ? 0.85 : 0.45}
+          opacity={hovered ? 0.72 : 0.28}
         />
       </mesh>
 
-      {/* Huge Photo Surface */}
+      {/* Huge Floating Photo Surface */}
       <mesh
         onPointerOver={(e) => {
           e.stopPropagation()
@@ -226,8 +224,8 @@ function DangerZonePhotoFrame({
             subtitle: item.subtitle[lang],
             caption: item.caption[lang],
             assetPath: item.path,
-            realm: 'twilight',
-            variant: 'character',
+            realm: activeRealm,
+            variant: 'card',
             slotIndex: item.slotIndex,
           })
         }}
@@ -236,29 +234,41 @@ function DangerZonePhotoFrame({
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>
 
-      {/* Captivating Floating Title & Subtitle Beneath Each Huge Photo */}
-      <Html
-        transform
-        distanceFactor={10.5}
-        position={[0, -4.35, 0.15]}
-        style={{ pointerEvents: 'none' }}
-      >
-        <div className="w-[300px] text-center select-none space-y-1">
-          <p className="font-display text-[10px] font-bold tracking-[0.26em] uppercase text-[#FF4D6D]">
-            {item.subtitle[lang]}
-          </p>
-          <h3 className="font-display text-base font-extrabold tracking-[0.12em] uppercase text-[#FFF1F4] drop-shadow-[0_2px_10px_rgba(255,77,109,0.55)]">
-            {item.title[lang]}
-          </h3>
-        </div>
-      </Html>
+      {/* Captivating Floating Title & Subtitle Beneath Each Huge Photo (mounted after smooth ascent) */}
+      {showLabels && (
+        <Html
+          transform
+          distanceFactor={10.5}
+          position={[0, -4.3, 0.15]}
+          style={{ pointerEvents: 'none' }}
+        >
+          <div className="w-[300px] text-center select-none space-y-1">
+            <p
+              className="font-display text-[10px] font-bold tracking-[0.26em] uppercase"
+              style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
+            >
+              {item.subtitle[lang]}
+            </p>
+            <h3
+              className="font-display text-base font-extrabold tracking-[0.12em] uppercase"
+              style={{
+                color: isDivine ? '#2A1C13' : '#F4F8FF',
+                textShadow: isDivine
+                  ? '0 2px 12px rgba(255, 250, 236, 0.92)'
+                  : '0 2px 12px rgba(0, 0, 0, 0.85)',
+              }}
+            >
+              {item.title[lang]}
+            </h3>
+          </div>
+        </Html>
+      )}
     </group>
   )
 }
 
 /**
  * Animated Looping Chess Match Preview for the WebChess Card inside the Floating 3D Showcase.
- * Smoothly plays a classic Ruy Lopez opening sequence move-by-move on a crisp 8x8 board.
  */
 interface ChessPieceState {
   id: string
@@ -342,7 +352,6 @@ function AnimatedChessPreview() {
   return (
     <div className="relative h-full w-full flex items-center justify-center bg-gradient-to-br from-[#0B1324] via-[#132442] to-[#0B162C] overflow-hidden">
       <div className="relative h-[84%] aspect-square rounded-md overflow-hidden border border-[#60A5FA]/40 shadow-[0_0_24px_rgba(96,165,250,0.3)]">
-        {/* 8x8 Board Grid */}
         <div className="grid grid-cols-8 grid-rows-8 h-full w-full">
           {Array.from({ length: 64 }, (_, idx) => {
             const r = Math.floor(idx / 8)
@@ -364,7 +373,6 @@ function AnimatedChessPreview() {
           })}
         </div>
 
-        {/* Smoothly Gliding Chess Pieces */}
         {pieces.map((p) => (
           <span
             key={p.id}
@@ -386,7 +394,6 @@ function AnimatedChessPreview() {
         ))}
       </div>
 
-      {/* Live Match Move Indicator */}
       <span className="absolute bottom-2 right-2 rounded-full bg-black/65 px-2 py-0.5 text-[8.5px] font-bold tracking-[0.14em] uppercase text-[#93C5FD] border border-[#60A5FA]/35">
         ♟ {moveLabel}
       </span>
@@ -467,7 +474,13 @@ const RAYDER_SKY_SITES: RayderSiteSpec[] = [
   },
 ]
 
-function AnimatedSiteCardPreview({ site }: { site: RayderSiteSpec }) {
+function AnimatedSiteCardPreview({
+  site,
+  mountIframes,
+}: {
+  site: RayderSiteSpec
+  mountIframes: boolean
+}) {
   return (
     <div
       className="relative aspect-[16/10] w-full overflow-hidden rounded-xl"
@@ -489,16 +502,22 @@ function AnimatedSiteCardPreview({ site }: { site: RayderSiteSpec }) {
       <div className="relative h-[calc(100%-22px)] w-full overflow-hidden">
         {site.previewMode === 'scroll_iframe' && (
           <div className="pointer-events-none absolute inset-0 overflow-hidden bg-black/20">
-            <div className="anim-site-scroll-loop origin-top-left">
-              <iframe
-                src={site.url}
-                title={`${site.name} scrolling preview`}
-                loading="lazy"
-                sandbox="allow-scripts allow-same-origin"
-                className="h-[1450px] w-[1240px] origin-top-left border-0"
-                style={{ transform: 'scale(0.21)' }}
-              />
-            </div>
+            {mountIframes ? (
+              <div className="anim-site-scroll-loop origin-top-left">
+                <iframe
+                  src={site.url}
+                  title={`${site.name} scrolling preview`}
+                  loading="lazy"
+                  sandbox="allow-scripts allow-same-origin"
+                  className="h-[1450px] w-[1240px] origin-top-left border-0"
+                  style={{ transform: 'scale(0.21)' }}
+                />
+              </div>
+            ) : (
+              <div className="flex h-full items-center justify-center text-[10px] tracking-[0.2em] uppercase text-white/75">
+                {site.name}
+              </div>
+            )}
           </div>
         )}
 
@@ -536,8 +555,10 @@ function AnimatedSiteCardPreview({ site }: { site: RayderSiteSpec }) {
 
 /**
  * High-Altitude 3D Sky Realms mounted at y = +68 directly above Pos 07:
- * 1. Danger Zone Vault ('danger_zone') — 5 Huge lined-up 3D photos with dramatic titles
- * 2. Rayder Imut Floating 3D Showcase ('rayder_showcase') — 4 floating animated website cards
+ * - Zero-lag rocket launch: pre-mounts lightweight 3D frames & defers heavy HTML/iframe mounting
+ *   until AFTER the rocket camera finishes ascending so the flight runs at silky 60 FPS!
+ * - Danger Zone floats freely in open air following the active realm's own sky/theme (no red room!).
+ * - Rayder Imut Showcase floats in 3D space with looping animated website previews.
  */
 export function Pos07SkyRealms() {
   const pos07SkyView = useAppStore((s) => s.pos07SkyView)
@@ -545,9 +566,25 @@ export function Pos07SkyRealms() {
   const activeRealm = useAppStore((s) => s.activeRealm)
   const lang = useAppStore((s) => s.lang)
 
-  const vaultRingRef = useRef<THREE.Mesh>(null)
+  const [skyReady, setSkyReady] = useState(false)
+  const [iframesReady, setIframesReady] = useState(false)
   const showcaseRingRef = useRef<THREE.Mesh>(null)
   const isDivine = activeRealm === 'divine'
+
+  // Defer DOM/Html & heavy external iframes until AFTER the rocket finishes ascending for 60 FPS flight
+  useEffect(() => {
+    if (!pos07SkyView) {
+      setSkyReady(false)
+      setIframesReady(false)
+      return
+    }
+    const uiTimer = window.setTimeout(() => setSkyReady(true), 880)
+    const iframeTimer = window.setTimeout(() => setIframesReady(true), 1250)
+    return () => {
+      window.clearTimeout(uiTimer)
+      window.clearTimeout(iframeTimer)
+    }
+  }, [pos07SkyView])
 
   useEffect(() => {
     if (!pos07SkyView) return
@@ -559,62 +596,69 @@ export function Pos07SkyRealms() {
   }, [pos07SkyView, setPos07SkyView])
 
   useFrame((state) => {
-    const t = state.clock.getElapsedTime()
-    if (vaultRingRef.current) {
-      vaultRingRef.current.rotation.z = t * 0.12
-    }
-    if (showcaseRingRef.current) {
-      showcaseRingRef.current.rotation.y = t * 0.16
+    if (pos07SkyView === 'rayder_showcase' && showcaseRingRef.current) {
+      showcaseRingRef.current.rotation.y = state.clock.getElapsedTime() * 0.14
     }
   })
 
+  const isDangerActive = pos07SkyView === 'danger_zone'
+  const isShowcaseActive = pos07SkyView === 'rayder_showcase'
+
   return (
     <group>
-      {/* Rocket Launch Speed-Streaks along the vertical shaft */}
-      <RocketAscentStreaks active={pos07SkyView !== null} isDanger={pos07SkyView === 'danger_zone'} />
+      {/* Ultra-lightweight Instanced Rocket Launch Speed-Streaks */}
+      <RocketAscentStreaks active={pos07SkyView !== null} isDivine={isDivine} />
 
       {/* =====================================================================
-          SKY REALM A: DANGER ZONE 3D VAULT (5 HUGE LINED-UP PHOTOS)
+          SKY REALM A: DANGER ZONE — 5 HUGE PHOTOS FLOATING IN OPEN SKY
+          Pre-mounted with `visible` toggle for zero-stutter rocket launch!
+          Follows the active realm's own sky & theme (no red shell, empty air below).
          ===================================================================== */}
-      {pos07SkyView === 'danger_zone' && (
-        <group position={[0, POS07_SKY_ALTITUDE, 0]}>
-          {/* Dark Crimson-Obsidian Atmospheric Sky Chamber Shell */}
-          <mesh>
-            <sphereGeometry args={[48, 28, 20]} />
-            <meshBasicMaterial color="#12050B" side={THREE.BackSide} />
-          </mesh>
+      <group position={[0, POS07_SKY_ALTITUDE, 0]} visible={isDangerActive}>
+        {DANGER_PHOTOS.map((item, idx) => (
+          <DangerZonePhotoFrame
+            key={item.id}
+            item={item}
+            index={idx}
+            total={DANGER_PHOTOS.length}
+            isVisible={isDangerActive}
+            showLabels={isDangerActive && skyReady}
+          />
+        ))}
 
-          {/* Monumental Rotating Hazard Halo Behind the 5 Photos */}
-          <mesh ref={vaultRingRef} position={[0, 1.2, -16]}>
-            <torusGeometry args={[14.5, 0.12, 16, 84]} />
-            <meshBasicMaterial color="#FF4D6D" transparent opacity={0.55} />
-          </mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -4.6, -4]}>
-            <ringGeometry args={[12, 19, 72]} />
-            <meshBasicMaterial color="#DC2626" transparent opacity={0.22} side={THREE.DoubleSide} />
-          </mesh>
-
-          {/* 5 HUGE Lined-Up 3D Photos with Captivating Titles */}
-          {DANGER_PHOTOS.map((item, idx) => (
-            <DangerZonePhotoFrame
-              key={item.id}
-              item={item}
-              index={idx}
-              total={DANGER_PHOTOS.length}
-            />
-          ))}
-
-          {/* Floating Header & Return Descent Control */}
-          <Html position={[0, 5.4, -7.5]} center transform={false} style={{ pointerEvents: 'auto' }}>
+        {/* Clean Top Floating Header & Return Control (matches active Divine/Twilight theme) */}
+        {isDangerActive && skyReady && (
+          <Html position={[0, 5.5, -7.2]} center transform={false} style={{ pointerEvents: 'auto' }}>
             <div className="flex flex-col items-center gap-2.5 select-none text-center">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#2A0B16]/90 px-4 py-1.5 border border-[#FF4D6D]/60 shadow-[0_0_24px_rgba(255,77,109,0.45)]">
-                <AlertTriangle className="h-4 w-4 text-[#FF4D6D] animate-pulse" />
-                <span className="font-display text-xs font-extrabold tracking-[0.26em] uppercase text-[#FFF1F4]">
-                  DANGER ZONE · {lang === 'id' ? 'RUANG ARSIP TERLARANG' : 'FORBIDDEN VAULT'}
+              <div
+                className="inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 backdrop-blur-md shadow-xl"
+                style={{
+                  background: isDivine
+                    ? 'linear-gradient(135deg, rgba(255, 250, 236, 0.92), rgba(224, 242, 254, 0.88))'
+                    : 'linear-gradient(135deg, rgba(16, 22, 42, 0.9), rgba(10, 14, 28, 0.92))',
+                  border: isDivine
+                    ? '1px solid rgba(184, 131, 20, 0.48)'
+                    : '1px solid rgba(92, 238, 255, 0.45)',
+                  color: isDivine ? '#2A1C13' : '#F4F8FF',
+                }}
+              >
+                <AlertTriangle
+                  className="h-3.5 w-3.5 shrink-0"
+                  style={{ color: isDivine ? '#B5830E' : '#5CEEFF' }}
+                />
+                <span className="font-display text-xs font-extrabold tracking-[0.24em] uppercase">
+                  DANGER ZONE · {lang === 'id' ? 'ARSIP LANGIT TERLARANG' : 'FORBIDDEN SKY ARCHIVE'}
                 </span>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="text-[11px] tracking-[0.16em] uppercase text-[#F8B4C4]">
+
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <span
+                  className="rounded-full px-3 py-1 text-[10.5px] font-medium tracking-[0.14em] uppercase backdrop-blur-sm"
+                  style={{
+                    background: isDivine ? 'rgba(255, 252, 244, 0.72)' : 'rgba(12, 18, 34, 0.72)',
+                    color: isDivine ? '#4E3624' : '#CFD7EC',
+                  }}
+                >
                   {lang === 'id'
                     ? 'Seret kiri / kanan untuk menoleh · Klik foto untuk memperbesar'
                     : 'Drag left / right to pan · Click any photo to enlarge'}
@@ -622,7 +666,11 @@ export function Pos07SkyRealms() {
                 <button
                   type="button"
                   onClick={() => setPos07SkyView(null)}
-                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold tracking-[0.16em] uppercase bg-[#FF4D6D] text-white hover:bg-[#F43F5E] transition-colors shadow-lg"
+                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-bold tracking-[0.16em] uppercase shadow-lg transition-transform hover:scale-105"
+                  style={{
+                    background: isDivine ? '#2A1C13' : '#5CEEFF',
+                    color: isDivine ? '#FFFDF7' : '#080C18',
+                  }}
                 >
                   <ArrowDown className="h-3.5 w-3.5" />
                   <span>{lang === 'id' ? 'Turun ke Pos 07' : 'Descend to Pos 07'}</span>
@@ -630,34 +678,25 @@ export function Pos07SkyRealms() {
               </div>
             </div>
           </Html>
-        </group>
-      )}
+        )}
+      </group>
 
       {/* =====================================================================
           SKY REALM B: RAYDER IMUT FLOATING 3D DEVELOPER SHOWCASE WORLD
+          Floats cleanly in open air matching Divine/Twilight sky; iframes mount
+          strictly after rocket arrival for silky 60 FPS ascent!
          ===================================================================== */}
-      {pos07SkyView === 'rayder_showcase' && (
-        <group position={[0, POS07_SKY_ALTITUDE, 0]}>
-          {/* Floating 3D Celestial Halo Ring Framing the Showcase in the Active Realm's Sky */}
-          <mesh ref={showcaseRingRef} position={[0, 0.5, -9]} rotation={[0.25, 0, 0]}>
-            <torusGeometry args={[12.5, 0.08, 16, 84]} />
-            <meshBasicMaterial
-              color={isDivine ? '#D4AF37' : '#5CEEFF'}
-              transparent
-              opacity={0.48}
-            />
-          </mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -4.8, -4]}>
-            <ringGeometry args={[8.5, 13.5, 72]} />
-            <meshBasicMaterial
-              color={isDivine ? '#F6D365' : '#FF4D9A'}
-              transparent
-              opacity={0.22}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
+      <group position={[0, POS07_SKY_ALTITUDE, 0]} visible={isShowcaseActive}>
+        <mesh ref={showcaseRingRef} position={[0, 0.5, -9]} rotation={[0.25, 0, 0]}>
+          <torusGeometry args={[12.5, 0.07, 14, 72]} />
+          <meshBasicMaterial
+            color={isDivine ? '#D4AF37' : '#5CEEFF'}
+            transparent
+            opacity={0.42}
+          />
+        </mesh>
 
-          {/* Floating 3D Spatial Showcase Panel Directly in the Sky */}
+        {isShowcaseActive && skyReady && (
           <Html position={[0, 0.2, 0.5]} center transform={false} style={{ pointerEvents: 'auto' }}>
             <div className="spatial-info-veil w-[94vw] max-w-[1140px] select-none space-y-5">
               {/* Header + Descend Back Button */}
@@ -711,7 +750,7 @@ export function Pos07SkyRealms() {
                     }}
                   >
                     <div className="space-y-3">
-                      <AnimatedSiteCardPreview site={site} />
+                      <AnimatedSiteCardPreview site={site} mountIframes={iframesReady} />
 
                       <div className="space-y-1">
                         <p className="borderless-eyebrow text-[9.5px]">{site.tag[lang]}</p>
@@ -738,8 +777,8 @@ export function Pos07SkyRealms() {
               </div>
             </div>
           </Html>
-        </group>
-      )}
+        )}
+      </group>
     </group>
   )
 }
