@@ -24,6 +24,7 @@ export function FloatingEclipseSwitch() {
   const [showSensPanel, setShowSensPanel] = useState(false)
   const [hoverSensBtn, setHoverSensBtn] = useState(false)
   const [hoverExitBtn, setHoverExitBtn] = useState(false)
+  const [hoverRealmBtn, setHoverRealmBtn] = useState(false)
   const sensWrapperRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -229,20 +230,67 @@ export function FloatingEclipseSwitch() {
           {lang.toUpperCase()}
         </button>
 
-        <button
-          id="floating-eclipse-switch"
-          type="button"
-          onClick={triggerInstantRealmSwitch}
-          aria-label="Switch realm between Divine and Twilight"
-          className="editorial-cta text-xs"
+        <div
+          className="relative"
+          onMouseEnter={() => setHoverRealmBtn(true)}
+          onMouseLeave={() => setHoverRealmBtn(false)}
         >
-          {isDivine ? (
-            <Sun className="h-4 w-4 text-[#C69214]" />
-          ) : (
-            <Moon className="h-4 w-4 text-[#00F0FF]" />
+          <button
+            id="floating-eclipse-switch"
+            type="button"
+            onClick={triggerInstantRealmSwitch}
+            aria-label="Switch realm between Divine and Twilight"
+            className="editorial-cta text-xs"
+          >
+            {isDivine ? (
+              <Sun className="h-4 w-4 text-[#C69214]" />
+            ) : (
+              <Moon className="h-4 w-4 text-[#00F0FF]" />
+            )}
+            <span>{isDivine ? 'DIVINE ☥' : 'TWILIGHT ☥'}</span>
+          </button>
+
+          {hoverRealmBtn && (
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute right-0 mt-2.5 w-64 rounded-xl px-4 py-3 shadow-2xl backdrop-blur-md transition-all duration-200"
+              style={{
+                background: isDivine
+                  ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.96), rgba(252, 236, 198, 0.94))'
+                  : 'linear-gradient(145deg, rgba(16, 20, 38, 0.96), rgba(10, 12, 24, 0.94))',
+                border: isDivine
+                  ? '1px solid rgba(184, 131, 20, 0.45)'
+                  : '1px solid rgba(92, 238, 255, 0.4)',
+                color: isDivine ? '#2A1C13' : '#F8FAFF',
+              }}
+            >
+              <p
+                className="font-display text-[10px] font-bold tracking-[0.2em] uppercase"
+                style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
+              >
+                {isDivine
+                  ? lang === 'id'
+                    ? 'Beralih ke Mode Twilight'
+                    : 'Switch to Twilight Mode'
+                  : lang === 'id'
+                    ? 'Beralih ke Mode Divine'
+                    : 'Switch to Divine Mode'}
+              </p>
+              <p
+                className="mt-1 text-[11px] leading-relaxed"
+                style={{ color: isDivine ? '#4E3624' : '#CFD7EC' }}
+              >
+                {isDivine
+                  ? lang === 'id'
+                    ? 'Klik untuk berpindah ke dunia malam berbintang Obsidian Eclipse & melanjutkan pos terakhirmu.'
+                    : 'Click to cross into the starry Obsidian Eclipse realm & resume your last station.'
+                  : lang === 'id'
+                    ? 'Klik untuk berpindah ke kuil fajar emas Golden Dawn & melanjutkan pos terakhirmu.'
+                    : 'Click to cross into the sunlit Golden Dawn temple & resume your last station.'}
+              </p>
+            </div>
           )}
-          <span>{isDivine ? 'DIVINE ☥' : 'TWILIGHT ☥'}</span>
-        </button>
+        </div>
       </div>
     </header>
   )
