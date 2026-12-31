@@ -97,14 +97,21 @@ export function CinemaVideoDirector() {
 
     try {
       const stream = canvas.captureStream(60)
-      const mimeTypes = [
-        'video/webm;codecs=vp9',
-        'video/webm;codecs=vp8',
-        'video/webm',
+      const mimeCandidates = [
+        { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4' },
+        { mime: 'video/mp4;codecs=avc1', ext: 'mp4' },
+        { mime: 'video/mp4', ext: 'mp4' },
+        { mime: 'video/webm;codecs=vp9', ext: 'webm' },
+        { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+        { mime: 'video/webm', ext: 'webm' },
       ]
-      const mimeType = mimeTypes.find((m) => MediaRecorder.isTypeSupported(m)) || ''
+      const chosen = mimeCandidates.find((c) => MediaRecorder.isTypeSupported(c.mime))
+      const mimeType = chosen?.mime ?? ''
+      const fileExt = chosen?.ext ?? 'mp4'
+      const recordedRealm = useAppStore.getState().activeRealm
+
       const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6_500_000 })
+        ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 })
         : new MediaRecorder(stream)
 
       chunksRef.current = []
@@ -115,19 +122,20 @@ export function CinemaVideoDirector() {
         const chunks = chunksRef.current
         chunksRef.current = []
         if (chunks.length === 0) return
-        const blob = new Blob(chunks, { type: mimeType || 'video/webm' })
+        const blob = new Blob(chunks, { type: mimeType || 'video/mp4' })
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url
-        a.download = `nephthya-anya-3d-pov-${Date.now()}.webm`
+        a.download = `nephthya-anya-pov-${recordedRealm}-${Date.now()}.${fileExt}`
         document.body.appendChild(a)
         a.click()
         document.body.removeChild(a)
         window.setTimeout(() => URL.revokeObjectURL(url), 4000)
+        const realmLabel = recordedRealm === 'divine' ? 'Divine' : 'Twilight'
         showToast(
           lang === 'id'
-            ? 'Video POV 3D selesai direkam & otomatis diunduh (.webm)!'
-            : '3D POV video recorded & downloaded (.webm)!'
+            ? `Video POV ${realmLabel} selesai direkam & otomatis diunduh (.${fileExt})!`
+            : `${realmLabel} POV video recorded & downloaded (.${fileExt})!`
         )
       }
 
@@ -245,8 +253,8 @@ export function CinemaVideoDirector() {
               </p>
               <p className="mt-1 text-[11px] leading-relaxed opacity-90">
                 {lang === 'id'
-                  ? 'Gerakkan kamera secara otomatis dengan sudut POV sinematik mengelilingi website, atau rekam langsung jadi file video (.webm).'
-                  : 'Automatically fly the camera on a cinematic POV showcase tour, or record & download directly as a .webm video.'}
+                  ? 'Gerakkan kamera secara otomatis dengan sudut POV sinematik mengelilingi website, atau rekam & unduh langsung sebagai file video (.mp4).'
+                  : 'Automatically fly the camera on a cinematic POV showcase tour, or record & download directly as an .mp4 video.'}
               </p>
             </div>
           )}
@@ -352,7 +360,11 @@ export function CinemaVideoDirector() {
                   }}
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>{lang === 'id' ? 'Rekam & Unduh (.webm)' : 'Record & Download (.webm)'}</span>
+                  <span>
+                    {lang === 'id'
+                      ? `Unduh Video MP4 (${selectedRealm === 'divine' ? 'Divine' : 'Twilight'})`
+                      : `Download MP4 (${selectedRealm === 'divine' ? 'Divine' : 'Twilight'})`}
+                  </span>
                 </button>
               </div>
             </div>

@@ -12,33 +12,43 @@ import { CharacterDepthPlane } from './CharacterDepthPlane'
 const HALF_PI = Math.PI / 2
 
 interface MeteorSeed {
-  startX: number
+  theta: number
+  dist: number
   startY: number
-  z: number
   speed: number
   phase: number
   length: number
+  dir: 1 | -1
   color: string
 }
 
 /**
- * Expanded High-Altitude 3D Falling Meteor Shower (34 meteors spanning wide ±90° sky)
- * visible when hovering/aiming at Mode Twilight on the Dashboard.
+ * Wide Panoramic 3D Falling Meteor Shower (76 meteors spanning full ±110° left-to-right sky dome)
+ * positioned strictly behind the Dashboard portals (dist 36..64 > ARC_RADIUS 22) so images stay 100% clear.
  */
 function TwilightMeteorShower() {
   const meteorRefs = useRef<Array<THREE.Group | null>>([])
 
   const meteors = useMemo<MeteorSeed[]>(
     () =>
-      Array.from({ length: 34 }, (_, i) => ({
-        startX: -72 + ((i * 29) % 144),
-        startY: 20 + (i % 6) * 4.4,
-        z: -28 - (i % 6) * 9.5,
-        speed: 0.36 + (i % 6) * 0.12,
-        phase: (i * 0.29) % 1,
-        length: 4.8 + (i % 5) * 1.8,
-        color: i % 3 === 0 ? '#FF5CA8' : i % 2 === 0 ? '#6CF2FF' : '#F4F8FF',
-      })),
+      Array.from({ length: 76 }, (_, i) => {
+        // Golden-ratio distribution across -110°..+110° so left, center, and right ±90° sides are richly filled
+        const u = ((i * 0.61803398875) % 1) * 2 - 1 // [-1, 1]
+        const theta = u * Math.PI * 0.62
+        const dist = 36 + (i % 7) * 4.5
+        const dir: 1 | -1 = i % 5 === 0 ? -1 : 1
+        const palette = ['#FF5CA8', '#6CF2FF', '#C084FC', '#F4F8FF', '#38BDF8']
+        return {
+          theta,
+          dist,
+          startY: 16 + (i % 8) * 3.6,
+          speed: 0.34 + (i % 6) * 0.11,
+          phase: (i * 0.193) % 1.28,
+          length: 4.5 + (i % 5) * 1.65,
+          dir,
+          color: palette[i % palette.length],
+        }
+      }),
     []
   )
 
@@ -48,16 +58,23 @@ function TwilightMeteorShower() {
       const grp = meteorRefs.current[i]
       if (!grp) continue
       const m = meteors[i]
-      const cycle = (t * m.speed + m.phase) % 1.32
+      const cycle = (t * m.speed + m.phase) % 1.28
       if (cycle > 1.0) {
         grp.visible = false
         continue
       }
       grp.visible = true
-      const travel = cycle * 44
-      grp.position.set(m.startX - travel * 0.85, m.startY - travel * 0.54, m.z)
+      const travel = cycle * 42
+      // Move tangentially across the sky dome while falling diagonally downward
+      const angularShift = (travel * 0.68 * m.dir) / m.dist
+      const curTheta = m.theta - angularShift
+      const x = Math.sin(curTheta) * m.dist
+      const z = -Math.cos(curTheta) * m.dist
+      const y = m.startY - travel * 0.66
+      grp.position.set(x, y, z)
+      grp.rotation.set(0, -curTheta, -Math.PI * 0.3 * m.dir)
       const fadeScale = Math.sin(cycle * Math.PI)
-      grp.scale.set(1, Math.max(0.15, fadeScale), 1)
+      grp.scale.set(1, Math.max(0.14, fadeScale), 1)
     }
   })
 
@@ -69,18 +86,17 @@ function TwilightMeteorShower() {
           ref={(el) => {
             meteorRefs.current[idx] = el
           }}
-          rotation={[0, 0, -Math.PI * 0.32]}
         >
           <mesh position={[0, -m.length * 0.5, 0]}>
-            <sphereGeometry args={[0.16, 8, 8]} />
+            <sphereGeometry args={[0.17, 8, 8]} />
             <meshBasicMaterial color="#FFFFFF" />
           </mesh>
           <mesh>
-            <cylinderGeometry args={[0.014, 0.11, m.length, 6]} />
+            <cylinderGeometry args={[0.015, 0.115, m.length, 6]} />
             <meshBasicMaterial
               color={m.color}
               transparent
-              opacity={0.86}
+              opacity={0.88}
               depthWrite={false}
               blending={THREE.AdditiveBlending}
             />
