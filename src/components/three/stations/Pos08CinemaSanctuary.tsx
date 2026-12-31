@@ -292,31 +292,43 @@ export function Pos08CinemaSanctuary() {
   const isDivine = activeRealm === 'divine'
   const videoSrc = useMemo(() => resolvePublicPath('assets/shared/divine_animation.mp4'), [])
 
-  // Auto-play WITH SOUND when arriving at Pos 08 in Divine mode (graceful muted fallback if browser blocks)
-  useEffect(() => {
-    const vid = videoRef.current
+  const tryAutoplayWithSound = (vid: HTMLVideoElement | null) => {
     if (!vid) return
-    if (currentPos === 8 && isDivine) {
-      vid.muted = false
-      setIsMuted(false)
-      vid
-        .play()
-        .then(() => {
-          setIsPlaying(true)
-          setIsMuted(false)
-        })
-        .catch(() => {
-          vid.muted = true
-          setIsMuted(true)
-          vid
-            .play()
-            .then(() => setIsPlaying(true))
-            .catch(() => setIsPlaying(false))
-        })
-    } else {
-      vid.pause()
-      setIsPlaying(false)
+    vid.muted = false
+    vid.volume = 1.0
+    setIsMuted(false)
+    const p = vid.play()
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        setIsPlaying(true)
+        setIsMuted(false)
+      }).catch(() => {
+        // Only if browser strictly blocks unmuted autoplay, start muted so video always plays
+        vid.muted = true
+        setIsMuted(true)
+        vid
+          .play()
+          .then(() => setIsPlaying(true))
+          .catch(() => setIsPlaying(false))
+      })
     }
+  }
+
+  // Trigger autoplay reliably whenever currentPos === 8 && isDivine (including after Drei <Html> portal mount)
+  useEffect(() => {
+    if (currentPos !== 8 || !isDivine) {
+      if (videoRef.current) {
+        videoRef.current.pause()
+      }
+      setIsPlaying(false)
+      return
+    }
+    const timer = window.setTimeout(() => {
+      if (videoRef.current && videoRef.current.paused) {
+        tryAutoplayWithSound(videoRef.current)
+      }
+    }, 120)
+    return () => window.clearTimeout(timer)
   }, [currentPos, isDivine])
 
   const togglePlay = () => {
@@ -375,12 +387,22 @@ export function Pos08CinemaSanctuary() {
               }}
             >
               <video
-                ref={videoRef}
+                ref={(el) => {
+                  videoRef.current = el
+                  if (el && el.paused) {
+                    tryAutoplayWithSound(el)
+                  }
+                }}
                 src={videoSrc}
+                autoPlay
                 playsInline
                 loop
                 muted={isMuted}
                 controls
+                onCanPlay={(e) => {
+                  const v = e.currentTarget
+                  if (v.paused) tryAutoplayWithSound(v)
+                }}
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
                 className="pos08-cinema-video h-full w-full object-contain bg-transparent"
