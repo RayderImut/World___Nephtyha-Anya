@@ -58,55 +58,88 @@ export function Pos07DangerZoneButton() {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <button
-        id="pos07-danger-zone-btn"
-        type="button"
-        onClick={() => {
-          setHovered(false)
-          setPos07SkyView('danger_zone')
-        }}
-        aria-label="Enter Danger Zone 3D Vault"
-        className="group flex h-11 w-11 items-center justify-center rounded-full shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-110"
-        style={{
-          background: isDivine
-            ? 'linear-gradient(145deg, rgba(255, 241, 212, 0.92), rgba(254, 215, 170, 0.88))'
-            : 'linear-gradient(145deg, rgba(46, 14, 26, 0.92), rgba(24, 10, 22, 0.94))',
-          border: isDivine
-            ? '1.5px solid rgba(220, 38, 38, 0.65)'
-            : '1.5px solid rgba(255, 77, 109, 0.78)',
-          boxShadow: hovered
-            ? '0 0 24px rgba(239, 68, 68, 0.65)'
-            : '0 8px 22px rgba(220, 38, 38, 0.32)',
-        }}
-      >
-        <AlertTriangle
-          className="h-5 w-5 animate-pulse"
-          style={{ color: isDivine ? '#DC2626' : '#FF4D6D' }}
+      <div className="relative flex items-center justify-center">
+        {/* Radiating blush aura ring when hovered */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-2 rounded-full transition-all duration-300"
+          style={{
+            opacity: hovered ? 1 : 0,
+            transform: hovered ? 'scale(1.18)' : 'scale(0.85)',
+            background: isDivine
+              ? 'radial-gradient(circle, rgba(251, 113, 133, 0.55) 0%, rgba(244, 63, 94, 0.25) 55%, transparent 75%)'
+              : 'radial-gradient(circle, rgba(255, 126, 182, 0.65) 0%, rgba(255, 77, 148, 0.3) 55%, transparent 75%)',
+            filter: 'blur(6px)',
+          }}
         />
-      </button>
+        <button
+          id="pos07-danger-zone-btn"
+          type="button"
+          onClick={() => {
+            setHovered(false)
+            setPos07SkyView('danger_zone')
+          }}
+          aria-label="Enter Danger Zone 3D Vault"
+          className="group relative flex h-12 w-12 items-center justify-center rounded-full shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-110"
+          style={{
+            background: isDivine
+              ? 'linear-gradient(145deg, rgba(255, 241, 212, 0.94), rgba(254, 215, 170, 0.9))'
+              : 'linear-gradient(145deg, #FF85BC 0%, #FF4D94 58%, #E11D74 100%)',
+            border: isDivine
+              ? hovered
+                ? '1.5px solid rgba(244, 63, 94, 0.92)'
+                : '1.5px solid rgba(220, 38, 38, 0.68)'
+              : hovered
+                ? '1.5px solid rgba(255, 224, 238, 0.98)'
+                : '1.5px solid rgba(255, 182, 217, 0.9)',
+            boxShadow: isDivine
+              ? hovered
+                ? '0 0 18px rgba(251, 113, 133, 0.95), 0 0 38px rgba(244, 63, 94, 0.78), 0 0 64px rgba(251, 113, 133, 0.52)'
+                : '0 8px 22px rgba(220, 38, 38, 0.34)'
+              : hovered
+                ? '0 0 20px rgba(255, 133, 188, 0.98), 0 0 42px rgba(255, 77, 148, 0.85), 0 0 70px rgba(255, 118, 178, 0.6)'
+                : '0 0 18px rgba(255, 92, 168, 0.65), 0 6px 20px rgba(225, 29, 116, 0.45)',
+          }}
+        >
+          <AlertTriangle
+            className="h-5 w-5 animate-pulse transition-transform duration-300 group-hover:scale-110"
+            style={{
+              color: isDivine ? '#DC2626' : '#FFF7FB',
+              filter: isDivine
+                ? hovered
+                  ? 'drop-shadow(0 0 8px rgba(244, 63, 94, 0.85))'
+                  : 'none'
+                : 'drop-shadow(0 0 8px rgba(255, 240, 248, 0.95))',
+            }}
+          />
+        </button>
+      </div>
 
       {hovered && (
         <div
           role="tooltip"
-          className="pointer-events-none absolute bottom-full right-0 mb-3 w-72 rounded-2xl px-4 py-3.5 shadow-2xl backdrop-blur-md transition-all duration-200"
+          className="pointer-events-none absolute bottom-full right-0 mb-3.5 w-72 rounded-2xl px-4 py-3.5 shadow-2xl backdrop-blur-md transition-all duration-200"
           style={{
             background: isDivine
               ? 'linear-gradient(145deg, rgba(255, 246, 236, 0.97), rgba(254, 226, 226, 0.95))'
-              : 'linear-gradient(145deg, rgba(36, 12, 24, 0.97), rgba(18, 8, 20, 0.96))',
+              : 'linear-gradient(145deg, rgba(48, 16, 36, 0.96), rgba(26, 10, 26, 0.95))',
             border: isDivine
-              ? '1.5px solid rgba(220, 38, 38, 0.55)'
-              : '1.5px solid rgba(255, 77, 109, 0.62)',
-            color: isDivine ? '#2A1414' : '#FFF1F4',
+              ? '1.5px solid rgba(244, 63, 94, 0.65)'
+              : '1.5px solid rgba(255, 126, 182, 0.78)',
+            boxShadow: isDivine
+              ? '0 10px 30px rgba(244, 63, 94, 0.28)'
+              : '0 10px 32px rgba(255, 77, 148, 0.36)',
+            color: isDivine ? '#2A1414' : '#FFF1F7',
           }}
         >
           <div className="flex items-center gap-2">
             <AlertTriangle
               className="h-4 w-4 shrink-0"
-              style={{ color: isDivine ? '#DC2626' : '#FF4D6D' }}
+              style={{ color: isDivine ? '#E11D48' : '#FF85BC' }}
             />
             <p
               className="font-display text-xs font-extrabold tracking-[0.24em] uppercase"
-              style={{ color: isDivine ? '#B91C1C' : '#FF4D6D' }}
+              style={{ color: isDivine ? '#BE123C' : '#FF99C8' }}
             >
               DANGER ZONE
             </p>
@@ -115,13 +148,13 @@ export function Pos07DangerZoneButton() {
             className="my-2 h-px w-full"
             style={{
               background: isDivine
-                ? 'linear-gradient(90deg, rgba(220,38,38,0.55), transparent)'
-                : 'linear-gradient(90deg, rgba(255,77,109,0.65), transparent)',
+                ? 'linear-gradient(90deg, rgba(244,63,94,0.58), transparent)'
+                : 'linear-gradient(90deg, rgba(255,133,188,0.72), transparent)',
             }}
           />
           <p
             className="text-[11.5px] leading-relaxed"
-            style={{ color: isDivine ? '#4C1D1D' : '#F8D4DC' }}
+            style={{ color: isDivine ? '#4C1D1D' : '#FDE2EE' }}
           >
             {lang === 'id'
               ? 'Area yang sangat berbahaya jika dimasuki sembarangan. Zona terlarang di ujung dunia Nephthya Anya — harap berhati-hati sebelum melangkah lebih jauh.'
