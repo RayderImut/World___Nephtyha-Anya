@@ -28,7 +28,7 @@ interface DangerPhotoSpec {
 const DANGER_PHOTOS_DIVINE: DangerPhotoSpec[] = [
   {
     id: 'danger-divine-01',
-    path: '/assets/shared/danger_zone/danger_01.webp',
+    path: '/assets/divine/danger_zone/danger_01.webp',
     slotIndex: 901,
     title: { en: 'FORBIDDEN SOLAR ARCHIVE', id: 'ARSIP SURYA TERLARANG' },
     subtitle: { en: 'DIVINE MEMORY · 01', id: 'MEMORI DIVINE · 01' },
@@ -39,7 +39,7 @@ const DANGER_PHOTOS_DIVINE: DangerPhotoSpec[] = [
   },
   {
     id: 'danger-divine-02',
-    path: '/assets/shared/danger_zone/danger_02.webp',
+    path: '/assets/divine/danger_zone/danger_02.webp',
     slotIndex: 902,
     title: { en: "THE UNSEALED PHARAOH'S GAZE", id: 'TATAPAN FIRAUN YANG TERBUKA' },
     subtitle: { en: 'DIVINE MEMORY · 02', id: 'MEMORI DIVINE · 02' },
@@ -50,7 +50,7 @@ const DANGER_PHOTOS_DIVINE: DangerPhotoSpec[] = [
   },
   {
     id: 'danger-divine-03',
-    path: '/assets/shared/danger_zone/danger_03.webp',
+    path: '/assets/divine/danger_zone/danger_03.webp',
     slotIndex: 903,
     title: { en: 'GOLDEN ZENITH RESONANCE', id: 'RESONANSI PUNCAK EMAS' },
     subtitle: { en: 'DIVINE MEMORY · 03', id: 'MEMORI DIVINE · 03' },
@@ -61,7 +61,7 @@ const DANGER_PHOTOS_DIVINE: DangerPhotoSpec[] = [
   },
   {
     id: 'danger-divine-04',
-    path: '/assets/shared/danger_zone/danger_04.webp',
+    path: '/assets/divine/danger_zone/danger_04.webp',
     slotIndex: 904,
     title: { en: 'CROWN OF NEPHTHYS', id: 'MAHKOTA SANG NEPHTHYS' },
     subtitle: { en: 'DIVINE MEMORY · 04', id: 'MEMORI DIVINE · 04' },
@@ -72,7 +72,7 @@ const DANGER_PHOTOS_DIVINE: DangerPhotoSpec[] = [
   },
   {
     id: 'danger-divine-05',
-    path: '/assets/shared/danger_zone/danger_05.webp',
+    path: '/assets/divine/danger_zone/danger_05.webp',
     slotIndex: 905,
     title: { en: 'BEYOND THE VEIL OF ETERNITY', id: 'DI BALIK TIRAI KEABADIAN' },
     subtitle: { en: 'DIVINE MEMORY · 05', id: 'MEMORI DIVINE · 05' },
@@ -83,7 +83,7 @@ const DANGER_PHOTOS_DIVINE: DangerPhotoSpec[] = [
   },
   {
     id: 'danger-divine-06',
-    path: '/assets/shared/danger_zone/danger_06.webp',
+    path: '/assets/divine/danger_zone/danger_06.webp',
     slotIndex: 906,
     title: { en: 'CELESTIAL OASIS MIRAGE', id: 'FATAMORGANA OASIS SURGAWI' },
     subtitle: { en: 'DIVINE MEMORY · 06', id: 'MEMORI DIVINE · 06' },
