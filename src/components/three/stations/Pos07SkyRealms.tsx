@@ -72,7 +72,7 @@ const DANGER_PHOTOS_DIVINE: DangerPhotoSpec[] = [
   },
   {
     id: 'danger-divine-05',
-    path: '/assets/divine/danger_zone/danger_05.webp',
+    path: '/assets/divine/danger_zone/danger_05_clean.webp',
     slotIndex: 905,
     title: { en: 'BEYOND THE VEIL OF ETERNITY', id: 'DI BALIK TIRAI KEABADIAN' },
     subtitle: { en: 'DIVINE MEMORY · 05', id: 'MEMORI DIVINE · 05' },
