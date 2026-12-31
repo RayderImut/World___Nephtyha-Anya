@@ -350,17 +350,146 @@ const RAYDER_SKY_SITES: RayderSiteSpec[] = [
   },
 ]
 
-function AnimatedSiteCardPreview({
-  site,
-  mountIframes,
-}: {
-  site: RayderSiteSpec
-  mountIframes: boolean
-}) {
+/**
+ * Silky 60 FPS GPU-composited scrolling website preview for GymCalc (zero iframe/WebGL flicker).
+ */
+function GymCalcScrollPreview() {
+  return (
+    <div className="pointer-events-none relative h-full w-full overflow-hidden bg-[#091C19]">
+      <div className="anim-site-scroll-loop space-y-2.5 p-3 text-left text-white">
+        {/* Hero Header */}
+        <div className="rounded-lg bg-gradient-to-r from-[#134E4A] to-[#0F766E] p-2.5 border border-[#34D399]/35">
+          <p className="text-[7px] font-bold tracking-[0.22em] uppercase text-[#6EE7B7]">
+            FITNESS & HEALTH SUITE
+          </p>
+          <p className="text-[11px] font-extrabold tracking-wide text-white mt-0.5">
+            GymCalc Smart Tracker
+          </p>
+          <div className="mt-2 flex gap-1.5">
+            <span className="rounded bg-[#34D399] px-1.5 py-0.5 text-[6.5px] font-bold text-[#052E2B]">
+              BMI 21.4
+            </span>
+            <span className="rounded bg-white/15 px-1.5 py-0.5 text-[6.5px] text-white/90">
+              2,150 kcal
+            </span>
+          </div>
+        </div>
+
+        {/* Metrics Row */}
+        <div className="grid grid-cols-3 gap-1.5">
+          {[
+            { label: 'BMR', val: '1,680' },
+            { label: 'PROTEIN', val: '142g' },
+            { label: 'WATER', val: '2.8L' },
+          ].map((m) => (
+            <div key={m.label} className="rounded-md bg-white/8 p-1.5 border border-white/10">
+              <p className="text-[6px] tracking-[0.16em] text-[#6EE7B7]">{m.label}</p>
+              <p className="text-[9.5px] font-bold text-white mt-0.5">{m.val}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Macro Progress Bars */}
+        <div className="rounded-lg bg-white/6 p-2 space-y-1.5 border border-white/10">
+          <p className="text-[6.5px] font-semibold tracking-[0.18em] uppercase text-[#A7F3D0]">
+            DAILY WORKOUT & MACROS
+          </p>
+          {[
+            { label: 'Protein', w: '82%', col: '#34D399' },
+            { label: 'Carbs', w: '68%', col: '#38BDF8' },
+            { label: 'Healthy Fats', w: '54%', col: '#FBBF24' },
+          ].map((bar) => (
+            <div key={bar.label} className="space-y-0.5">
+              <div className="flex justify-between text-[6.5px] text-white/80">
+                <span>{bar.label}</span>
+                <span>{bar.w}</span>
+              </div>
+              <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                <div className="h-full rounded-full" style={{ width: bar.w, background: bar.col }} />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Workout Plan Cards */}
+        <div className="grid grid-cols-2 gap-1.5">
+          <div className="rounded-md bg-[#113630] p-2 border border-[#34D399]/25">
+            <p className="text-[7px] font-bold text-[#6EE7B7]">UPPER BODY</p>
+            <p className="text-[6.5px] text-white/75 mt-0.5">45 min · 320 kcal</p>
+          </div>
+          <div className="rounded-md bg-[#113630] p-2 border border-[#34D399]/25">
+            <p className="text-[7px] font-bold text-[#6EE7B7]">CORE & CARDIO</p>
+            <p className="text-[6.5px] text-white/75 mt-0.5">30 min · 260 kcal</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Silky 60 FPS GPU-composited scrolling website preview for Nephthya Anya First (zero iframe/WebGL flicker).
+ */
+function NephthyaFirstScrollPreview() {
+  return (
+    <div className="pointer-events-none relative h-full w-full overflow-hidden bg-[#1D140B]">
+      <div className="anim-site-scroll-loop space-y-2.5 p-3 text-left text-white">
+        {/* Golden Hero Banner */}
+        <div className="rounded-lg bg-gradient-to-br from-[#5C3A12] via-[#8F6018] to-[#D4AF37] p-2.5 border border-[#F6D365]/45">
+          <p className="text-[6.5px] font-bold tracking-[0.22em] uppercase text-[#FEF3C7]">
+            UVER ID · 3RD GENERATION · ☀️☥
+          </p>
+          <p className="font-display text-[11px] font-extrabold tracking-wider text-white mt-0.5">
+            NEPHTHYA ANYA
+          </p>
+          <p className="text-[6.5px] text-[#FEF9C3]/90 mt-0.5">
+            Twilight&apos;s Shroud of The Endless Sky
+          </p>
+        </div>
+
+        {/* Profile & Stats */}
+        <div className="grid grid-cols-2 gap-1.5">
+          <div className="rounded-md bg-white/8 p-2 border border-[#F6D365]/25">
+            <p className="text-[6px] tracking-[0.16em] text-[#F6D365]">DEBUT DATE</p>
+            <p className="text-[8.5px] font-bold text-white mt-0.5">11 Mar 2022</p>
+          </div>
+          <div className="rounded-md bg-white/8 p-2 border border-[#F6D365]/25">
+            <p className="text-[6px] tracking-[0.16em] text-[#F6D365]">COMMUNITY</p>
+            <p className="text-[8.5px] font-bold text-white mt-0.5">4.3K+ Mummy</p>
+          </div>
+        </div>
+
+        {/* Lore & Costumes Section */}
+        <div className="rounded-lg bg-white/6 p-2 border border-[#F6D365]/20 space-y-1">
+          <p className="text-[6.5px] font-bold tracking-[0.18em] uppercase text-[#F6D365]">
+            EGYPTIAN GODDESS LORE & ARCHIVE
+          </p>
+          <div className="h-1.5 w-full rounded bg-white/15" />
+          <div className="h-1.5 w-4/5 rounded bg-white/10" />
+          <div className="h-1.5 w-3/5 rounded bg-white/10" />
+        </div>
+
+        {/* Schedule & Media Footer */}
+        <div className="grid grid-cols-3 gap-1.5">
+          {['LIVE', 'COVER', 'JADWAL'].map((tag) => (
+            <div
+              key={tag}
+              className="rounded bg-[#3B260F] py-1.5 text-center text-[6.5px] font-bold tracking-[0.16em] text-[#F6D365] border border-[#F6D365]/30"
+            >
+              {tag}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function AnimatedSiteCardPreview({ site }: { site: RayderSiteSpec }) {
   return (
     <div
       className="relative aspect-[16/10] w-full overflow-hidden rounded-xl"
-      style={{ background: site.gradient }}
+      style={{ background: site.gradient, transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
     >
       <div className="relative z-20 flex items-center justify-between px-3 py-1 bg-black/45">
         <div className="flex items-center gap-1.5">
@@ -374,27 +503,8 @@ function AnimatedSiteCardPreview({
       </div>
 
       <div className="relative h-[calc(100%-22px)] w-full overflow-hidden">
-        {site.previewMode === 'scroll_iframe' && (
-          <div className="pointer-events-none absolute inset-0 overflow-hidden bg-black/20">
-            {mountIframes ? (
-              <div className="anim-site-scroll-loop origin-top-left">
-                <iframe
-                  src={site.url}
-                  title={`${site.name} scrolling preview`}
-                  loading="lazy"
-                  sandbox="allow-scripts allow-same-origin"
-                  className="h-[1450px] w-[1240px] origin-top-left border-0"
-                  style={{ transform: 'scale(0.21)' }}
-                />
-              </div>
-            ) : (
-              <div className="flex h-full items-center justify-center text-[10px] tracking-[0.2em] uppercase text-white/75">
-                {site.name}
-              </div>
-            )}
-          </div>
-        )}
-
+        {site.id === 'gymcalc' && <GymCalcScrollPreview />}
+        {site.id === 'nephthya-first' && <NephthyaFirstScrollPreview />}
         {site.previewMode === 'chess_match' && <AnimatedChessPreview />}
 
         {site.previewMode === 'static_prototype' && (
@@ -441,7 +551,6 @@ export function Pos07SkyRealms() {
   const lang = useAppStore((s) => s.lang)
 
   const [skyReady, setSkyReady] = useState(false)
-  const [iframesReady, setIframesReady] = useState(false)
   const haloRingRef = useRef<THREE.Mesh>(null)
   const isDivine = activeRealm === 'divine'
 
@@ -449,14 +558,11 @@ export function Pos07SkyRealms() {
   useEffect(() => {
     if (!pos07SkyView) {
       setSkyReady(false)
-      setIframesReady(false)
       return
     }
     const uiTimer = window.setTimeout(() => setSkyReady(true), 1020)
-    const iframeTimer = window.setTimeout(() => setIframesReady(true), 1450)
     return () => {
       window.clearTimeout(uiTimer)
-      window.clearTimeout(iframeTimer)
     }
   }, [pos07SkyView])
 
@@ -651,7 +757,7 @@ export function Pos07SkyRealms() {
                     style={cardSurfaceStyle}
                   >
                     <div className="space-y-3">
-                      <AnimatedSiteCardPreview site={site} mountIframes={iframesReady} />
+                      <AnimatedSiteCardPreview site={site} />
 
                       <div className="space-y-1">
                         <p className="borderless-eyebrow text-[9.5px]">{site.tag[lang]}</p>

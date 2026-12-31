@@ -61,6 +61,7 @@ export function Pos03MediaVortex() {
   const [hoveredBlade, setHoveredBlade] = useState(false)
   const [hoveredVideo, setHoveredVideo] = useState<VideoItem | null>(null)
   const [previewVideoId, setPreviewVideoId] = useState<string | null>(null)
+  const [previewReady, setPreviewReady] = useState(false)
   const [isMaximized, setIsMaximized] = useState(false)
   const [liveVideos, setLiveVideos] = useState<VideoItem[] | null>(null)
   const [isLiveSynced, setIsLiveSynced] = useState(false)
@@ -70,15 +71,16 @@ export function Pos03MediaVortex() {
   const isDivine = activeRealm === 'divine'
   const spec = REALM_ASSETS[activeRealm].pos03_pose
 
-  // Short hover-intent delay (180ms) before mounting live muted YouTube preview iframe
+  // Short hover-intent delay (220ms) before mounting live muted YouTube preview iframe
   useEffect(() => {
+    setPreviewReady(false)
     if (!hoveredVideo || currentPos !== 3) {
       setPreviewVideoId(null)
       return
     }
     const timer = window.setTimeout(() => {
       setPreviewVideoId(hoveredVideo.id)
-    }, 180)
+    }, 220)
     return () => window.clearTimeout(timer)
   }, [hoveredVideo, currentPos])
 
@@ -359,6 +361,8 @@ export function Pos03MediaVortex() {
                     <div
                       className="relative aspect-video w-full overflow-hidden rounded-lg bg-black"
                       style={{
+                        transform: 'translateZ(0)',
+                        backfaceVisibility: 'hidden',
                         boxShadow: isHovered
                           ? isDivine
                             ? '0 0 22px rgba(212,175,55,0.55)'
@@ -377,18 +381,21 @@ export function Pos03MediaVortex() {
                         }}
                         alt={video.title[lang]}
                         loading="lazy"
-                        className={`h-full w-full object-cover transition-transform duration-500 ${
-                          isPreviewing ? 'opacity-40' : 'group-hover:scale-110'
-                        }`}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
 
-                      {/* Live Muted Moving Video Preview on Hover */}
+                      {/* Live Muted Moving Video Preview — fades in smoothly ONLY after YouTube loads (zero blink) */}
                       {isPreviewing && (
                         <iframe
                           src={`https://www.youtube.com/embed/${video.id}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${video.id}`}
                           title={`Preview ${video.title[lang]}`}
                           allow="autoplay; encrypted-media; picture-in-picture"
-                          className="pointer-events-none absolute inset-0 h-full w-full scale-[1.12]"
+                          onLoad={() => {
+                            window.setTimeout(() => setPreviewReady(true), 320)
+                          }}
+                          className={`pointer-events-none absolute inset-0 h-full w-full scale-[1.12] transition-opacity duration-500 ${
+                            previewReady ? 'opacity-100' : 'opacity-0'
+                          }`}
                         />
                       )}
 
