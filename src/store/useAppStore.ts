@@ -104,8 +104,8 @@ export const STATIONS: StationMeta[] = [
   {
     index: 8,
     code: '08',
-    divineName: 'Solar Cinema Sanctuary',
-    twilightName: 'Eclipse Cinema Abyss',
+    divineName: 'Preview Animation',
+    twilightName: 'Preview Animation',
     labelEn: 'Cinema',
     labelId: 'Video',
     t: 8 / 9,

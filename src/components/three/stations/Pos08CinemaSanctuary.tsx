@@ -290,7 +290,7 @@ export function Pos08CinemaSanctuary() {
   const [isMuted, setIsMuted] = useState(false)
 
   const isDivine = activeRealm === 'divine'
-  const videoSrc = useMemo(() => resolvePublicPath('assets/shared/divine_animation.mp4'), [])
+  const videoSrc = useMemo(() => resolvePublicPath(isDivine ? 'assets/shared/divine_animation.mp4' : 'assets/shared/twilight_animation.mp4'), [isDivine])
 
   const tryAutoplayWithSound = (vid: HTMLVideoElement | null) => {
     if (!vid) return
@@ -316,7 +316,7 @@ export function Pos08CinemaSanctuary() {
 
   // Trigger autoplay reliably whenever currentPos === 8 && isDivine (including after Drei <Html> portal mount)
   useEffect(() => {
-    if (currentPos !== 8 || !isDivine) {
+    if (currentPos !== 8) {
       if (videoRef.current) {
         videoRef.current.pause()
       }
@@ -366,7 +366,7 @@ export function Pos08CinemaSanctuary() {
       {isDivine ? <Pos08DivineStarfall /> : <Pos08TwilightMeteors />}
 
       {/* Frameless 9:16 Vertical Cinema Video (Divine only; Twilight kept cleanly empty until Twilight video is added) */}
-      {currentPos === 8 && isDivine && (
+      {currentPos === 8 && (
         <Html position={[0, 0.1, 0]} center transform={false} style={{ pointerEvents: 'auto' }}>
           <div className="flex flex-col items-center gap-3 select-none">
             {/* Pure Frameless 9:16 Video Surface — strictly preserves 9:16 in normal & fullscreen */}
@@ -393,6 +393,7 @@ export function Pos08CinemaSanctuary() {
                     tryAutoplayWithSound(el)
                   }
                 }}
+                key={videoSrc}
                 src={videoSrc}
                 autoPlay
                 playsInline
@@ -416,7 +417,7 @@ export function Pos08CinemaSanctuary() {
                 style={{ color: isDivine ? '#7A520B' : '#7CEEFF' }}
               >
                 <Film className="h-3.5 w-3.5" />
-                <span>Divine Anime Animasi</span>
+                <span>Preview Animation</span>
               </span>
 
               <button
