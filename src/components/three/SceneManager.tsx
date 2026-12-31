@@ -49,25 +49,27 @@ const SKY_DOME_VERTEX = /* glsl */ `
 /**
  * Inside Mode Divine Sky Dome (Warm Yellowish-White / Kuning Keputihan with ultra-thin whisper of pale blue at zenith):
  * - Keeps the signature warm cream-gold Divine world atmosphere without strong blue tint.
+ * - Controlled smoothly by `uBrightness` so users can dim or brighten the background to taste.
  */
 const DIVINE_SKY_FRAGMENT = /* glsl */ `
+  uniform float uBrightness;
   varying vec3 vLocalDir;
   void main() {
     float y = clamp(vLocalDir.y, -1.0, 1.0);
 
-    vec3 lowApricot     = vec3(0.91, 0.75, 0.54);
-    vec3 horizonGold    = vec3(0.96, 0.88, 0.68);
-    vec3 warmCreamWhite = vec3(0.99, 0.96, 0.87);
-    vec3 paleIvory      = vec3(0.99, 0.97, 0.92);
-    vec3 whisperBlue    = vec3(0.92, 0.95, 0.98);
+    vec3 lowApricot     = vec3(0.89, 0.73, 0.52);
+    vec3 horizonGold    = vec3(0.94, 0.85, 0.65);
+    vec3 warmCreamWhite = vec3(0.96, 0.93, 0.83);
+    vec3 paleIvory      = vec3(0.96, 0.94, 0.88);
+    vec3 whisperBlue    = vec3(0.89, 0.92, 0.96);
 
     vec3 col = lowApricot;
     col = mix(col, horizonGold, smoothstep(-0.32, -0.02, y));
     col = mix(col, warmCreamWhite, smoothstep(-0.02, 0.24, y));
     col = mix(col, paleIvory, smoothstep(0.24, 0.56, y));
-    col = mix(col, whisperBlue, smoothstep(0.52, 0.94, y) * 0.55);
+    col = mix(col, whisperBlue, smoothstep(0.52, 0.94, y) * 0.52);
 
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(col * uBrightness, 1.0);
   }
 `
 
@@ -76,21 +78,22 @@ const DIVINE_SKY_FRAGMENT = /* glsl */ `
  * - Used exclusively on the Dashboard when hovering/locking Mode Divine so the upper sky is calm soft sky-blue instead of glaring white.
  */
 const DASHBOARD_DIVINE_SKY_FRAGMENT = /* glsl */ `
+  uniform float uBrightness;
   varying vec3 vLocalDir;
   void main() {
     float y = clamp(vLocalDir.y, -1.0, 1.0);
 
-    vec3 warmCreamBase = vec3(0.96, 0.91, 0.78);
-    vec3 horizonMist   = vec3(0.94, 0.96, 0.98);
-    vec3 softLightBlue = vec3(0.68, 0.84, 0.97);
-    vec3 calmSkyBlue   = vec3(0.52, 0.74, 0.94);
+    vec3 warmCreamBase = vec3(0.94, 0.89, 0.76);
+    vec3 horizonMist   = vec3(0.92, 0.94, 0.97);
+    vec3 softLightBlue = vec3(0.66, 0.82, 0.96);
+    vec3 calmSkyBlue   = vec3(0.50, 0.72, 0.93);
 
     vec3 col = warmCreamBase;
     col = mix(col, horizonMist, smoothstep(-0.18, 0.04, y));
     col = mix(col, softLightBlue, smoothstep(0.02, 0.28, y));
     col = mix(col, calmSkyBlue, smoothstep(0.28, 0.74, y));
 
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(col * uBrightness, 1.0);
   }
 `
 
@@ -101,6 +104,7 @@ const DASHBOARD_DIVINE_SKY_FRAGMENT = /* glsl */ `
  * - Lower base: Rich obsidian slate (#161926 -> #23283B) — never pitch black!
  */
 const TWILIGHT_SKY_FRAGMENT = /* glsl */ `
+  uniform float uBrightness;
   varying vec3 vLocalDir;
   void main() {
     float y = clamp(vLocalDir.y, -1.0, 1.0);
@@ -117,7 +121,7 @@ const TWILIGHT_SKY_FRAGMENT = /* glsl */ `
     col = mix(col, mistyHalfWhite, smoothstep(0.06, 0.18, y) * (1.0 - smoothstep(0.18, 0.36, y)));
     col = mix(col, nightFaintBlue, smoothstep(0.20, 0.68, y));
 
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(col * uBrightness, 1.0);
   }
 `
 
@@ -127,6 +131,7 @@ function DashboardDivineSkyDome() {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
+        uniforms: { uBrightness: { value: 0.92 } },
         vertexShader: SKY_DOME_VERTEX,
         fragmentShader: DASHBOARD_DIVINE_SKY_FRAGMENT,
         side: THREE.BackSide,
@@ -140,7 +145,15 @@ function DashboardDivineSkyDome() {
     return () => mat.dispose()
   }, [mat])
 
-  useFrame(() => {
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05)
+    const targetB = Math.max(0.5, Math.min(1.25, useAppStore.getState().skyBrightness))
+    mat.uniforms.uBrightness.value = THREE.MathUtils.damp(
+      mat.uniforms.uBrightness.value,
+      targetB,
+      8,
+      dt
+    )
     if (meshRef.current) {
       meshRef.current.position.copy(camera.position)
     }
@@ -161,6 +174,7 @@ function RealmSkyRig({ mode }: { mode: 'divine' | 'twilight' }) {
   const divineMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
+        uniforms: { uBrightness: { value: 0.86 } },
         vertexShader: SKY_DOME_VERTEX,
         fragmentShader: DIVINE_SKY_FRAGMENT,
         side: THREE.BackSide,
@@ -173,6 +187,7 @@ function RealmSkyRig({ mode }: { mode: 'divine' | 'twilight' }) {
   const twilightMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
+        uniforms: { uBrightness: { value: 0.92 } },
         vertexShader: SKY_DOME_VERTEX,
         fragmentShader: TWILIGHT_SKY_FRAGMENT,
         side: THREE.BackSide,
@@ -208,6 +223,19 @@ function RealmSkyRig({ mode }: { mode: 'divine' | 'twilight' }) {
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05)
+    const targetB = Math.max(0.5, Math.min(1.25, useAppStore.getState().skyBrightness))
+    divineMat.uniforms.uBrightness.value = THREE.MathUtils.damp(
+      divineMat.uniforms.uBrightness.value,
+      targetB,
+      8,
+      dt
+    )
+    twilightMat.uniforms.uBrightness.value = THREE.MathUtils.damp(
+      twilightMat.uniforms.uBrightness.value,
+      targetB,
+      8,
+      dt
+    )
     if (rootRef.current) {
       rootRef.current.position.copy(camera.position)
     }
@@ -452,6 +480,7 @@ function AtmosphericRig() {
   const phase = useAppStore((s) => s.phase)
   const activeRealm = useAppStore((s) => s.activeRealm)
   const hoveredRealm = useAppStore((s) => s.hoveredDashboardRealm)
+  const skyBrightness = useAppStore((s) => s.skyBrightness)
 
   const isPreloader = phase === 'PRELOADER'
   const isCoverSunlit = phase === 'COVER_360'
@@ -508,19 +537,19 @@ function AtmosphericRig() {
         </>
       ) : isDivineLook ? (
         <>
-          <ambientLight intensity={0.72} color="#FFF5E4" />
-          <hemisphereLight args={['#A8CEF2', '#EAA86B', 0.92]} />
-          <directionalLight position={[-18, 28, 16]} intensity={1.65} color="#FFD884" />
-          <directionalLight position={[16, 12, -14]} intensity={0.75} color="#3FE0D0" />
+          <ambientLight intensity={0.68 * skyBrightness} color="#FFF5E4" />
+          <hemisphereLight args={['#A8CEF2', '#EAA86B', 0.86 * skyBrightness]} />
+          <directionalLight position={[-18, 28, 16]} intensity={1.48 * skyBrightness} color="#FFD884" />
+          <directionalLight position={[16, 12, -14]} intensity={0.7 * skyBrightness} color="#3FE0D0" />
         </>
       ) : (
         <>
           {/* Bright Moonlit Night Rig ("Gelapnya Cerah"): Silver-Blue Moonlight + Obsidian Contrast */}
-          <ambientLight intensity={0.78} color="#DCE6F7" />
-          <hemisphereLight args={['#7597C9', '#1E2233', 0.92]} />
-          <directionalLight position={[-20, 18, 12]} intensity={1.55} color="#7CEEFF" />
-          <directionalLight position={[20, 14, -10]} intensity={1.35} color="#FF5C9E" />
-          <directionalLight position={[0, 26, 18]} intensity={1.05} color="#EEF3FC" />
+          <ambientLight intensity={0.78 * skyBrightness} color="#DCE6F7" />
+          <hemisphereLight args={['#7597C9', '#1E2233', 0.92 * skyBrightness]} />
+          <directionalLight position={[-20, 18, 12]} intensity={1.55 * skyBrightness} color="#7CEEFF" />
+          <directionalLight position={[20, 14, -10]} intensity={1.35 * skyBrightness} color="#FF5C9E" />
+          <directionalLight position={[0, 26, 18]} intensity={1.05 * skyBrightness} color="#EEF3FC" />
         </>
       )}
 

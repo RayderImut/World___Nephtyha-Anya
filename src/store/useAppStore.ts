@@ -122,6 +122,7 @@ interface AppState {
   lang: LangMode
   timezone: TimezoneKey
   lookSensitivity: number
+  skyBrightness: number
   isAudioMuted: boolean
   activeVideo: VideoItem | null
   videoFilter: VideoCategory
@@ -155,6 +156,7 @@ interface AppState {
   toggleLang: () => void
   setTimezone: (tz: TimezoneKey) => void
   setLookSensitivity: (val: number) => void
+  setSkyBrightness: (val: number) => void
   toggleAudioMuted: () => void
   setActiveVideo: (video: VideoItem | null) => void
   setVideoFilter: (filter: VideoCategory) => void
@@ -204,6 +206,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   lang: 'id',
   timezone: 'WIB',
   lookSensitivity: 1.0,
+  skyBrightness: 0.86,
   isAudioMuted: true,
   activeVideo: null,
   videoFilter: 'all',
@@ -378,6 +381,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   setTimezone: (timezone) => set({ timezone }),
   setLookSensitivity: (val) =>
     set({ lookSensitivity: Math.max(0.3, Math.min(2.5, Number(val.toFixed(2)))) }),
+  setSkyBrightness: (val) =>
+    set({ skyBrightness: Math.max(0.5, Math.min(1.2, Number(val.toFixed(2)))) }),
 
   toggleAudioMuted: () =>
     set((state) => ({

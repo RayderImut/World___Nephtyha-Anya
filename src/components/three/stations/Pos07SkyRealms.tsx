@@ -25,60 +25,118 @@ interface DangerPhotoSpec {
   caption: { en: string; id: string }
 }
 
-const DANGER_PHOTOS: DangerPhotoSpec[] = [
+const DANGER_PHOTOS_DIVINE: DangerPhotoSpec[] = [
   {
-    id: 'danger-01',
+    id: 'danger-divine-01',
     path: '/assets/shared/danger_zone/danger_01.webp',
     slotIndex: 901,
-    title: { en: 'FORBIDDEN ECLIPSE ARCHIVE', id: 'ARSIP GERHANA TERLARANG' },
-    subtitle: { en: 'SEALED MEMORY · 01', id: 'MEMORI TERSEGEL · 01' },
+    title: { en: 'FORBIDDEN SOLAR ARCHIVE', id: 'ARSIP SURYA TERLARANG' },
+    subtitle: { en: 'DIVINE MEMORY · 01', id: 'MEMORI DIVINE · 01' },
     caption: {
-      en: 'A hidden silhouette captured beyond the outer boundary of Nephthya Anya’s spatial realm.',
-      id: 'Siluet tersembunyi yang tertangkap di luar batas terjauh dunia spasial Nephthya Anya.',
+      en: 'A radiant silhouette captured beyond the outer boundary of Nephthya Anya’s Divine realm.',
+      id: 'Siluet bercahaya yang tertangkap di luar batas terjauh dunia Divine Nephthya Anya.',
     },
   },
   {
-    id: 'danger-02',
+    id: 'danger-divine-02',
     path: '/assets/shared/danger_zone/danger_02.webp',
     slotIndex: 902,
     title: { en: "THE UNSEALED PHARAOH'S GAZE", id: 'TATAPAN FIRAUN YANG TERBUKA' },
-    subtitle: { en: 'RARE ANOMALY · 02', id: 'ANOMALI LANGKA · 02' },
+    subtitle: { en: 'DIVINE MEMORY · 02', id: 'MEMORI DIVINE · 02' },
     caption: {
       en: 'Ancient solar eyes awakened high in the open sky — gazing straight through the observer.',
       id: 'Mata surya kuno yang terbangun tinggi di angkasa terbuka — menatap langsung menembus pengunjung.',
     },
   },
   {
-    id: 'danger-03',
+    id: 'danger-divine-03',
     path: '/assets/shared/danger_zone/danger_03.webp',
     slotIndex: 903,
-    title: { en: 'NEON CORRUPTION: ZERO HOUR', id: 'KORUPSI NEON: DETIK NOL' },
-    subtitle: { en: 'CRITICAL RESONANCE · 03', id: 'RESONANSI PUNCAK · 03' },
+    title: { en: 'GOLDEN ZENITH RESONANCE', id: 'RESONANSI PUNCAK EMAS' },
+    subtitle: { en: 'DIVINE MEMORY · 03', id: 'MEMORI DIVINE · 03' },
     caption: {
-      en: 'The exact instant Divine radiance collided with Twilight obsidian lightning at maximum resonance.',
-      id: 'Momen tepat ketika cahaya Divine bertabrakan dengan petir obsidian Twilight pada resonansi puncak.',
+      en: 'Pure sunlit radiance suspended high above the Offering Altar.',
+      id: 'Cahaya surya murni yang melayang tinggi di atas Altar Persembahan.',
     },
   },
   {
-    id: 'danger-04',
+    id: 'danger-divine-04',
     path: '/assets/shared/danger_zone/danger_04.webp',
     slotIndex: 904,
-    title: { en: 'SHATTERED CROWN OF NEPHTHYS', id: 'MAHKOTA PECAH SANG NEPHTHYS' },
-    subtitle: { en: 'RESTRICTED RELIC · 04', id: 'RELIK TERBATAS · 04' },
+    title: { en: 'CROWN OF NEPHTHYS', id: 'MAHKOTA SANG NEPHTHYS' },
+    subtitle: { en: 'DIVINE MEMORY · 04', id: 'MEMORI DIVINE · 04' },
     caption: {
-      en: 'Fragments of an ancient golden diadem suspended in open air high above the Offering Altar.',
-      id: 'Pecahan mahkota emas kuno yang melayang bebas di udara tinggi di atas Altar Persembahan.',
+      en: 'Fragments of an ancient golden diadem suspended freely in open air.',
+      id: 'Pecahan mahkota emas kuno yang melayang bebas di udara terbuka.',
     },
   },
   {
-    id: 'danger-05',
+    id: 'danger-divine-05',
     path: '/assets/shared/danger_zone/danger_05.webp',
     slotIndex: 905,
     title: { en: 'BEYOND THE VEIL OF ETERNITY', id: 'DI BALIK TIRAI KEABADIAN' },
-    subtitle: { en: 'FINAL CLEARANCE · 05', id: 'IZIN TINGKAT AKHIR · 05' },
+    subtitle: { en: 'DIVINE MEMORY · 05', id: 'MEMORI DIVINE · 05' },
     caption: {
-      en: 'The deepest secret of UVER ID’s Egyptian Goddess — reserved only for those brave enough to ascend.',
-      id: 'Rahasia terdalam sang Dewi Mesir UVER ID — hanya untuk mereka yang cukup berani melesat ke puncak.',
+      en: 'The deepest secret of UVER ID’s Egyptian Goddess — reserved only for those who ascend.',
+      id: 'Rahasia terdalam sang Dewi Mesir UVER ID — khusus bagi mereka yang melesat ke puncak.',
+    },
+  },
+  {
+    id: 'danger-divine-06',
+    path: '/assets/shared/danger_zone/danger_06.webp',
+    slotIndex: 906,
+    title: { en: 'CELESTIAL OASIS MIRAGE', id: 'FATAMORGANA OASIS SURGAWI' },
+    subtitle: { en: 'DIVINE MEMORY · 06', id: 'MEMORI DIVINE · 06' },
+    caption: {
+      en: 'A sixth golden relic floating effortlessly across the sunlit horizon.',
+      id: 'Relik emas keenam yang melayang bebas di cakrawala bermandikan cahaya surya.',
+    },
+  },
+]
+
+const DANGER_PHOTOS_TWILIGHT: DangerPhotoSpec[] = [
+  {
+    id: 'danger-twilight-01',
+    path: '/assets/shared/danger_zone/danger_01.webp',
+    slotIndex: 911,
+    title: { en: 'FORBIDDEN ECLIPSE ARCHIVE', id: 'ARSIP GERHANA TERLARANG' },
+    subtitle: { en: 'TWILIGHT MEMORY · 01', id: 'MEMORI TWILIGHT · 01' },
+    caption: {
+      en: 'A shadowed silhouette drifting freely under the moonlit obsidian sky.',
+      id: 'Siluet bayangan yang melayang bebas di bawah langit obsidian bermandikan cahaya bulan.',
+    },
+  },
+  {
+    id: 'danger-twilight-02',
+    path: '/assets/shared/danger_zone/danger_02.webp',
+    slotIndex: 912,
+    title: { en: 'NEON CORRUPTION: ZERO HOUR', id: 'KORUPSI NEON: DETIK NOL' },
+    subtitle: { en: 'TWILIGHT MEMORY · 02', id: 'MEMORI TWILIGHT · 02' },
+    caption: {
+      en: 'The exact instant Twilight obsidian lightning reached peak resonance.',
+      id: 'Momen tepat ketika petir obsidian Twilight mencapai resonansi puncak.',
+    },
+  },
+  {
+    id: 'danger-twilight-03',
+    path: '/assets/shared/danger_zone/danger_03.webp',
+    slotIndex: 913,
+    title: { en: 'MIDNIGHT SUCCUBUS GAZE', id: 'TATAPAN SUCCUBUS TENGAH MALAM' },
+    subtitle: { en: 'TWILIGHT MEMORY · 03', id: 'MEMORI TWILIGHT · 03' },
+    caption: {
+      en: 'A hypnotic midnight apparition suspended high above the Twilight Altar.',
+      id: 'Penampakan tengah malam yang memikat melayang tinggi di atas Altar Twilight.',
+    },
+  },
+  {
+    id: 'danger-twilight-04',
+    path: '/assets/shared/danger_zone/danger_04.webp',
+    slotIndex: 914,
+    title: { en: 'SHATTERED ECLIPSE CROWN', id: 'MAHKOTA GERHANA YANG PECAH' },
+    subtitle: { en: 'TWILIGHT MEMORY · 04', id: 'MEMORI TWILIGHT · 04' },
+    caption: {
+      en: 'Final sealed relic floating in the open moonlit abyss.',
+      id: 'Relik tersegel terakhir yang melayang bebas di angkasa malam terbuka.',
     },
   },
 ]
@@ -537,37 +595,40 @@ function AnimatedSiteCardPreview({ site }: { site: RayderSiteSpec }) {
 
 function computeBillboardSize(aspect: number): { width: number; height: number } {
   if (!Number.isFinite(aspect) || aspect <= 0.1) {
-    return { width: 7.35, height: 10.55 }
+    return { width: 8.6, height: 14.2 }
   }
   if (aspect > 1.25) {
-    // 16:9 landscape & widescreen photos
-    const width = 11.6
-    const height = Math.max(5.2, Math.min(8.6, width / aspect))
+    // 16:9 landscape & widescreen floating photos
+    const width = 15.2
+    const height = Math.max(6.8, Math.min(10.8, width / aspect))
     return { width, height }
   }
   if (aspect < 0.85) {
-    // 9:16 portrait & tall vertical photos
-    const height = 11.4
-    const width = Math.max(5.4, Math.min(8.2, height * aspect))
+    // 9:16 portrait & tall vertical floating photos
+    const height = 14.8
+    const width = Math.max(7.2, Math.min(10.4, height * aspect))
     return { width, height }
   }
-  // Square / near-square photos
-  const height = 9.2
+  // Square / near-square floating photos
+  const height = 11.8
   return { width: height * aspect, height }
 }
 
 /**
- * Monumental 3D Curved Cinema Billboard for Danger Zone (far forward, concave toward viewer, pure photo only).
- * Automatically adapts frame proportions to 9:16 portrait, 16:9 landscape, or any natural image aspect ratio.
+ * Frameless Monumental Floating Photo for Danger Zone (billboard scale concept, floating freely in open sky).
+ * Equidistant along a camera-centered concave arc so every photo is 100% visible and properly proportioned.
+ * Automatically adapts to 9:16 portrait, 16:9 landscape, or any natural image aspect ratio.
  */
 function DangerZoneBillboard3D({
   item,
+  index,
   angle,
   arcRadius,
   isVisible,
   onDimensionsChange,
 }: {
   item: DangerPhotoSpec
+  index: number
   angle: number
   arcRadius: number
   isVisible: boolean
@@ -578,12 +639,11 @@ function DangerZoneBillboard3D({
   const setLightboxItem = useAppStore((s) => s.setLightboxItem)
   const [hovered, setHovered] = useState(false)
   const [dims, setDims] = useState<{ width: number; height: number }>({
-    width: 7.35,
-    height: 10.55,
+    width: 8.6,
+    height: 14.2,
   })
   const measuredAspectRef = useRef<number>(0)
   const groupRef = useRef<THREE.Group>(null)
-  const isDivine = activeRealm === 'divine'
 
   const texture = useMemo(
     () =>
@@ -598,12 +658,15 @@ function DangerZoneBillboard3D({
     [item, activeRealm]
   )
 
+  // Center the concave arc directly around the viewer's sky camera (local z = +15.0)
   const x = Math.sin(angle) * arcRadius
-  const z = -Math.cos(angle) * arcRadius + 10.0
+  const z = 15.0 - Math.cos(angle) * arcRadius
 
-  useFrame((_, rawDelta) => {
+  useFrame((state, rawDelta) => {
     // Detect natural image dimensions once texture finishes loading (supports 9:16, 16:9, etc.)
-    const img = texture.image as { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number } | undefined
+    const img = texture.image as
+      | { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number }
+      | undefined
     const imgW = img?.naturalWidth || img?.width || 0
     const imgH = img?.naturalHeight || img?.height || 0
     if (imgW > 0 && imgH > 0) {
@@ -618,24 +681,16 @@ function DangerZoneBillboard3D({
 
     if (!isVisible || !groupRef.current) return
     const dt = Math.min(rawDelta, 0.05)
-    const targetScale = hovered ? 1.06 : 1.0
+    const targetScale = hovered ? 1.05 : 1.0
     const s = THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 7.5, dt)
     groupRef.current.scale.setScalar(s)
+    // Gentle weightless open-air floating bob
+    groupRef.current.position.y = Math.sin(state.clock.getElapsedTime() * 0.85 + index * 1.15) * 0.24
   })
 
   return (
-    <group ref={groupRef} position={[x, 0.4, z]} rotation={[0, -angle, 0]}>
-      {/* Subtle Realm-Matched Billboard Rim Glow */}
-      <mesh position={[0, 0, -0.1]}>
-        <planeGeometry args={[dims.width + 0.3, dims.height + 0.3]} />
-        <meshBasicMaterial
-          color={isDivine ? '#E5B95C' : '#5CEEFF'}
-          transparent
-          opacity={hovered ? 0.72 : 0.26}
-        />
-      </mesh>
-
-      {/* Giant Monumental 3D Billboard Photo Surface (Pure Photo — Zero Text Overlay) */}
+    <group ref={groupRef} position={[x, 0, z]} rotation={[0, -angle, 0]}>
+      {/* Pure Frameless Floating Photo Surface (Zero Rigid Backing Board, Zero Text) */}
       <mesh
         onPointerOver={(e) => {
           e.stopPropagation()
@@ -668,8 +723,8 @@ function DangerZoneBillboard3D({
 
 /**
  * High-Altitude 3D Sky Realms mounted at y = +68 directly above Pos 07:
- * - Zero-lag 60 FPS rocket launch: Danger Zone renders 5 monumental concave 3D cinema billboards
- *   far forward in open sky (zero text, pure photos); Rayder Imut Showcase floats 4 animated site cards.
+ * - Zero-lag 60 FPS rocket launch: Danger Zone floats monumental frameless photos
+ *   (6 in Divine, 4 in Twilight) along a concave camera-centered arc; Rayder Imut Showcase floats 4 animated site cards.
  */
 export function Pos07SkyRealms() {
   const pos07SkyView = useAppStore((s) => s.pos07SkyView)
@@ -682,6 +737,8 @@ export function Pos07SkyRealms() {
   const haloRingRef = useRef<THREE.Mesh>(null)
   const isDivine = activeRealm === 'divine'
 
+  const dangerPhotos = isDivine ? DANGER_PHOTOS_DIVINE : DANGER_PHOTOS_TWILIGHT
+
   const handleBillboardDimensionsChange = useMemo(
     () => (id: string, width: number) => {
       setBillboardWidths((prev) => {
@@ -692,10 +749,10 @@ export function Pos07SkyRealms() {
     []
   )
 
-  const dangerArcRadius = 36.0
+  const dangerArcRadius = 28.0
   const dangerAngles = useMemo(() => {
-    const gap = 1.65
-    const widths = DANGER_PHOTOS.map((p) => billboardWidths[p.id] ?? 7.35)
+    const gap = 1.6
+    const widths = dangerPhotos.map((p) => billboardWidths[p.id] ?? 8.6)
     const centers: number[] = []
     let cursor = 0
     for (let i = 0; i < widths.length; i++) {
@@ -710,7 +767,7 @@ export function Pos07SkyRealms() {
     }
     const mid = (centers[0] + centers[centers.length - 1]) / 2
     return centers.map((c) => (c - mid) / dangerArcRadius)
-  }, [billboardWidths])
+  }, [billboardWidths, dangerPhotos])
 
   // Mount floating Showcase HTML strictly AFTER the 950ms rocket flight completes for 60 FPS launch
   useEffect(() => {
@@ -759,16 +816,16 @@ export function Pos07SkyRealms() {
       <RocketAscentStreaks active={pos07SkyView !== null} isDivine={isDivine} />
 
       {/* =====================================================================
-          SKY REALM A: DANGER ZONE — 5 MONUMENTAL CONCAVE 3D CINEMA BILLBOARDS
-          Far forward in open sky, curving toward the viewer, pure photos only!
-          Dynamically adapts to 9:16 portrait and 16:9 landscape aspect ratios.
-          Pre-mounted with `visible` toggle for silky 60 FPS rocket launch.
+          SKY REALM A: DANGER ZONE — MONUMENTAL FRAMELESS FLOATING PHOTOS
+          Concave arc centered on viewer, pure floating photos (6 Divine / 4 Twilight),
+          dynamically adapting to 9:16 portrait and 16:9 landscape aspect ratios.
          ===================================================================== */}
       <group position={[0, POS07_SKY_ALTITUDE, 0]} visible={isDangerActive}>
-        {DANGER_PHOTOS.map((item, idx) => (
+        {dangerPhotos.map((item, idx) => (
           <DangerZoneBillboard3D
             key={item.id}
             item={item}
+            index={idx}
             angle={dangerAngles[idx] ?? 0}
             arcRadius={dangerArcRadius}
             isVisible={isDangerActive}

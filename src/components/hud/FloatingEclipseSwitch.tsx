@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Compass, DoorOpen, Moon, Settings, Square, Sun } from 'lucide-react'
+import { Compass, DoorOpen, Moon, Settings, Square, Sun, SunMedium } from 'lucide-react'
 import { STATIONS, useAppStore } from '../../store/useAppStore'
 import { GlobalLanguagePicker } from './GlobalLanguagePicker'
 
 /**
  * Top HUD Bar & Floating Eclipse Switch during SPATIAL_TOUR:
- * - Icon-only Settings gear button (`#tour-sensitivity-btn`) for adjusting cursor drag sensitivity
- *   (especially useful at Pos 02 Concave Hall of Costumes & Pos 04 Gallery), with hover tooltip
- *   and automatic click-outside close.
+ * - Icon-only Background Brightness button (`#tour-brightness-btn`) beside Settings gear (`#tour-sensitivity-btn`)
+ *   so users can smoothly dim or brighten the 3D sky & lighting (50%–120%) at any time.
  * - Live Auto-Play indicator & 1-click Stop pill when Auto-Play Tour is running.
  * - Exit Door button (`#exit-mode-btn`) right beside the Language translator button (`#tour-lang-toggle`).
  * - Instant Divine <-> Twilight switch AT THE SAME POS (`#floating-eclipse-switch`).
@@ -19,6 +18,8 @@ export function FloatingEclipseSwitch() {
   const lang = useAppStore((s) => s.lang)
   const lookSensitivity = useAppStore((s) => s.lookSensitivity)
   const setLookSensitivity = useAppStore((s) => s.setLookSensitivity)
+  const skyBrightness = useAppStore((s) => s.skyBrightness)
+  const setSkyBrightness = useAppStore((s) => s.setSkyBrightness)
   const triggerInstantRealmSwitch = useAppStore((s) => s.triggerInstantRealmSwitch)
   const returnToDashboardPortal = useAppStore((s) => s.returnToDashboardPortal)
   const autoPlayActive = useAppStore((s) => s.autoPlayActive)
@@ -26,28 +27,47 @@ export function FloatingEclipseSwitch() {
   const stopAutoPlayTour = useAppStore((s) => s.stopAutoPlayTour)
 
   const [showSensPanel, setShowSensPanel] = useState(false)
+  const [showBrightPanel, setShowBrightPanel] = useState(false)
   const [hoverSensBtn, setHoverSensBtn] = useState(false)
+  const [hoverBrightBtn, setHoverBrightBtn] = useState(false)
   const [hoverExitBtn, setHoverExitBtn] = useState(false)
   const [hoverRealmBtn, setHoverRealmBtn] = useState(false)
   const sensWrapperRef = useRef<HTMLDivElement>(null)
+  const brightWrapperRef = useRef<HTMLDivElement>(null)
 
   // Always clear hover tooltips & popups on phase or realm transitions so nothing ever sticks
   useEffect(() => {
     setHoverExitBtn(false)
     setHoverSensBtn(false)
+    setHoverBrightBtn(false)
     setHoverRealmBtn(false)
     setShowSensPanel(false)
+    setShowBrightPanel(false)
   }, [phase, activeRealm])
 
   useEffect(() => {
-    if (!showSensPanel) return
+    if (!showSensPanel && !showBrightPanel) return
     const onPointerDownOutside = (e: PointerEvent) => {
-      if (sensWrapperRef.current && !sensWrapperRef.current.contains(e.target as Node)) {
+      if (
+        showSensPanel &&
+        sensWrapperRef.current &&
+        !sensWrapperRef.current.contains(e.target as Node)
+      ) {
         setShowSensPanel(false)
+      }
+      if (
+        showBrightPanel &&
+        brightWrapperRef.current &&
+        !brightWrapperRef.current.contains(e.target as Node)
+      ) {
+        setShowBrightPanel(false)
       }
     }
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowSensPanel(false)
+      if (e.key === 'Escape') {
+        setShowSensPanel(false)
+        setShowBrightPanel(false)
+      }
     }
     document.addEventListener('pointerdown', onPointerDownOutside, true)
     window.addEventListener('keydown', onKeyDown)
@@ -55,7 +75,7 @@ export function FloatingEclipseSwitch() {
       document.removeEventListener('pointerdown', onPointerDownOutside, true)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [showSensPanel])
+  }, [showSensPanel, showBrightPanel])
 
   if (phase !== 'SPATIAL_TOUR') return null
 
@@ -79,7 +99,7 @@ export function FloatingEclipseSwitch() {
         </p>
       </div>
 
-      {/* Top-Right Controls: Auto-Play Stop Pill + Settings Gear + Exit Door Icon + Globe + Divine/Twilight Switch */}
+      {/* Top-Right Controls: Auto-Play Stop Pill + Brightness Icon + Settings Gear + Exit Door Icon + Globe + Divine/Twilight Switch */}
       <div className="pointer-events-auto flex items-center gap-4 sm:gap-5">
         {autoPlayActive && (
           <button
@@ -104,6 +124,128 @@ export function FloatingEclipseSwitch() {
             <Square className="h-3 w-3 fill-current" />
           </button>
         )}
+
+        {/* Icon-Only Background Brightness Control (Redup <-> Cerah) */}
+        <div
+          ref={brightWrapperRef}
+          className="relative"
+          onMouseEnter={() => setHoverBrightBtn(true)}
+          onMouseLeave={() => setHoverBrightBtn(false)}
+        >
+          <button
+            id="tour-brightness-btn"
+            type="button"
+            onClick={() => {
+              setShowBrightPanel((v) => !v)
+              setShowSensPanel(false)
+            }}
+            aria-label={lang === 'id' ? 'Pengaturan Kecerahan Latar' : 'Background Brightness Settings'}
+            aria-expanded={showBrightPanel}
+            className="editorial-cta text-xs"
+          >
+            <SunMedium className="h-4 w-4" />
+          </button>
+
+          {hoverBrightBtn && !showBrightPanel && (
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute right-0 mt-2.5 w-64 rounded-xl px-4 py-3 shadow-xl backdrop-blur-md"
+              style={{
+                background: isDivine
+                  ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.95), rgba(252, 236, 198, 0.92))'
+                  : 'linear-gradient(145deg, rgba(16, 20, 38, 0.95), rgba(10, 12, 24, 0.92))',
+                border: isDivine
+                  ? '1px solid rgba(184, 131, 20, 0.38)'
+                  : '1px solid rgba(92, 238, 255, 0.32)',
+                color: isDivine ? '#2A1C13' : '#F8FAFF',
+              }}
+            >
+              <p
+                className="font-display text-[10px] font-bold tracking-[0.2em] uppercase"
+                style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
+              >
+                {lang === 'id' ? 'Kecerahan Latar Belakang' : 'Background Brightness'}
+              </p>
+              <p
+                className="mt-1 text-[11px] leading-relaxed"
+                style={{ color: isDivine ? '#4E3624' : '#CFD7EC' }}
+              >
+                {lang === 'id'
+                  ? 'Redupkan atau cerahkan warna langit & cahaya dunia sesuai kenyamanan matamu.'
+                  : 'Dim or brighten the world sky and ambient light to match your comfort.'}
+              </p>
+            </div>
+          )}
+
+          {showBrightPanel && (
+            <div
+              className="absolute right-0 mt-2.5 w-64 rounded-xl p-4 shadow-2xl backdrop-blur-md space-y-3"
+              style={{
+                background: isDivine
+                  ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.96), rgba(252, 236, 198, 0.94))'
+                  : 'linear-gradient(145deg, rgba(16, 20, 38, 0.96), rgba(10, 12, 24, 0.94))',
+                border: isDivine
+                  ? '1px solid rgba(184, 131, 20, 0.42)'
+                  : '1px solid rgba(92, 238, 255, 0.36)',
+                color: isDivine ? '#2A1C13' : '#F8FAFF',
+              }}
+            >
+              <div
+                className="flex items-center justify-between text-[10px] font-bold tracking-[0.18em] uppercase"
+                style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
+              >
+                <span>{lang === 'id' ? 'Kecerahan Latar' : 'Sky Brightness'}</span>
+                <span>{Math.round(skyBrightness * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0.5}
+                max={1.2}
+                step={0.02}
+                value={skyBrightness}
+                onChange={(e) => setSkyBrightness(Number(e.target.value))}
+                className="w-full accent-amber-500 cursor-pointer"
+                aria-label={lang === 'id' ? 'Slider kecerahan latar' : 'Background brightness slider'}
+              />
+              <div className="flex items-center justify-between gap-1.5 pt-0.5">
+                {[
+                  { label: lang === 'id' ? 'Redup' : 'Soft', val: 0.66 },
+                  { label: lang === 'id' ? 'Nyaman' : 'Calm', val: 0.86 },
+                  { label: lang === 'id' ? 'Cerah' : 'Bright', val: 1.1 },
+                ].map((preset) => {
+                  const active = Math.abs(skyBrightness - preset.val) < 0.05
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => setSkyBrightness(preset.val)}
+                      className="flex-1 rounded-lg py-1 text-[10px] font-semibold transition-all"
+                      style={{
+                        background: active
+                          ? isDivine
+                            ? 'rgba(184, 131, 20, 0.24)'
+                            : 'rgba(92, 238, 255, 0.22)'
+                          : isDivine
+                            ? 'rgba(184, 131, 20, 0.08)'
+                            : 'rgba(255, 255, 255, 0.07)',
+                        color: active
+                          ? isDivine
+                            ? '#7A4A03'
+                            : '#7CEEFF'
+                          : isDivine
+                            ? '#5C4028'
+                            : '#C9D3EC',
+                      }}
+                    >
+                      {preset.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Icon-Only Sensitivity Gear Control */}
         <div
           ref={sensWrapperRef}
@@ -114,7 +256,10 @@ export function FloatingEclipseSwitch() {
           <button
             id="tour-sensitivity-btn"
             type="button"
-            onClick={() => setShowSensPanel((v) => !v)}
+            onClick={() => {
+              setShowSensPanel((v) => !v)
+              setShowBrightPanel(false)
+            }}
             aria-label={lang === 'id' ? 'Pengaturan Sensitivitas Kursor' : 'Cursor Sensitivity Settings'}
             aria-expanded={showSensPanel}
             className="editorial-cta text-xs"

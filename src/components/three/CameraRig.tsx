@@ -81,9 +81,9 @@ export function CameraRig() {
         targetFreeYawRef.current += dx * 0.0036 * sens
       } else if (inDangerSky) {
         targetFreeYawRef.current = THREE.MathUtils.clamp(
-          targetFreeYawRef.current + dx * 0.0028 * sens,
-          -0.72,
-          0.72
+          targetFreeYawRef.current + dx * 0.003 * sens,
+          -1.35,
+          1.35
         )
       } else {
         targetFreeYawRef.current = THREE.MathUtils.clamp(
