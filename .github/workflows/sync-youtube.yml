@@ -59,7 +59,7 @@ jobs:
               ts = entry.get("release_timestamp") or entry.get("timestamp")
               if isinstance(ts, (int, float)) and ts > 0:
                   return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
-              return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+              return ""
 
           def fetch_tab(tab, limit):
               url = f"https://www.youtube.com/@{HANDLE}/{tab}"

@@ -134,15 +134,23 @@ export function Pos03MediaVortex() {
 
   const allVideos = useMemo(() => {
     const mergedMap = new Map<string, VideoItem>()
+    // 1. Live YouTube RSS feed is already strictly newest-uploaded first
     for (const v of liveVideos ?? []) {
       mergedMap.set(v.id, v)
     }
-    for (const v of videosData?.videos ?? []) {
-      if (!mergedMap.has(v.id)) {
+    // 2. Append non-shorts from videos.json (streams & videos newest-first), then shorts
+    const fallbackList = videosData?.videos ?? []
+    for (const v of fallbackList) {
+      if (v.category !== 'shorts' && !mergedMap.has(v.id)) {
         mergedMap.set(v.id, v)
       }
     }
-    return Array.from(mergedMap.values()).sort((a, b) => (b.published || '').localeCompare(a.published || ''))
+    for (const v of fallbackList) {
+      if (v.category === 'shorts' && !mergedMap.has(v.id)) {
+        mergedMap.set(v.id, v)
+      }
+    }
+    return Array.from(mergedMap.values())
   }, [liveVideos, videosData])
 
   const filteredVideos = useMemo(() => {
