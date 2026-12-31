@@ -708,9 +708,9 @@ export function Cover360Scene() {
          ===================================================================== */}
       <Html
         transform
-        distanceFactor={4}
-        position={[-2.45, 1.72, -6.8]}
-        rotation={[0, 0.06, 0]}
+        distanceFactor={4.6}
+        position={[-2.95, 1.72, -9.6]}
+        rotation={[0, 0.05, 0]}
         style={{ pointerEvents: 'none' }}
       >
         <div className="spatial-info-veil w-[430px] select-none space-y-3.5 text-[#2C1E16]">
@@ -815,10 +815,10 @@ export function Cover360Scene() {
         realm="divine"
         title={SHARED_ASSETS.cover_main.title}
         subtitle={SHARED_ASSETS.cover_main.subtitle}
-        width={5.25}
-        height={2.96}
-        position={[2.42, 1.72, -6.8]}
-        rotation={[0, -0.07, 0]}
+        width={5.55}
+        height={3.12}
+        position={[2.95, 1.72, -9.6]}
+        rotation={[0, -0.06, 0]}
         parallaxStrength={0.14}
         breathingAmplitude={0.048}
       />

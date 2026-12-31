@@ -430,14 +430,47 @@ export function DashboardPortal3D() {
   const godRaysMat = useMemo(() => createGodRaysMaterial('#FCE7B2', 0.28), [])
   useEffect(() => () => godRaysMat.dispose(), [godRaysMat])
 
+  const lockedRealmRef = useRef<'divine' | 'twilight' | null>(null)
+
+  const setLockedRealm = (realm: 'divine' | 'twilight' | null) => {
+    lockedRealmRef.current = realm
+    if (realm) {
+      setHoveredDashboardRealm(realm)
+    }
+    window.dispatchEvent(new CustomEvent('nephthya:dashboard-lock-change', { detail: { realm } }))
+  }
+
+  const handleRealmHover = (realm: 'divine' | 'twilight') => {
+    if (lockedRealmRef.current !== null) return
+    if (useAppStore.getState().hoveredDashboardRealm !== realm) {
+      setHoveredDashboardRealm(realm)
+    }
+  }
+
+  const handleRealmSingleClick = (realm: 'divine' | 'twilight') => {
+    if (didDragRef.current) return
+    setLockedRealm(realm)
+  }
+
   const handleRealmDoubleClick = (realm: 'divine' | 'twilight') => {
     if (didDragRef.current) return
+    setLockedRealm(null)
     startRealmTransition(realm)
   }
 
-  // Track vertical aim (Up -> Divine, Down -> Twilight) + calibrated non-slippery ±90° horizontal drag pan
+  // Track vertical aim (Up -> Divine, Down -> Twilight, unless locked) + calibrated non-slippery ±90° horizontal drag pan
   useEffect(() => {
-    if (phase !== 'DASHBOARD_PORTAL') return
+    if (phase !== 'DASHBOARD_PORTAL') {
+      setLockedRealm(null)
+      return
+    }
+
+    const onUnlock = () => setLockedRealm(null)
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && lockedRealmRef.current !== null) {
+        setLockedRealm(null)
+      }
+    }
 
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null
@@ -450,14 +483,16 @@ export function DashboardPortal3D() {
     }
 
     const onPointerMove = (e: PointerEvent) => {
-      const ny = e.clientY / Math.max(window.innerHeight, 1)
-      if (ny < 0.44) {
-        if (useAppStore.getState().hoveredDashboardRealm !== 'divine') {
-          setHoveredDashboardRealm('divine')
-        }
-      } else if (ny > 0.56) {
-        if (useAppStore.getState().hoveredDashboardRealm !== 'twilight') {
-          setHoveredDashboardRealm('twilight')
+      if (lockedRealmRef.current === null) {
+        const ny = e.clientY / Math.max(window.innerHeight, 1)
+        if (ny < 0.44) {
+          if (useAppStore.getState().hoveredDashboardRealm !== 'divine') {
+            setHoveredDashboardRealm('divine')
+          }
+        } else if (ny > 0.56) {
+          if (useAppStore.getState().hoveredDashboardRealm !== 'twilight') {
+            setHoveredDashboardRealm('twilight')
+          }
         }
       }
 
@@ -511,6 +546,8 @@ export function DashboardPortal3D() {
       )
     }
 
+    window.addEventListener('nephthya:dashboard-unlock', onUnlock)
+    window.addEventListener('keydown', onKeyDown)
     window.addEventListener('pointerdown', onPointerDown)
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('pointerup', onPointerUp)
@@ -520,6 +557,8 @@ export function DashboardPortal3D() {
     window.addEventListener('touchmove', onTouchMove, { passive: true })
 
     return () => {
+      window.removeEventListener('nephthya:dashboard-unlock', onUnlock)
+      window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerup', onPointerUp)
@@ -549,6 +588,7 @@ export function DashboardPortal3D() {
       const onReturnToCover = () => {
         if (returning) return
         returning = true
+        setLockedRealm(null)
         targetYawRef.current = 0
         window.setTimeout(() => {
           window.dispatchEvent(
@@ -619,7 +659,7 @@ export function DashboardPortal3D() {
 
     const isTransitioning = phase === 'TRANSITION_3S'
     const tProg = useAppStore.getState().transitionProgress
-    const previewTarget = isTransitioning ? activeRealm : hoveredRealm
+    const previewTarget = isTransitioning ? activeRealm : lockedRealmRef.current ?? hoveredRealm
 
     // Crisp, controlled damping so horizontal panning stops cleanly without sliding
     yawRef.current = THREE.MathUtils.damp(
@@ -628,9 +668,12 @@ export function DashboardPortal3D() {
       9.0,
       dt
     )
+    const isLocked = lockedRealmRef.current !== null
     const targetPitch = isTransitioning
       ? 0.14 * Math.sin(tProg * Math.PI)
-      : THREE.MathUtils.clamp(state.pointer.y * 0.34, -0.22, 0.38)
+      : isLocked
+        ? THREE.MathUtils.clamp(state.pointer.y * 0.46, -0.34, 0.50)
+        : THREE.MathUtils.clamp(state.pointer.y * 0.34, -0.22, 0.38)
     pitchRef.current = THREE.MathUtils.damp(pitchRef.current, targetPitch, 5.5, dt)
 
     camera.position.x = THREE.MathUtils.damp(camera.position.x, 0, 5, dt)
@@ -730,11 +773,15 @@ export function DashboardPortal3D() {
             position={[0, 5.1, 0]}
             onPointerOver={(e) => {
               e.stopPropagation()
-              setHoveredDashboardRealm('divine')
+              handleRealmHover('divine')
               document.body.style.cursor = 'grab'
             }}
             onPointerOut={() => {
               document.body.style.cursor = 'auto'
+            }}
+            onClick={(e) => {
+              e.stopPropagation()
+              handleRealmSingleClick('divine')
             }}
             onDoubleClick={(e) => {
               e.stopPropagation()
@@ -798,7 +845,8 @@ export function DashboardPortal3D() {
                 id="dashboard-divine-panel"
                 role="button"
                 tabIndex={0}
-                onMouseEnter={() => setHoveredDashboardRealm('divine')}
+                onMouseEnter={() => handleRealmHover('divine')}
+                onClick={() => handleRealmSingleClick('divine')}
                 onDoubleClick={() => handleRealmDoubleClick('divine')}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') startRealmTransition('divine')
@@ -831,7 +879,8 @@ export function DashboardPortal3D() {
               <div
                 role="button"
                 tabIndex={0}
-                onMouseEnter={() => setHoveredDashboardRealm('divine')}
+                onMouseEnter={() => handleRealmHover('divine')}
+                onClick={() => handleRealmSingleClick('divine')}
                 onDoubleClick={() => handleRealmDoubleClick('divine')}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') startRealmTransition('divine')
@@ -870,11 +919,15 @@ export function DashboardPortal3D() {
             position={[0, -1.6, 0]}
             onPointerOver={(e) => {
               e.stopPropagation()
-              setHoveredDashboardRealm('twilight')
+              handleRealmHover('twilight')
               document.body.style.cursor = 'grab'
             }}
             onPointerOut={() => {
               document.body.style.cursor = 'auto'
+            }}
+            onClick={(e) => {
+              e.stopPropagation()
+              handleRealmSingleClick('twilight')
             }}
             onDoubleClick={(e) => {
               e.stopPropagation()
@@ -938,7 +991,8 @@ export function DashboardPortal3D() {
                 id="dashboard-twilight-panel"
                 role="button"
                 tabIndex={0}
-                onMouseEnter={() => setHoveredDashboardRealm('twilight')}
+                onMouseEnter={() => handleRealmHover('twilight')}
+                onClick={() => handleRealmSingleClick('twilight')}
                 onDoubleClick={() => handleRealmDoubleClick('twilight')}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') startRealmTransition('twilight')
@@ -971,7 +1025,8 @@ export function DashboardPortal3D() {
               <div
                 role="button"
                 tabIndex={0}
-                onMouseEnter={() => setHoveredDashboardRealm('twilight')}
+                onMouseEnter={() => handleRealmHover('twilight')}
+                onClick={() => handleRealmSingleClick('twilight')}
                 onDoubleClick={() => handleRealmDoubleClick('twilight')}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') startRealmTransition('twilight')

@@ -60,6 +60,7 @@ export function Pos03MediaVortex() {
 
   const [hoveredBlade, setHoveredBlade] = useState(false)
   const [hoveredVideo, setHoveredVideo] = useState<VideoItem | null>(null)
+  const [previewVideoId, setPreviewVideoId] = useState<string | null>(null)
   const [isMaximized, setIsMaximized] = useState(false)
   const [liveVideos, setLiveVideos] = useState<VideoItem[] | null>(null)
   const [isLiveSynced, setIsLiveSynced] = useState(false)
@@ -68,6 +69,18 @@ export function Pos03MediaVortex() {
 
   const isDivine = activeRealm === 'divine'
   const spec = REALM_ASSETS[activeRealm].pos03_pose
+
+  // Short hover-intent delay (180ms) before mounting live muted YouTube preview iframe
+  useEffect(() => {
+    if (!hoveredVideo || currentPos !== 3) {
+      setPreviewVideoId(null)
+      return
+    }
+    const timer = window.setTimeout(() => {
+      setPreviewVideoId(hoveredVideo.id)
+    }, 180)
+    return () => window.clearTimeout(timer)
+  }, [hoveredVideo, currentPos])
 
   // Real-time YouTube channel feed sync (runs immediately + refreshes every 3 minutes)
   useEffect(() => {
@@ -324,20 +337,27 @@ export function Pos03MediaVortex() {
             >
               {displayedVideos.map((video) => {
                 const isHovered = hoveredVideo?.id === video.id
+                const isPreviewing = previewVideoId === video.id
                 const releaseDate = formatReleaseDate(video.published, lang)
                 return (
                   <button
                     key={video.id}
                     type="button"
                     onMouseEnter={() => setHoveredVideo(video)}
-                    onMouseLeave={() => setHoveredVideo(null)}
-                    onClick={() => setActiveVideo(video)}
+                    onMouseLeave={() => {
+                      setHoveredVideo((prev) => (prev?.id === video.id ? null : prev))
+                      setPreviewVideoId((prev) => (prev === video.id ? null : prev))
+                    }}
+                    onClick={() => {
+                      setPreviewVideoId(null)
+                      setActiveVideo(video)
+                    }}
                     className={`group text-left transition-transform duration-300 ${
                       isHovered ? '-translate-y-1 scale-[1.03]' : ''
                     } ${!isDivine ? 'hover-micro-glitch' : ''}`}
                   >
                     <div
-                      className="relative aspect-video w-full overflow-hidden rounded-lg"
+                      className="relative aspect-video w-full overflow-hidden rounded-lg bg-black"
                       style={{
                         boxShadow: isHovered
                           ? isDivine
@@ -357,11 +377,24 @@ export function Pos03MediaVortex() {
                         }}
                         alt={video.title[lang]}
                         loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        className={`h-full w-full object-cover transition-transform duration-500 ${
+                          isPreviewing ? 'opacity-40' : 'group-hover:scale-110'
+                        }`}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+
+                      {/* Live Muted Moving Video Preview on Hover */}
+                      {isPreviewing && (
+                        <iframe
+                          src={`https://www.youtube.com/embed/${video.id}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${video.id}`}
+                          title={`Preview ${video.title[lang]}`}
+                          allow="autoplay; encrypted-media; picture-in-picture"
+                          className="pointer-events-none absolute inset-0 h-full w-full scale-[1.12]"
+                        />
+                      )}
+
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
                       <span
-                        className="absolute top-1.5 left-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase px-1.5 py-0.5 rounded"
+                        className="pointer-events-none absolute top-1.5 left-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase px-1.5 py-0.5 rounded"
                         style={{
                           background: isDivine ? 'rgba(255,244,235,0.9)' : 'rgba(5,4,10,0.84)',
                           color: isDivine ? '#2C1E16' : '#00F0FF',
@@ -369,17 +402,31 @@ export function Pos03MediaVortex() {
                       >
                         {video.badge[lang]}
                       </span>
-                      <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                      {isPreviewing && (
                         <span
-                          className="flex h-8 w-8 items-center justify-center rounded-full"
+                          className="pointer-events-none absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[8.5px] font-bold tracking-[0.16em] uppercase"
                           style={{
-                            background: isDivine ? 'rgba(212,175,55,0.92)' : 'rgba(0,240,255,0.92)',
-                            color: '#05040A',
+                            background: 'rgba(0, 0, 0, 0.72)',
+                            color: isDivine ? '#F6D365' : '#5CEEFF',
                           }}
                         >
-                          <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
+                          <span>PREVIEW</span>
                         </span>
-                      </span>
+                      )}
+                      {!isPreviewing && (
+                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                          <span
+                            className="flex h-8 w-8 items-center justify-center rounded-full"
+                            style={{
+                              background: isDivine ? 'rgba(212,175,55,0.92)' : 'rgba(0,240,255,0.92)',
+                              color: '#05040A',
+                            }}
+                          >
+                            <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
+                          </span>
+                        </span>
+                      )}
                     </div>
                     <p className="borderless-body text-[11px] font-semibold mt-1.5 line-clamp-2 leading-snug">
                       {video.title[lang]}

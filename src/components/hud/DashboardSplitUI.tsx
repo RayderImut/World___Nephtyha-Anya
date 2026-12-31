@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Info, Settings } from 'lucide-react'
+import { ArrowLeft, Info, Lock, Settings, Unlock } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 import { REALM_ASSETS, resolveImageSrc } from '../../utils/AssetRegistry'
 import { GlobalLanguagePicker } from './GlobalLanguagePicker'
@@ -8,6 +8,7 @@ import { GlobalLanguagePicker } from './GlobalLanguagePicker'
  * Minimalist peripheral HUD for Phase 2 (`DASHBOARD_PORTAL`) & 3s Transition (`TRANSITION_3S`):
  * - Top-left: Return to Cover
  * - Top-right: Icon-only Settings gear (cursor sensitivity with click-outside close) + Single Info (`i`) button.
+ * - Bottom-center (when single-click locked): Compact unlock pill so users can freely inspect the sky & surroundings.
  */
 export function DashboardSplitUI() {
   const phase = useAppStore((s) => s.phase)
@@ -20,13 +21,24 @@ export function DashboardSplitUI() {
   const [showInfo, setShowInfo] = useState(false)
   const [showSensPanel, setShowSensPanel] = useState(false)
   const [hoverSensBtn, setHoverSensBtn] = useState(false)
+  const [lockedRealm, setLockedRealm] = useState<'divine' | 'twilight' | null>(null)
   const sensWrapperRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setShowInfo(false)
     setHoverSensBtn(false)
     setShowSensPanel(false)
+    setLockedRealm(null)
   }, [phase])
+
+  useEffect(() => {
+    const onLockChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ realm: 'divine' | 'twilight' | null }>).detail
+      setLockedRealm(detail?.realm ?? null)
+    }
+    window.addEventListener('nephthya:dashboard-lock-change', onLockChange)
+    return () => window.removeEventListener('nephthya:dashboard-lock-change', onLockChange)
+  }, [])
 
   useEffect(() => {
     if (!showSensPanel) return
@@ -267,6 +279,14 @@ export function DashboardSplitUI() {
                 </span>
               </li>
               <li className="flex items-start gap-2">
+                <span className="font-bold shrink-0" style={{ color: isBright ? '#B5830E' : '#5CEEFF' }}>1×</span>
+                <span>
+                  {lang === 'id'
+                    ? 'Klik 1 kali pada Divine atau Twilight untuk mengunci mode & bebas melihat pemandangan atas/bawah/samping.'
+                    : 'Single-click Divine or Twilight to lock the view and look freely all around.'}
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
                 <span className="font-bold shrink-0" style={{ color: isBright ? '#B5830E' : '#FF4D9A' }}>2×</span>
                 <span>
                   {lang === 'id'
@@ -279,6 +299,43 @@ export function DashboardSplitUI() {
         )}
         </div>
       </div>
+
+      {/* Bottom-center compact Lock status & Unlock button when single-click realm lock is active */}
+      {lockedRealm && (
+        <div className="pointer-events-auto fixed bottom-6 left-1/2 -translate-x-1/2 z-30">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('nephthya:dashboard-unlock'))}
+            className="inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase shadow-2xl backdrop-blur-md transition-all duration-200 hover:scale-[1.03]"
+            style={{
+              background:
+                lockedRealm === 'divine'
+                  ? 'linear-gradient(135deg, rgba(255, 250, 236, 0.94), rgba(252, 236, 198, 0.92))'
+                  : 'linear-gradient(135deg, rgba(16, 20, 38, 0.94), rgba(10, 12, 24, 0.92))',
+              border:
+                lockedRealm === 'divine'
+                  ? '1px solid rgba(184, 131, 20, 0.55)'
+                  : '1px solid rgba(92, 238, 255, 0.52)',
+              color: lockedRealm === 'divine' ? '#7A4A03' : '#8CF4FF',
+            }}
+          >
+            <Lock className="h-3.5 w-3.5" />
+            <span>
+              {lockedRealm === 'divine'
+                ? lang === 'id'
+                  ? 'Mode Divine Terkunci · Bebas Lihat Sekeliling'
+                  : 'Divine Locked · Free Look Active'
+                : lang === 'id'
+                  ? 'Mode Twilight Terkunci · Bebas Lihat Sekeliling'
+                  : 'Twilight Locked · Free Look Active'}
+            </span>
+            <span className="inline-flex items-center gap-1 opacity-80 border-l pl-2.5 border-current">
+              <Unlock className="h-3 w-3" />
+              <span>{lang === 'id' ? 'Buka' : 'Unlock'}</span>
+            </span>
+          </button>
+        </div>
+      )}
     </div>
   )
 }

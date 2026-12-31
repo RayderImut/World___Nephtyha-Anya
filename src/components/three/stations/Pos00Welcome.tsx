@@ -23,15 +23,31 @@ export function Pos00Welcome() {
   const galleryItems = useAppStore((s) => s.data.gallery360?.items ?? [])
   const setLightboxItem = useAppStore((s) => s.setLightboxItem)
 
-  const ringRef = useRef<THREE.Group>(null)
+  const cardRefs = useRef<Array<THREE.Mesh | null>>([])
   const isDivine = activeRealm === 'divine'
   const spec = REALM_ASSETS[activeRealm].pos00_welcome
 
-  const ringItems = useMemo(() => galleryItems.slice(0, 12), [galleryItems])
+  const streamItems = useMemo(() => galleryItems.slice(0, 12), [galleryItems])
+  const streamTextures = useMemo(
+    () =>
+      streamItems.map((item) =>
+        resolveTexture(item.path, activeRealm, 'card', item.title.en, item.subtitle.en, item.index)
+      ),
+    [streamItems, activeRealm]
+  )
 
-  useFrame((state) => {
-    if (ringRef.current) {
-      ringRef.current.rotation.y = state.clock.getElapsedTime() * 0.06
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05)
+    const spacing = 2.65
+    const totalWidth = Math.max(streamItems.length, 1) * spacing
+    const halfSpan = totalWidth * 0.5
+    for (let i = 0; i < streamItems.length; i++) {
+      const mesh = cardRefs.current[i]
+      if (!mesh) continue
+      mesh.position.x -= dt * 1.15
+      if (mesh.position.x < -halfSpan) {
+        mesh.position.x += totalWidth
+      }
     }
   })
 
@@ -48,7 +64,47 @@ export function Pos00Welcome() {
         />
       </mesh>
 
-      {/* Large Welcoming 2.5D Transparent Character */}
+      {/* Right-to-Left Moving Photo Stream strictly BEHIND the Right-Side Main Character (z = -3.8 < 0.8) */}
+      <group position={[0, 0.35, -3.8]}>
+        {streamItems.map((item, idx) => {
+          const spacing = 2.65
+          const halfSpan = (streamItems.length * spacing) * 0.5
+          const startX = -halfSpan + idx * spacing
+          const yOffset = Math.sin(idx * 1.15) * 0.55
+          return (
+            <mesh
+              key={item.id}
+              ref={(el) => {
+                cardRefs.current[idx] = el
+              }}
+              position={[startX, yOffset, (idx % 3) * -0.45]}
+              onClick={(e) => {
+                e.stopPropagation()
+                setLightboxItem({
+                  title: item.title[lang],
+                  subtitle: item.subtitle[lang],
+                  caption: item.caption[lang],
+                  assetPath: item.path,
+                  realm: activeRealm,
+                  variant: 'card',
+                  slotIndex: item.index,
+                })
+              }}
+            >
+              <planeGeometry args={[1.65, 2.08]} />
+              <meshBasicMaterial
+                map={streamTextures[idx]}
+                side={THREE.DoubleSide}
+                transparent
+                opacity={0.84}
+                toneMapped={false}
+              />
+            </mesh>
+          )
+        })}
+      </group>
+
+      {/* Large Welcoming 2.5D Transparent Character (Always in Front of the Scrolling Photo Stream) */}
       <CharacterDepthPlane
         assetPath={spec.path}
         realm={activeRealm}
@@ -63,42 +119,6 @@ export function Pos00Welcome() {
         parallaxStrength={0.28}
         breathingAmplitude={0.07}
       />
-
-      {/* Surrounding 360° Casual Photo Ring (Sides & Back around Pos 00 Camera — Clear Front Stage) */}
-      <group ref={ringRef} position={[0, 0.5, 12.5]}>
-        {ringItems.map((item, idx) => {
-          const startAngle = 1.08
-          const endAngle = Math.PI * 2 - 1.08
-          const ratio = ringItems.length > 1 ? idx / (ringItems.length - 1) : 0
-          const angle = startAngle + ratio * (endAngle - startAngle)
-          const r = 10.6
-          const x = Math.sin(angle) * r
-          const z = -Math.cos(angle) * r
-          const tex = resolveTexture(item.path, activeRealm, 'card', item.title.en, item.subtitle.en, item.index)
-          return (
-            <mesh
-              key={item.id}
-              position={[x, Math.sin(angle * 2) * 0.45, z]}
-              rotation={[0, -angle, 0]}
-              onClick={(e) => {
-                e.stopPropagation()
-                setLightboxItem({
-                  title: item.title[lang],
-                  subtitle: item.subtitle[lang],
-                  caption: item.caption[lang],
-                  assetPath: item.path,
-                  realm: activeRealm,
-                  variant: 'card',
-                  slotIndex: item.index,
-                })
-              }}
-            >
-              <planeGeometry args={[1.45, 1.82]} />
-              <meshBasicMaterial map={tex} side={THREE.DoubleSide} transparent opacity={0.88} toneMapped={false} />
-            </mesh>
-          )
-        })}
-      </group>
 
       {/* Left-Side Borderless Editorial Identity */}
       {currentPos === 0 && (
