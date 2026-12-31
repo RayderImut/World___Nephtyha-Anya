@@ -19,6 +19,7 @@ const AMBIENT_INSTANCES = 140
 export function WorldArchitecture() {
   const activeRealm = useAppStore((s) => s.activeRealm)
   const isInsidePos04 = useAppStore((s) => s.isInsidePos04)
+  const pos07SkyView = useAppStore((s) => s.pos07SkyView)
   const isDivine = activeRealm === 'divine'
 
   const pillarsRef = useRef<THREE.InstancedMesh>(null)
@@ -123,10 +124,10 @@ export function WorldArchitecture() {
 
   return (
     <group>
-      {/* Flanking Golden / Obsidian Side Pillars (hidden only when inside Pos 04 Gallery Room) */}
+      {/* Flanking Golden / Obsidian Side Pillars (hidden inside Pos 04 Gallery & Pos 07 Sky Views) */}
       <instancedMesh
         ref={pillarsRef}
-        visible={!isInsidePos04}
+        visible={!isInsidePos04 && pos07SkyView === null}
         args={[undefined, undefined, PILLAR_INSTANCES]}
         frustumCulled={false}
       >
