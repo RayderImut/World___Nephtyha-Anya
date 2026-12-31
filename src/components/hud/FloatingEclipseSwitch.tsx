@@ -23,6 +23,7 @@ export function FloatingEclipseSwitch() {
 
   const [showSensPanel, setShowSensPanel] = useState(false)
   const [hoverSensBtn, setHoverSensBtn] = useState(false)
+  const [hoverExitBtn, setHoverExitBtn] = useState(false)
   const sensWrapperRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export function FloatingEclipseSwitch() {
         </p>
       </div>
 
-      {/* Top-Right Controls: Settings Gear + Exit Door + ID/EN + Divine/Twilight Switch */}
+      {/* Top-Right Controls: Settings Gear + Exit Door Icon + ID/EN + Divine/Twilight Switch */}
       <div className="pointer-events-auto flex items-center gap-4 sm:gap-5">
         {/* Icon-Only Sensitivity Gear Control */}
         <div
@@ -170,25 +171,53 @@ export function FloatingEclipseSwitch() {
           )}
         </div>
 
-        <button
-          id="exit-mode-btn"
-          type="button"
-          onClick={returnToDashboardPortal}
-          title={
-            lang === 'id'
-              ? 'Keluar ke pemilihan Mode Divine / Twilight'
-              : 'Exit to Divine / Twilight Mode Selection'
-          }
-          aria-label={
-            lang === 'id'
-              ? 'Keluar ke pemilihan Mode Divine atau Twilight'
-              : 'Exit to Divine or Twilight Mode Selection'
-          }
-          className="editorial-cta text-xs"
+        {/* Icon-Only Exit Door Button with Interactive Visual Hover Tooltip */}
+        <div
+          className="relative"
+          onMouseEnter={() => setHoverExitBtn(true)}
+          onMouseLeave={() => setHoverExitBtn(false)}
         >
-          <DoorOpen className="h-4 w-4" />
-          <span>{lang === 'id' ? 'KELUAR' : 'EXIT'}</span>
-        </button>
+          <button
+            id="exit-mode-btn"
+            type="button"
+            onClick={returnToDashboardPortal}
+            aria-label={lang === 'id' ? 'Keluar ke Dashboard Mode' : 'Exit to Dashboard Mode'}
+            className="editorial-cta text-xs"
+          >
+            <DoorOpen className="h-4 w-4" />
+          </button>
+
+          {hoverExitBtn && (
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute right-0 mt-2.5 w-56 rounded-xl px-4 py-3 shadow-xl backdrop-blur-md transition-all duration-200"
+              style={{
+                background: isDivine
+                  ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.96), rgba(252, 236, 198, 0.93))'
+                  : 'linear-gradient(145deg, rgba(16, 20, 38, 0.95), rgba(10, 12, 24, 0.93))',
+                border: isDivine
+                  ? '1px solid rgba(184, 131, 20, 0.42)'
+                  : '1px solid rgba(92, 238, 255, 0.36)',
+                color: isDivine ? '#2A1C13' : '#F8FAFF',
+              }}
+            >
+              <p
+                className="font-display text-[10px] font-bold tracking-[0.2em] uppercase"
+                style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
+              >
+                {lang === 'id' ? 'Keluar ke Dashboard Mode' : 'Exit to Dashboard Mode'}
+              </p>
+              <p
+                className="mt-1 text-[11px] leading-relaxed"
+                style={{ color: isDivine ? '#4E3624' : '#CFD7EC' }}
+              >
+                {lang === 'id'
+                  ? 'Kembali ke gerbang pemilihan Mode Divine & Twilight.'
+                  : 'Return to the Divine & Twilight mode selection portal.'}
+              </p>
+            </div>
+          )}
+        </div>
 
         <button
           id="tour-lang-toggle"

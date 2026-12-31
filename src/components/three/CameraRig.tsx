@@ -138,11 +138,12 @@ export function CameraRig() {
   useEffect(() => {
     if (phase !== 'SPATIAL_TOUR') return
 
-    window.scrollTo(0, 0)
-    rawProgressRef.current = 0
-    smoothProgressRef.current = 0
+    const initialT = useAppStore.getState().scrollProgress
+    rawProgressRef.current = initialT
+    smoothProgressRef.current = initialT
     freeYawRef.current = 0
     targetFreeYawRef.current = 0
+    snapNextFrameRef.current = true
 
     const lenis = new Lenis({
       duration: 1.35,
@@ -152,6 +153,11 @@ export function CameraRig() {
       touchMultiplier: 1.4,
     })
     lenisRef.current = lenis
+
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    const targetY = initialT * maxScroll
+    window.scrollTo(0, targetY)
+    lenis.scrollTo(targetY, { immediate: true })
 
     const updateLenis = (time: number) => {
       lenis.raf(time * 1000)
@@ -228,11 +234,27 @@ export function CameraRig() {
     }
   }, [jumpRequest, phase])
 
-  // Instant realm switch preserves exact progress `t` and snaps onto target realm curve
+  // Per-realm position memory: switching Divine <-> Twilight resumes the target realm's last landed position
   useEffect(() => {
     if (prevRealmRef.current !== activeRealm) {
       prevRealmRef.current = activeRealm
+      const savedT = useAppStore.getState().realmProgress[activeRealm] ?? 0
+      rawProgressRef.current = savedT
+      smoothProgressRef.current = savedT
+      freeYawRef.current = 0
+      targetFreeYawRef.current = 0
+      chamberBlendRef.current.value = 0
       snapNextFrameRef.current = true
+
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+      const targetY = savedT * maxScroll
+      const lenis = lenisRef.current
+      if (lenis) {
+        lenis.start()
+        lenis.scrollTo(targetY, { immediate: true })
+      } else {
+        window.scrollTo(0, targetY)
+      }
     }
   }, [activeRealm])
 

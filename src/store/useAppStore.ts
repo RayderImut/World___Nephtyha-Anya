@@ -111,6 +111,8 @@ interface AppState {
   transitionProgress: number
   scrollProgress: number
   currentPos: StationIndex
+  realmProgress: Record<RealmMode, number>
+  realmLastPos: Record<RealmMode, StationIndex>
   isInsidePos04: boolean
   pos04ChamberBlend: number
   realmMorphProgress: number
@@ -183,6 +185,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   transitionProgress: 0,
   scrollProgress: 0,
   currentPos: 0,
+  realmProgress: { divine: 0, twilight: 0 },
+  realmLastPos: { divine: 0, twilight: 0 },
   isInsidePos04: false,
   pos04ChamberBlend: 0,
   realmMorphProgress: 0,
@@ -212,6 +216,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setPhase: (phase) => set({ phase }),
   returnToDashboardPortal: () => {
+    const st = get()
     if (typeof window !== 'undefined') {
       window.scrollTo(0, 0)
     }
@@ -223,39 +228,52 @@ export const useAppStore = create<AppState>((set, get) => ({
       activeVideo: null,
       lightboxItem: null,
       transitionProgress: 0,
-      scrollProgress: 0,
-      currentPos: 0,
+      realmProgress: { ...st.realmProgress, [st.activeRealm]: st.scrollProgress },
+      realmLastPos: { ...st.realmLastPos, [st.activeRealm]: st.currentPos },
     })
   },
   setLoadProgress: (loadProgress) => set({ loadProgress }),
   setHoveredDashboardRealm: (hoveredDashboardRealm) => set({ hoveredDashboardRealm }),
 
   startRealmTransition: (realm) =>
-    set({
+    set((state) => ({
       activeRealm: realm,
       hoveredDashboardRealm: realm,
       phase: 'TRANSITION_3S',
       transitionProgress: 0,
-      scrollProgress: 0,
-      currentPos: 0,
+      scrollProgress: state.realmProgress[realm],
+      currentPos: state.realmLastPos[realm],
       isInsidePos04: false,
       pos04ChamberBlend: 0,
-    }),
+    })),
 
   setTransitionProgress: (transitionProgress) => set({ transitionProgress }),
 
   completeRealmTransition: () =>
-    set({
+    set((state) => ({
       phase: 'SPATIAL_TOUR',
       transitionProgress: 1,
-      scrollProgress: 0,
-      currentPos: 0,
-    }),
+      scrollProgress: state.realmProgress[state.activeRealm],
+      currentPos: state.realmLastPos[state.activeRealm],
+    })),
 
   triggerInstantRealmSwitch: () => {
-    const nextRealm: RealmMode = get().activeRealm === 'divine' ? 'twilight' : 'divine'
+    const st = get()
+    const oldRealm = st.activeRealm
+    const nextRealm: RealmMode = oldRealm === 'divine' ? 'twilight' : 'divine'
+    const updatedProgress = { ...st.realmProgress, [oldRealm]: st.scrollProgress }
+    const updatedLastPos = { ...st.realmLastPos, [oldRealm]: st.currentPos }
+
     set({
       activeRealm: nextRealm,
+      realmProgress: updatedProgress,
+      realmLastPos: updatedLastPos,
+      scrollProgress: updatedProgress[nextRealm],
+      currentPos: updatedLastPos[nextRealm],
+      isInsidePos04: false,
+      pos04ChamberBlend: 0,
+      activeVideo: null,
+      lightboxItem: null,
       realmMorphActive: true,
       realmMorphProgress: 0,
       flippedCostumes: {},
@@ -278,6 +296,8 @@ export const useAppStore = create<AppState>((set, get) => ({
         scrollProgress: progress,
         currentPos: pos,
         loopPortalIntensity: loopIntensity,
+        realmProgress: { ...state.realmProgress, [state.activeRealm]: progress },
+        realmLastPos: { ...state.realmLastPos, [state.activeRealm]: pos },
       }
     }),
 
