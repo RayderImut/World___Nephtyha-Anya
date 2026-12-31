@@ -97,7 +97,7 @@ const DANGER_PHOTOS_DIVINE: DangerPhotoSpec[] = [
 const DANGER_PHOTOS_TWILIGHT: DangerPhotoSpec[] = [
   {
     id: 'danger-twilight-01',
-    path: '/assets/shared/danger_zone/danger_01.webp',
+    path: '/assets/twilight/danger_zone/danger_01.webp',
     slotIndex: 911,
     title: { en: 'FORBIDDEN ECLIPSE ARCHIVE', id: 'ARSIP GERHANA TERLARANG' },
     subtitle: { en: 'TWILIGHT MEMORY · 01', id: 'MEMORI TWILIGHT · 01' },
@@ -108,7 +108,7 @@ const DANGER_PHOTOS_TWILIGHT: DangerPhotoSpec[] = [
   },
   {
     id: 'danger-twilight-02',
-    path: '/assets/shared/danger_zone/danger_02.webp',
+    path: '/assets/twilight/danger_zone/danger_02.webp',
     slotIndex: 912,
     title: { en: 'NEON CORRUPTION: ZERO HOUR', id: 'KORUPSI NEON: DETIK NOL' },
     subtitle: { en: 'TWILIGHT MEMORY · 02', id: 'MEMORI TWILIGHT · 02' },
@@ -119,7 +119,7 @@ const DANGER_PHOTOS_TWILIGHT: DangerPhotoSpec[] = [
   },
   {
     id: 'danger-twilight-03',
-    path: '/assets/shared/danger_zone/danger_03.webp',
+    path: '/assets/twilight/danger_zone/danger_03.webp',
     slotIndex: 913,
     title: { en: 'MIDNIGHT SUCCUBUS GAZE', id: 'TATAPAN SUCCUBUS TENGAH MALAM' },
     subtitle: { en: 'TWILIGHT MEMORY · 03', id: 'MEMORI TWILIGHT · 03' },
@@ -130,7 +130,7 @@ const DANGER_PHOTOS_TWILIGHT: DangerPhotoSpec[] = [
   },
   {
     id: 'danger-twilight-04',
-    path: '/assets/shared/danger_zone/danger_04.webp',
+    path: '/assets/twilight/danger_zone/danger_04.webp',
     slotIndex: 914,
     title: { en: 'SHATTERED ECLIPSE CROWN', id: 'MAHKOTA GERHANA YANG PECAH' },
     subtitle: { en: 'TWILIGHT MEMORY · 04', id: 'MEMORI TWILIGHT · 04' },
