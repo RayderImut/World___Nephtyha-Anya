@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import gsap from 'gsap'
@@ -433,10 +433,12 @@ export function DashboardPortal3D() {
   const godRaysMat = useMemo(() => createGodRaysMaterial('#FCE7B2', 0.28), [])
   useEffect(() => () => godRaysMat.dispose(), [godRaysMat])
 
+  const [lockedRealm, setLockedRealmState] = useState<'divine' | 'twilight' | null>(null)
   const lockedRealmRef = useRef<'divine' | 'twilight' | null>(null)
 
   const setLockedRealm = (realm: 'divine' | 'twilight' | null) => {
     lockedRealmRef.current = realm
+    setLockedRealmState(realm)
     if (realm) {
       setHoveredDashboardRealm(realm)
     }
@@ -741,8 +743,16 @@ export function DashboardPortal3D() {
     }
   })
 
-  const divineIdle = REALM_ASSETS.divine.dashboard_idle
-  const twilightIdle = REALM_ASSETS.twilight.dashboard_idle
+  const isDivineClicked =
+    lockedRealm === 'divine' || (phase === 'TRANSITION_3S' && activeRealm === 'divine')
+  const isTwilightClicked =
+    lockedRealm === 'twilight' || (phase === 'TRANSITION_3S' && activeRealm === 'twilight')
+  const divineIdle = isDivineClicked
+    ? REALM_ASSETS.divine.dashboard_click
+    : REALM_ASSETS.divine.dashboard_idle
+  const twilightIdle = isTwilightClicked
+    ? REALM_ASSETS.twilight.dashboard_click
+    : REALM_ASSETS.twilight.dashboard_idle
   const pillarXs = [-24, -17, 17, 24]
 
   const wingX = Math.sin(WING_ANGLE) * CONTENT_RADIUS
