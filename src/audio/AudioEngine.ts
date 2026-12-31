@@ -3,7 +3,8 @@ import type { RealmMode } from '../types/data'
 /**
  * Web Audio API Procedural Soundscape Engine:
  * - Default MUTED (strictly respects browser autoplay policy).
- * - Mode Divine (`DIVINE HARP`): Warm sunlit harmonic pad + gentle pentatonic harp plucks.
+ * - Mode Divine (`DIVINE AMBIENT`): Silky warm low-passed pad + soft felt-piano chimes
+ *   in a cozy low-mid register (C3–G4) with gentle echo tail — zero harsh/piercing highs.
  * - Mode Twilight (`TWILIGHT PULSE`): Bold, confident, driving dark-synth bassline +
  *   stylish rhythmic arpeggio & subtle cinematic kick pulse (clean, energetic, zero eerie drone).
  * - Smooth crossfade when switching realms mid-tour.
@@ -35,56 +36,95 @@ class ProceduralAudioEngine {
     this.masterGain = master
 
     // =========================================================================
-    // MODE DIVINE: Warm Sunlit Fifth Pad + Gentle Golden Pentatonic Harp
+    // MODE DIVINE: Silky Warm Ambient Pad + Soft Felt-Piano Chimes (Zero Ear Fatigue)
     // =========================================================================
     const divineBus = ctx.createGain()
-    divineBus.gain.value = this.currentRealm === 'divine' ? 1 : 0
+    divineBus.gain.value = this.currentRealm === 'divine' ? 0.72 : 0
     divineBus.connect(master)
     this.divineGain = divineBus
 
-    const dOsc1 = ctx.createOscillator()
-    dOsc1.type = 'sine'
-    dOsc1.frequency.value = 261.63 // C4
-    const dOsc2 = ctx.createOscillator()
-    dOsc2.type = 'triangle'
-    dOsc2.frequency.value = 392.0 // G4
+    // Warm master lowpass filter removes any sharp or piercing high frequencies
+    const divineWarmth = ctx.createBiquadFilter()
+    divineWarmth.type = 'lowpass'
+    divineWarmth.frequency.value = 580
+    divineWarmth.Q.value = 0.45
+    divineWarmth.connect(divineBus)
 
-    const dFilter = ctx.createBiquadFilter()
-    dFilter.type = 'lowpass'
-    dFilter.frequency.value = 720
+    // Subtle dreamy echo tail so chimes melt smoothly into the background
+    const delayNode = ctx.createDelay(1.0)
+    delayNode.delayTime.value = 0.42
+    const delayFeedback = ctx.createGain()
+    delayFeedback.gain.value = 0.25
+    const delayWet = ctx.createGain()
+    delayWet.gain.value = 0.26
+    delayNode.connect(delayFeedback)
+    delayFeedback.connect(delayNode)
+    delayNode.connect(delayWet)
+    delayWet.connect(divineWarmth)
 
-    const dPadGain = ctx.createGain()
-    dPadGain.gain.value = 0.05
+    // Soft breathing warm pad (low-mid C3 + G3 + B3 warm Cmaj7 chord, gentle LFO swell)
+    const padFreqs = [130.81, 196.0, 246.94]
+    const padFilter = ctx.createBiquadFilter()
+    padFilter.type = 'lowpass'
+    padFilter.frequency.value = 310
+    padFilter.Q.value = 0.4
 
-    dOsc1.connect(dFilter)
-    dOsc2.connect(dFilter)
-    dFilter.connect(dPadGain)
-    dPadGain.connect(divineBus)
-    dOsc1.start()
-    dOsc2.start()
+    const padGain = ctx.createGain()
+    padGain.gain.value = 0.032
 
-    const divineNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]
+    const lfo = ctx.createOscillator()
+    const lfoGain = ctx.createGain()
+    lfo.type = 'sine'
+    lfo.frequency.value = 0.11
+    lfoGain.gain.value = 0.008
+    lfo.connect(lfoGain)
+    lfoGain.connect(padGain.gain)
+    lfo.start()
+
+    padFilter.connect(padGain)
+    padGain.connect(divineWarmth)
+
+    padFreqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator()
+      osc.type = 'sine'
+      osc.frequency.value = f
+      osc.detune.value = idx === 1 ? 3 : idx === 2 ? -3 : 0
+      osc.connect(padFilter)
+      osc.start()
+    })
+
+    // Gentle low-mid felt-chime melody (C4–G4 max, zero piercing high register)
+    const divineMelody = [261.63, 329.63, 293.66, 392.0, 329.63, 246.94, 293.66, 220.0]
     let dStep = 0
     this.divineTimer = window.setInterval(() => {
       if (this.isMuted || this.currentRealm !== 'divine' || !this.ctx || this.ctx.state !== 'running') return
       const now = this.ctx.currentTime
-      const freq = divineNotes[dStep % divineNotes.length]
+      const freq = divineMelody[dStep % divineMelody.length]
       dStep += 1
 
-      const osc = this.ctx.createOscillator()
-      const env = this.ctx.createGain()
+      const osc = ctx.createOscillator()
+      const noteFilter = ctx.createBiquadFilter()
+      const env = ctx.createGain()
+
       osc.type = 'sine'
       osc.frequency.setValueAtTime(freq, now)
 
-      env.gain.setValueAtTime(0.0001, now)
-      env.gain.linearRampToValueAtTime(0.042, now + 0.08)
-      env.gain.exponentialRampToValueAtTime(0.0001, now + 2.4)
+      noteFilter.type = 'lowpass'
+      noteFilter.frequency.setValueAtTime(520, now)
+      noteFilter.frequency.exponentialRampToValueAtTime(240, now + 2.8)
 
-      osc.connect(env)
-      env.connect(divineBus)
+      // Velvety soft attack (150ms) + long cozy fade (3.2s)
+      env.gain.setValueAtTime(0.0001, now)
+      env.gain.linearRampToValueAtTime(0.025, now + 0.15)
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 3.2)
+
+      osc.connect(noteFilter)
+      noteFilter.connect(env)
+      env.connect(divineWarmth)
+      env.connect(delayNode)
       osc.start(now)
-      osc.stop(now + 2.5)
-    }, 2200)
+      osc.stop(now + 3.35)
+    }, 2900)
 
     // =========================================================================
     // MODE TWILIGHT: Bold, Confident, Driving Dark-Synthwave Groove (112 BPM)
@@ -195,7 +235,7 @@ class ProceduralAudioEngine {
     const now = this.ctx.currentTime
     this.divineGain.gain.cancelScheduledValues(now)
     this.twilightGain.gain.cancelScheduledValues(now)
-    this.divineGain.gain.setTargetAtTime(realm === 'divine' ? 1 : 0, now, 0.32)
+    this.divineGain.gain.setTargetAtTime(realm === 'divine' ? 0.72 : 0, now, 0.35)
     this.twilightGain.gain.setTargetAtTime(realm === 'twilight' ? 1 : 0, now, 0.32)
   }
 

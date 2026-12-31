@@ -457,6 +457,9 @@ export function GlobalLanguagePicker({ isBright, id = 'global-lang-btn' }: Globa
 
       {open && (
         <div
+          data-lenis-prevent
+          onWheel={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
           className="absolute right-0 mt-2.5 w-72 rounded-xl p-3.5 shadow-2xl backdrop-blur-md space-y-2.5 z-50"
           style={{
             background: isBright
@@ -490,8 +493,13 @@ export function GlobalLanguagePicker({ isBright, id = 'global-lang-btn' }: Globa
             />
           </div>
 
-          {/* Scrollable Language List */}
-          <div className="max-h-64 overflow-y-auto pr-1 space-y-2.5">
+          {/* Scrollable Language List (strictly isolated from Lenis / page scroll) */}
+          <div
+            data-lenis-prevent
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+            className="max-h-64 overflow-y-auto overscroll-contain pr-1 space-y-2.5"
+          >
             {filtered.length === 0 ? (
               <p className="text-[11px] opacity-70 px-2 py-2 text-center">
                 {lang === 'id' ? 'Bahasa tidak ditemukan.' : 'No matching language.'}

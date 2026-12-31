@@ -47,27 +47,48 @@ const SKY_DOME_VERTEX = /* glsl */ `
 `
 
 /**
- * Mode Divine Sky Dome (Zero-Glare Serene Blue-Gold Sky):
- * - Zenith    : Calm serene sky blue (#6CA5E2)
- * - Upper sky : Soft pastel sky blue (#92C1EC) starting visibly right above the horizon
- * - Horizon   : Gentle non-glaring warm cream-gold (#EEDB9A -> #E5B974)
+ * Inside Mode Divine Sky Dome (Warm Yellowish-White / Kuning Keputihan with ultra-thin whisper of pale blue at zenith):
+ * - Keeps the signature warm cream-gold Divine world atmosphere without strong blue tint.
  */
 const DIVINE_SKY_FRAGMENT = /* glsl */ `
   varying vec3 vLocalDir;
   void main() {
     float y = clamp(vLocalDir.y, -1.0, 1.0);
 
-    vec3 lowApricot   = vec3(0.86, 0.64, 0.44);
-    vec3 horizonGold  = vec3(0.92, 0.81, 0.56);
-    vec3 softMist     = vec3(0.88, 0.91, 0.94);
-    vec3 softSkyBlue  = vec3(0.58, 0.77, 0.94);
-    vec3 sereneZenith = vec3(0.42, 0.65, 0.89);
+    vec3 lowApricot     = vec3(0.91, 0.75, 0.54);
+    vec3 horizonGold    = vec3(0.96, 0.88, 0.68);
+    vec3 warmCreamWhite = vec3(0.99, 0.96, 0.87);
+    vec3 paleIvory      = vec3(0.99, 0.97, 0.92);
+    vec3 whisperBlue    = vec3(0.92, 0.95, 0.98);
 
     vec3 col = lowApricot;
     col = mix(col, horizonGold, smoothstep(-0.32, -0.02, y));
-    col = mix(col, softMist, smoothstep(-0.02, 0.12, y));
-    col = mix(col, softSkyBlue, smoothstep(0.08, 0.34, y));
-    col = mix(col, sereneZenith, smoothstep(0.32, 0.78, y));
+    col = mix(col, warmCreamWhite, smoothstep(-0.02, 0.24, y));
+    col = mix(col, paleIvory, smoothstep(0.24, 0.56, y));
+    col = mix(col, whisperBlue, smoothstep(0.52, 0.94, y) * 0.55);
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`
+
+/**
+ * Dashboard Mode Divine Sky Dome (Soft Anti-Glare Light Blue Overhead Sky):
+ * - Used exclusively on the Dashboard when hovering/locking Mode Divine so the upper sky is calm soft sky-blue instead of glaring white.
+ */
+const DASHBOARD_DIVINE_SKY_FRAGMENT = /* glsl */ `
+  varying vec3 vLocalDir;
+  void main() {
+    float y = clamp(vLocalDir.y, -1.0, 1.0);
+
+    vec3 warmCreamBase = vec3(0.96, 0.91, 0.78);
+    vec3 horizonMist   = vec3(0.94, 0.96, 0.98);
+    vec3 softLightBlue = vec3(0.68, 0.84, 0.97);
+    vec3 calmSkyBlue   = vec3(0.52, 0.74, 0.94);
+
+    vec3 col = warmCreamBase;
+    col = mix(col, horizonMist, smoothstep(-0.18, 0.04, y));
+    col = mix(col, softLightBlue, smoothstep(0.02, 0.28, y));
+    col = mix(col, calmSkyBlue, smoothstep(0.28, 0.74, y));
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -99,6 +120,38 @@ const TWILIGHT_SKY_FRAGMENT = /* glsl */ `
     gl_FragColor = vec4(col, 1.0);
   }
 `
+
+function DashboardDivineSkyDome() {
+  const { camera } = useThree()
+  const meshRef = useRef<THREE.Mesh>(null)
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: SKY_DOME_VERTEX,
+        fragmentShader: DASHBOARD_DIVINE_SKY_FRAGMENT,
+        side: THREE.BackSide,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    []
+  )
+
+  useEffect(() => {
+    return () => mat.dispose()
+  }, [mat])
+
+  useFrame(() => {
+    if (meshRef.current) {
+      meshRef.current.position.copy(camera.position)
+    }
+  })
+
+  return (
+    <mesh ref={meshRef} material={mat} frustumCulled={false} renderOrder={-10}>
+      <sphereGeometry args={[460, 32, 24]} />
+    </mesh>
+  )
+}
 
 function RealmSkyRig({ mode }: { mode: 'divine' | 'twilight' }) {
   const { camera } = useThree()
@@ -412,9 +465,9 @@ function AtmosphericRig() {
     : isCoverSunlit
       ? '#F4D894'
       : isDivineDashboard
-        ? '#FFFDF8'
+        ? '#E6F1FC'
         : isDivineTour
-          ? '#F0CFA0'
+          ? '#F5DFB5'
           : phase === 'DASHBOARD_PORTAL'
             ? '#0B0E1A'
             : '#252B3F'
@@ -424,9 +477,9 @@ function AtmosphericRig() {
     : isCoverSunlit
       ? '#F2CE82'
       : isDivineDashboard
-        ? '#FFFBF0'
+        ? '#EBF4FC'
         : isDivineTour
-          ? '#EFC288'
+          ? '#F4DCAC'
           : phase === 'DASHBOARD_PORTAL'
             ? '#101426'
             : '#353F59'
@@ -436,6 +489,8 @@ function AtmosphericRig() {
     <>
       <color attach="background" args={[bgColor]} />
       <fogExp2 attach="fog" args={[fogColor, fogDensity]} />
+
+      {isDivineDashboard && <DashboardDivineSkyDome />}
 
       {phase !== 'PRELOADER' && phase !== 'COVER_360' && phase !== 'DASHBOARD_PORTAL' && (
         <>

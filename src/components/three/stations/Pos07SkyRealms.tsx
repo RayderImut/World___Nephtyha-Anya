@@ -7,13 +7,12 @@ import {
   Dumbbell,
   ExternalLink,
   Gamepad2,
-  Maximize2,
   Plane,
   Sparkles,
 } from 'lucide-react'
 import * as THREE from 'three'
 import { useAppStore } from '../../../store/useAppStore'
-import { resolveImageSrc } from '../../../utils/AssetRegistry'
+import { resolveTexture } from '../../../utils/AssetRegistry'
 
 export const POS07_SKY_ALTITUDE = 68
 
@@ -536,24 +535,184 @@ function AnimatedSiteCardPreview({ site }: { site: RayderSiteSpec }) {
   )
 }
 
+function computeBillboardSize(aspect: number): { width: number; height: number } {
+  if (!Number.isFinite(aspect) || aspect <= 0.1) {
+    return { width: 7.35, height: 10.55 }
+  }
+  if (aspect > 1.25) {
+    // 16:9 landscape & widescreen photos
+    const width = 11.6
+    const height = Math.max(5.2, Math.min(8.6, width / aspect))
+    return { width, height }
+  }
+  if (aspect < 0.85) {
+    // 9:16 portrait & tall vertical photos
+    const height = 11.4
+    const width = Math.max(5.4, Math.min(8.2, height * aspect))
+    return { width, height }
+  }
+  // Square / near-square photos
+  const height = 9.2
+  return { width: height * aspect, height }
+}
+
+/**
+ * Monumental 3D Curved Cinema Billboard for Danger Zone (far forward, concave toward viewer, pure photo only).
+ * Automatically adapts frame proportions to 9:16 portrait, 16:9 landscape, or any natural image aspect ratio.
+ */
+function DangerZoneBillboard3D({
+  item,
+  angle,
+  arcRadius,
+  isVisible,
+  onDimensionsChange,
+}: {
+  item: DangerPhotoSpec
+  angle: number
+  arcRadius: number
+  isVisible: boolean
+  onDimensionsChange: (id: string, width: number) => void
+}) {
+  const activeRealm = useAppStore((s) => s.activeRealm)
+  const lang = useAppStore((s) => s.lang)
+  const setLightboxItem = useAppStore((s) => s.setLightboxItem)
+  const [hovered, setHovered] = useState(false)
+  const [dims, setDims] = useState<{ width: number; height: number }>({
+    width: 7.35,
+    height: 10.55,
+  })
+  const measuredAspectRef = useRef<number>(0)
+  const groupRef = useRef<THREE.Group>(null)
+  const isDivine = activeRealm === 'divine'
+
+  const texture = useMemo(
+    () =>
+      resolveTexture(
+        item.path,
+        activeRealm,
+        'card',
+        item.title.en,
+        item.subtitle.en,
+        item.slotIndex
+      ),
+    [item, activeRealm]
+  )
+
+  const x = Math.sin(angle) * arcRadius
+  const z = -Math.cos(angle) * arcRadius + 10.0
+
+  useFrame((_, rawDelta) => {
+    // Detect natural image dimensions once texture finishes loading (supports 9:16, 16:9, etc.)
+    const img = texture.image as { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number } | undefined
+    const imgW = img?.naturalWidth || img?.width || 0
+    const imgH = img?.naturalHeight || img?.height || 0
+    if (imgW > 0 && imgH > 0) {
+      const aspect = imgW / imgH
+      if (Math.abs(aspect - measuredAspectRef.current) > 0.02) {
+        measuredAspectRef.current = aspect
+        const next = computeBillboardSize(aspect)
+        setDims(next)
+        onDimensionsChange(item.id, next.width)
+      }
+    }
+
+    if (!isVisible || !groupRef.current) return
+    const dt = Math.min(rawDelta, 0.05)
+    const targetScale = hovered ? 1.06 : 1.0
+    const s = THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 7.5, dt)
+    groupRef.current.scale.setScalar(s)
+  })
+
+  return (
+    <group ref={groupRef} position={[x, 0.4, z]} rotation={[0, -angle, 0]}>
+      {/* Subtle Realm-Matched Billboard Rim Glow */}
+      <mesh position={[0, 0, -0.1]}>
+        <planeGeometry args={[dims.width + 0.3, dims.height + 0.3]} />
+        <meshBasicMaterial
+          color={isDivine ? '#E5B95C' : '#5CEEFF'}
+          transparent
+          opacity={hovered ? 0.72 : 0.26}
+        />
+      </mesh>
+
+      {/* Giant Monumental 3D Billboard Photo Surface (Pure Photo — Zero Text Overlay) */}
+      <mesh
+        onPointerOver={(e) => {
+          e.stopPropagation()
+          setHovered(true)
+          document.body.style.cursor = 'pointer'
+        }}
+        onPointerOut={() => {
+          setHovered(false)
+          document.body.style.cursor = 'auto'
+        }}
+        onClick={(e) => {
+          e.stopPropagation()
+          setLightboxItem({
+            title: item.title[lang],
+            subtitle: item.subtitle[lang],
+            caption: item.caption[lang],
+            assetPath: item.path,
+            realm: activeRealm,
+            variant: 'card',
+            slotIndex: item.slotIndex,
+          })
+        }}
+      >
+        <planeGeometry args={[dims.width, dims.height]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
 /**
  * High-Altitude 3D Sky Realms mounted at y = +68 directly above Pos 07:
- * - Zero-lag 60 FPS rocket launch: heavy HTML & iframes mount strictly AFTER the 950ms flight completes.
- * - Both Danger Zone (5 huge photos with captivating titles) and Rayder Imut Showcase (4 animated site cards)
- *   share the exact same floating sky card layout & Divine / Twilight realm theme!
+ * - Zero-lag 60 FPS rocket launch: Danger Zone renders 5 monumental concave 3D cinema billboards
+ *   far forward in open sky (zero text, pure photos); Rayder Imut Showcase floats 4 animated site cards.
  */
 export function Pos07SkyRealms() {
   const pos07SkyView = useAppStore((s) => s.pos07SkyView)
   const setPos07SkyView = useAppStore((s) => s.setPos07SkyView)
-  const setLightboxItem = useAppStore((s) => s.setLightboxItem)
   const activeRealm = useAppStore((s) => s.activeRealm)
   const lang = useAppStore((s) => s.lang)
 
   const [skyReady, setSkyReady] = useState(false)
+  const [billboardWidths, setBillboardWidths] = useState<Record<string, number>>({})
   const haloRingRef = useRef<THREE.Mesh>(null)
   const isDivine = activeRealm === 'divine'
 
-  // Mount floating sky HTML strictly AFTER the 950ms rocket flight completes for 60 FPS zero-stutter launch
+  const handleBillboardDimensionsChange = useMemo(
+    () => (id: string, width: number) => {
+      setBillboardWidths((prev) => {
+        if (prev[id] !== undefined && Math.abs(prev[id] - width) < 0.05) return prev
+        return { ...prev, [id]: width }
+      })
+    },
+    []
+  )
+
+  const dangerArcRadius = 36.0
+  const dangerAngles = useMemo(() => {
+    const gap = 1.65
+    const widths = DANGER_PHOTOS.map((p) => billboardWidths[p.id] ?? 7.35)
+    const centers: number[] = []
+    let cursor = 0
+    for (let i = 0; i < widths.length; i++) {
+      if (i === 0) {
+        centers.push(0)
+        cursor = widths[0] / 2
+      } else {
+        const nextCenter = cursor + gap + widths[i] / 2
+        centers.push(nextCenter)
+        cursor = nextCenter + widths[i] / 2
+      }
+    }
+    const mid = (centers[0] + centers[centers.length - 1]) / 2
+    return centers.map((c) => (c - mid) / dangerArcRadius)
+  }, [billboardWidths])
+
+  // Mount floating Showcase HTML strictly AFTER the 950ms rocket flight completes for 60 FPS launch
   useEffect(() => {
     if (!pos07SkyView) {
       setSkyReady(false)
@@ -575,25 +734,10 @@ export function Pos07SkyRealms() {
   }, [pos07SkyView, setPos07SkyView])
 
   useFrame((state) => {
-    if (pos07SkyView !== null && haloRingRef.current) {
+    if (pos07SkyView === 'rayder_showcase' && haloRingRef.current) {
       haloRingRef.current.rotation.y = state.clock.getElapsedTime() * 0.14
     }
   })
-
-  const dangerImageUrls = useMemo(
-    () =>
-      DANGER_PHOTOS.map((item) =>
-        resolveImageSrc(
-          item.path,
-          activeRealm,
-          'card',
-          item.title.en,
-          item.subtitle.en,
-          item.slotIndex
-        )
-      ),
-    [activeRealm]
-  )
 
   const cardSurfaceStyle = {
     background: isDivine
@@ -607,13 +751,34 @@ export function Pos07SkyRealms() {
       : '0 18px 40px -14px rgba(0, 0, 0, 0.6)',
   }
 
+  const isDangerActive = pos07SkyView === 'danger_zone'
+
   return (
     <group>
       {/* Ultra-lightweight Instanced Rocket Launch Speed-Streaks (1 GPU draw call) */}
       <RocketAscentStreaks active={pos07SkyView !== null} isDivine={isDivine} />
 
-      {/* Shared High-Altitude Open-Sky Framing Ring */}
-      <group position={[0, POS07_SKY_ALTITUDE, 0]} visible={pos07SkyView !== null}>
+      {/* =====================================================================
+          SKY REALM A: DANGER ZONE — 5 MONUMENTAL CONCAVE 3D CINEMA BILLBOARDS
+          Far forward in open sky, curving toward the viewer, pure photos only!
+          Dynamically adapts to 9:16 portrait and 16:9 landscape aspect ratios.
+          Pre-mounted with `visible` toggle for silky 60 FPS rocket launch.
+         ===================================================================== */}
+      <group position={[0, POS07_SKY_ALTITUDE, 0]} visible={isDangerActive}>
+        {DANGER_PHOTOS.map((item, idx) => (
+          <DangerZoneBillboard3D
+            key={item.id}
+            item={item}
+            angle={dangerAngles[idx] ?? 0}
+            arcRadius={dangerArcRadius}
+            isVisible={isDangerActive}
+            onDimensionsChange={handleBillboardDimensionsChange}
+          />
+        ))}
+      </group>
+
+      {/* Shared High-Altitude Open-Sky Framing Ring for Rayder Showcase */}
+      <group position={[0, POS07_SKY_ALTITUDE, 0]} visible={pos07SkyView === 'rayder_showcase'}>
         <mesh ref={haloRingRef} position={[0, 0.5, -9]} rotation={[0.25, 0, 0]}>
           <torusGeometry args={[12.5, 0.07, 14, 72]} />
           <meshBasicMaterial
@@ -622,48 +787,6 @@ export function Pos07SkyRealms() {
             opacity={0.42}
           />
         </mesh>
-
-        {/* =====================================================================
-            SKY REALM A: DANGER ZONE — PURE 5 HUGE PHOTO CARDS LEFT TO RIGHT
-            Zero header text, zero card text; return button lives at bottom-right HUD.
-           ===================================================================== */}
-        {pos07SkyView === 'danger_zone' && skyReady && (
-          <Html position={[0, 0.1, 0.5]} center transform={false} style={{ pointerEvents: 'auto' }}>
-            <div className="w-[96vw] max-w-[1440px] select-none px-2">
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-                {DANGER_PHOTOS.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() =>
-                      setLightboxItem({
-                        title: item.title[lang],
-                        subtitle: item.subtitle[lang],
-                        caption: item.caption[lang],
-                        assetPath: item.path,
-                        realm: activeRealm,
-                        variant: 'card',
-                        slotIndex: item.slotIndex,
-                      })
-                    }
-                    aria-label={item.title[lang]}
-                    className="group relative aspect-[2/3] w-full overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] focus:outline-none"
-                    style={cardSurfaceStyle}
-                  >
-                    <img
-                      src={dangerImageUrls[idx]}
-                      alt={item.title[lang]}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Maximize2 className="h-4 w-4" />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Html>
-        )}
 
         {/* =====================================================================
             SKY REALM B: RAYDER IMUT FLOATING 3D DEVELOPER SHOWCASE WORLD
