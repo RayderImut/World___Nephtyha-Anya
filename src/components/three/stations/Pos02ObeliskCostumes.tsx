@@ -239,7 +239,7 @@ export function Pos02ObeliskCostumes() {
 
   const obeliskRef = useRef<THREE.Group>(null)
   const isDivine = activeRealm === 'divine'
-  const isFocused = currentPos === 2 && circularDist(scrollProgress, 2 / 8) < 0.048
+  const isFocused = currentPos === 2 && circularDist(scrollProgress, 2 / 9) < 0.045
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime()

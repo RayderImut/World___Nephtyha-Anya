@@ -8,7 +8,7 @@ export type AppPhase =
   | 'TRANSITION_3S'
   | 'SPATIAL_TOUR'
 
-export type StationIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
+export type StationIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
 export interface BilingualText {
   en: string

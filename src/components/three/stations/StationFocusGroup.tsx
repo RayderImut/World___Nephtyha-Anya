@@ -29,7 +29,7 @@ export function StationFocusGroup({ index, children }: StationFocusGroupProps) {
   const revealRef = useRef(index === 0 ? 1 : 0)
   const activeRealm = useAppStore((s) => s.activeRealm)
   const anchor = useMemo(() => getStationStageAnchor(activeRealm, index), [activeRealm, index])
-  const targetT = index / 8
+  const targetT = index / 9
 
   useFrame((_, rawDelta) => {
     const group = groupRef.current

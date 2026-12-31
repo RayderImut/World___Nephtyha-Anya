@@ -272,7 +272,7 @@ export function CameraRig() {
       ) {
         return
       }
-      const nextPos = ((st.currentPos + 1) % 8) as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
+      const nextPos = ((st.currentPos + 1) % 9) as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
       st.jumpToPos(nextPos)
     }, ms)
     return () => window.clearInterval(timer)
@@ -281,7 +281,7 @@ export function CameraRig() {
   // Handle Constellation HUD Quick-Jump & "Skip to Pos 05" / "Continue to Pos 05"
   useEffect(() => {
     if (!jumpRequest || phase !== 'SPATIAL_TOUR') return
-    const targetT = jumpRequest.pos / 8
+    const targetT = jumpRequest.pos / 9
     const lenis = lenisRef.current
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
 
@@ -357,42 +357,29 @@ export function CameraRig() {
         return c * c * (3 - 2 * c)
       }
 
-      // Precision One-Shot Choreography (44.0s total, stops cleanly at Pos 00 — NO looping!):
-      //  0.0 -  3.5s : Pos 00 (Beranda) — pan right & left clearly
-      //  3.5 -  5.5s : Glide Pos 00 -> Pos 01 (1/8)
-      //  5.5 -  8.0s : Pos 01 (Profil) — hold clearly
-      //  8.0 - 10.0s : Glide Pos 01 -> Pos 02 (2/8)
-      // 10.0 - 15.5s : Pos 02 (Lore & Kostum) — pan right -> left -> center (±44°) to reveal all 5 costumes
-      // 15.5 - 17.5s : Glide Pos 02 -> Pos 03 (3/8)
-      // 17.5 - 20.5s : Pos 03 (Media Vortex) — hold steady for 3 full seconds
-      // 20.5 - 22.5s : Glide Pos 03 -> Pos 04 (4/8)
-      // 22.5 - 29.0s : Enter Pos 04 Gallery Room -> rotate 360° slowly for 5 full seconds (23.5–28.5s) -> exit
-      // 29.0 - 31.5s : Glide Pos 04 -> Pos 05 (5/8) & view Jadwal
-      // 31.5 - 35.0s : Glide Pos 05 -> Pos 06 (6/8) & view Tagar & Aturan
-      // 35.0 - 38.5s : Glide Pos 06 -> Pos 07 (7/8) & view Dukungan
-      // 38.5 - 42.5s : Glide Pos 07 -> Pos 00 (1.0 -> 0.0) & STOP cleanly!
+      // Precision One-Shot Choreography (Pos 00 -> Pos 08 -> stops cleanly at Pos 00, NO looping!):
       if (t < 3.5) {
         rawProgressRef.current = 0
         cinemaYawOverride = Math.sin((t / 3.5) * Math.PI * 2) * 0.24
       } else if (t < 5.5) {
-        rawProgressRef.current = THREE.MathUtils.lerp(0, 1 / 8, easeInOut((t - 3.5) / 2.0))
+        rawProgressRef.current = THREE.MathUtils.lerp(0, 1 / 9, easeInOut((t - 3.5) / 2.0))
       } else if (t < 8.0) {
-        rawProgressRef.current = 1 / 8
+        rawProgressRef.current = 1 / 9
       } else if (t < 10.0) {
-        rawProgressRef.current = THREE.MathUtils.lerp(1 / 8, 2 / 8, easeInOut((t - 8.0) / 2.0))
+        rawProgressRef.current = THREE.MathUtils.lerp(1 / 9, 2 / 9, easeInOut((t - 8.0) / 2.0))
       } else if (t < 15.5) {
-        rawProgressRef.current = 2 / 8
+        rawProgressRef.current = 2 / 9
         // Pan right -> left -> center so all 5 costumes are showcased clearly
         cinemaYawOverride = Math.sin(((t - 10.0) / 5.5) * Math.PI * 2) * 0.78
       } else if (t < 17.5) {
-        rawProgressRef.current = THREE.MathUtils.lerp(2 / 8, 3 / 8, easeInOut((t - 15.5) / 2.0))
+        rawProgressRef.current = THREE.MathUtils.lerp(2 / 9, 3 / 9, easeInOut((t - 15.5) / 2.0))
       } else if (t < 20.5) {
         // Hold steady at Pos 03 Media for 3 full seconds
-        rawProgressRef.current = 3 / 8
+        rawProgressRef.current = 3 / 9
       } else if (t < 22.5) {
-        rawProgressRef.current = THREE.MathUtils.lerp(3 / 8, 4 / 8, easeInOut((t - 20.5) / 2.0))
+        rawProgressRef.current = THREE.MathUtils.lerp(3 / 9, 4 / 9, easeInOut((t - 20.5) / 2.0))
       } else if (t < 29.5) {
-        rawProgressRef.current = 4 / 8
+        rawProgressRef.current = 4 / 9
         if (!cinemaPos04EnteredRef.current) {
           cinemaPos04EnteredRef.current = true
           st.enterPos04Chamber()
@@ -406,19 +393,24 @@ export function CameraRig() {
           st.exitPos04Chamber(false)
         }
       } else if (t < 31.5) {
-        rawProgressRef.current = THREE.MathUtils.lerp(4 / 8, 5 / 8, easeInOut((t - 29.5) / 2.0))
+        rawProgressRef.current = THREE.MathUtils.lerp(4 / 9, 5 / 9, easeInOut((t - 29.5) / 2.0))
       } else if (t < 33.2) {
-        rawProgressRef.current = 5 / 8
+        rawProgressRef.current = 5 / 9
       } else if (t < 35.2) {
-        rawProgressRef.current = THREE.MathUtils.lerp(5 / 8, 6 / 8, easeInOut((t - 33.2) / 2.0))
+        rawProgressRef.current = THREE.MathUtils.lerp(5 / 9, 6 / 9, easeInOut((t - 33.2) / 2.0))
       } else if (t < 36.8) {
-        rawProgressRef.current = 6 / 8
+        rawProgressRef.current = 6 / 9
       } else if (t < 38.8) {
-        rawProgressRef.current = THREE.MathUtils.lerp(6 / 8, 7 / 8, easeInOut((t - 36.8) / 2.0))
+        rawProgressRef.current = THREE.MathUtils.lerp(6 / 9, 7 / 9, easeInOut((t - 36.8) / 2.0))
       } else if (t < 40.5) {
-        rawProgressRef.current = 7 / 8
-      } else if (t < 43.2) {
-        rawProgressRef.current = THREE.MathUtils.lerp(7 / 8, 0.9995, easeInOut((t - 40.5) / 2.7))
+        rawProgressRef.current = 7 / 9
+      } else if (t < 42.5) {
+        rawProgressRef.current = THREE.MathUtils.lerp(7 / 9, 8 / 9, easeInOut((t - 40.5) / 2.0))
+      } else if (t < 46.0) {
+        // Showcase Pos 08 Giant Cinema Screen for 3.5 seconds
+        rawProgressRef.current = 8 / 9
+      } else if (t < 48.8) {
+        rawProgressRef.current = THREE.MathUtils.lerp(8 / 9, 0.9995, easeInOut((t - 46.0) / 2.8))
       } else {
         // Land back cleanly at Pos 00 and STOP (never loops!)
         rawProgressRef.current = 0

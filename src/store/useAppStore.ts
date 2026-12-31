@@ -36,7 +36,7 @@ export const STATIONS: StationMeta[] = [
     twilightName: 'Obsidian Welcome Ruins',
     labelEn: 'Welcome',
     labelId: 'Beranda',
-    t: 0 / 8,
+    t: 0 / 9,
   },
   {
     index: 1,
@@ -45,7 +45,7 @@ export const STATIONS: StationMeta[] = [
     twilightName: 'Fractured Mirror Hall',
     labelEn: 'Profile',
     labelId: 'Profil',
-    t: 1 / 8,
+    t: 1 / 9,
   },
   {
     index: 2,
@@ -54,7 +54,7 @@ export const STATIONS: StationMeta[] = [
     twilightName: 'Corrupted Obelisk & Costumes',
     labelEn: 'Lore & Costumes',
     labelId: 'Lore & Kostum',
-    t: 2 / 8,
+    t: 2 / 9,
   },
   {
     index: 3,
@@ -63,7 +63,7 @@ export const STATIONS: StationMeta[] = [
     twilightName: 'Cyber Media Vortex',
     labelEn: 'Media Hub',
     labelId: 'Media',
-    t: 3 / 8,
+    t: 3 / 9,
   },
   {
     index: 4,
@@ -72,7 +72,7 @@ export const STATIONS: StationMeta[] = [
     twilightName: 'The Obsidian Reflective Chamber',
     labelEn: 'Reflective Chamber',
     labelId: 'Ruang Galeri',
-    t: 4 / 8,
+    t: 4 / 9,
   },
   {
     index: 5,
@@ -81,7 +81,7 @@ export const STATIONS: StationMeta[] = [
     twilightName: 'Eclipse Sundial',
     labelEn: 'Schedule',
     labelId: 'Jadwal',
-    t: 5 / 8,
+    t: 5 / 9,
   },
   {
     index: 6,
@@ -90,7 +90,7 @@ export const STATIONS: StationMeta[] = [
     twilightName: "Forbidden Archive (Mummy's Nexus)",
     labelEn: 'Archive & Rules',
     labelId: 'Tagar & Aturan',
-    t: 6 / 8,
+    t: 6 / 9,
   },
   {
     index: 7,
@@ -99,7 +99,16 @@ export const STATIONS: StationMeta[] = [
     twilightName: 'The Twilight Offering Altar',
     labelEn: 'Support & Credits',
     labelId: 'Dukungan',
-    t: 7 / 8,
+    t: 7 / 9,
+  },
+  {
+    index: 8,
+    code: '08',
+    divineName: 'Solar Cinema Sanctuary',
+    twilightName: 'Eclipse Cinema Abyss',
+    labelEn: 'Cinema',
+    labelId: 'Video',
+    t: 8 / 9,
   },
 ]
 

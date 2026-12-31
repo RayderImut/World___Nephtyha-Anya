@@ -19,6 +19,7 @@ import { Pos04ReflectiveChamber } from './stations/Pos04ReflectiveChamber'
 import { Pos05Sundial } from './stations/Pos05Sundial'
 import { Pos06ArchiveNexus } from './stations/Pos06ArchiveNexus'
 import { Pos07OfferingAltar } from './stations/Pos07OfferingAltar'
+import { Pos08CinemaSanctuary } from './stations/Pos08CinemaSanctuary'
 
 interface BoundaryState {
   hasError: boolean
@@ -672,6 +673,7 @@ export function SceneManager() {
                 <Pos05Sundial />
                 <Pos06ArchiveNexus />
                 <Pos07OfferingAltar />
+                <Pos08CinemaSanctuary />
               </>
             )}
 
