@@ -756,8 +756,16 @@ export function Pos07SkyRealms() {
     []
   )
 
-  const dangerArcRadius = 36.0
+  const dangerArcRadius = isDivine ? 36.0 : 24.5
   const dangerAngles = useMemo(() => {
+    // Mode Twilight: wide-spaced sweeping concave semi-circle (-65°..+65°) facing directly inward toward viewer
+    if (!isDivine) {
+      const n = dangerPhotos.length
+      if (n <= 1) return [0]
+      const halfSpan = Math.PI * 0.36 // ±65° (130° grand concave semi-circle)
+      return dangerPhotos.map((_, i) => -halfSpan + (i / (n - 1)) * (halfSpan * 2))
+    }
+
     const gap = 1.6
     const widths = dangerPhotos.map((p) => billboardWidths[p.id] ?? 8.6)
     const centers: number[] = []
@@ -774,7 +782,7 @@ export function Pos07SkyRealms() {
     }
     const mid = (centers[0] + centers[centers.length - 1]) / 2
     return centers.map((c) => (c - mid) / dangerArcRadius)
-  }, [billboardWidths, dangerPhotos])
+  }, [billboardWidths, dangerPhotos, dangerArcRadius, isDivine])
 
   // Mount floating Showcase HTML strictly AFTER the 950ms rocket flight completes for 60 FPS launch
   useEffect(() => {
