@@ -134,7 +134,7 @@
       },
       "twilight": {
         "path": "assets/twilight/pos02_costumes/costume_5.webp",
-        "name": { "en": "Abyssal Pharaoh Shroud", "id": "Selubung Firaun Abisal" },
+        "name": { "en": "Abyssal Egyptian Shroud", "id": "Selubung Mesir Abyssal" },
         "tag": { "en": "TWILIGHT · SOVEREIGN", "id": "TWILIGHT · ABISAL" },
         "description": {
           "en": "Sovereign corrupted cloak of endless twilight sky woven with glowing cyan hieroglyphs and eclipse crowns.",

@@ -162,8 +162,34 @@ export function Pos03MediaVortex() {
   const [liveVideos, setLiveVideos] = useState<VideoItem[] | null>(null)
   const [isLiveSynced, setIsLiveSynced] = useState(false)
 
+  // True 3D orbital animation state for the 4 media cards revolving around the center character
+  const orbitPhaseRef = useRef(0.35)
+  const orbitCardRefs = useRef<Array<THREE.Group | null>>([null, null, null, null])
+
   const isDivine = activeRealm === 'divine'
   const spec = REALM_ASSETS[activeRealm].pos03_pose
+
+  useFrame((_, rawDelta) => {
+    if (currentPos !== 3 || isMaximized) return
+    const dt = Math.min(rawDelta, 0.05)
+    // Pause smoothly when hovering any card so clicking & video previews are effortless
+    const speed = hoveredOrbit ? 0.0 : isDivine ? 0.24 : 0.28
+    orbitPhaseRef.current = (orbitPhaseRef.current + dt * speed) % (Math.PI * 2)
+
+    const rx = 5.35
+    const rz = 3.25
+    const tiltY = 1.45
+
+    for (let i = 0; i < 4; i++) {
+      const grp = orbitCardRefs.current[i]
+      if (!grp) continue
+      const theta = orbitPhaseRef.current + (i * Math.PI) / 2
+      const x = Math.cos(theta) * rx
+      const z = Math.sin(theta) * rz
+      const y = -Math.cos(theta) * tiltY + 0.15
+      grp.position.set(x, y, z)
+    }
+  })
 
   // Short hover-intent delay (220ms) before mounting live muted YouTube preview iframe
   useEffect(() => {
@@ -372,226 +398,238 @@ export function Pos03MediaVortex() {
       />
 
       {/* =====================================================================
-          4 ORBITING MEDIA CARDS SURROUNDING THE CENTER CHARACTER
+          4 ORBITING MEDIA CARDS CONTINUOUSLY REVOLVING AROUND CENTER CHARACTER
          ===================================================================== */}
       {currentPos === 3 && !isMaximized && (
         <>
-          {/* TOP-LEFT ORBIT CARD: STREAM ARCHIVES (2x3 Grid) */}
-          <Html position={[-4.55, 1.85, -0.35]} center transform={false} style={{ pointerEvents: 'auto' }}>
-            <div
-              onMouseEnter={() => setHoveredOrbit(true)}
-              onMouseLeave={() => {
-                setHoveredOrbit(false)
-                setHoveredVideo(null)
-              }}
-              className="w-[265px] sm:w-[300px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.03]"
-              style={{
-                ...glassCardStyle,
-                transform: 'perspective(900px) rotateY(14deg) rotateZ(-4deg)',
-              }}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <p
-                  className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase"
-                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
-                >
-                  STREAM ARCHIVES
-                </p>
-                <span
-                  className="inline-flex items-center gap-1 text-[8.5px] font-bold tracking-[0.16em] uppercase"
-                  style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
-                >
-                  <Radio className="h-2.5 w-2.5 animate-pulse" />
-                  <span>{isLiveSynced ? 'LIVE' : 'SYNC'}</span>
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 gap-1.5">
-                {streamVideos.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onMouseEnter={() => setHoveredVideo(v)}
-                    onMouseLeave={() => setHoveredVideo((p) => (p?.id === v.id ? null : p))}
-                    onClick={() => setActiveVideo(v)}
-                    className="group relative overflow-hidden rounded-md bg-black aspect-video"
-                    title={v.title[lang]}
-                  >
-                    <img
-                      src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`}
-                      alt={v.title[lang]}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                    />
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/10 transition-colors">
-                      <Play className="h-3 w-3 text-white fill-white drop-shadow" />
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-2 flex items-center justify-between text-[9.5px] opacity-80">
-                <span className="truncate max-w-[180px]" style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}>
-                  {streamVideos[0] ? formatReleaseDate(streamVideos[0].published, lang) : 'YouTube'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => openCategoryDrawer('live')}
-                  className="font-bold uppercase tracking-[0.14em] hover:underline"
-                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
-                >
-                  {lang === 'id' ? 'Lihat Semua' : 'View All'}
-                </button>
-              </div>
-            </div>
-          </Html>
-
-          {/* TOP-RIGHT ORBIT CARD: ORIGINAL / COVER SONGS */}
-          {coverVideo && (
-            <Html position={[4.55, 1.95, -0.3]} center transform={false} style={{ pointerEvents: 'auto' }}>
-              <button
-                type="button"
-                onMouseEnter={() => {
-                  setHoveredOrbit(true)
-                  setHoveredVideo(coverVideo)
-                }}
+          {/* ORBIT CARD 1: STREAM ARCHIVES (2x3 Grid) */}
+          <group
+            ref={(el) => {
+              orbitCardRefs.current[0] = el
+            }}
+          >
+            <Html position={[0, 0, 0]} center transform distanceFactor={8.6} style={{ pointerEvents: 'auto' }}>
+              <div
+                onMouseEnter={() => setHoveredOrbit(true)}
                 onMouseLeave={() => {
                   setHoveredOrbit(false)
                   setHoveredVideo(null)
-                  setPreviewVideoId(null)
                 }}
-                onClick={() => setActiveVideo(coverVideo)}
-                className="group text-left w-[250px] sm:w-[275px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.04]"
-                style={{
-                  ...glassCardStyle,
-                  transform: 'perspective(900px) rotateY(-14deg) rotateZ(4deg)',
-                }}
+                className="w-[265px] sm:w-[295px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.04]"
+                style={glassCardStyle}
               >
-                <p
-                  className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase mb-2"
-                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
-                >
-                  ORIGINAL & COVER SONGS
-                </p>
-                {renderVideoThumb(coverVideo)}
-                <p
-                  className="mt-2 text-[11px] font-semibold line-clamp-1"
-                  style={{ color: isDivine ? '#2A1C13' : '#F8FAFF' }}
-                >
-                  {coverVideo.title[lang]}
-                </p>
-                <p
-                  className="mt-0.5 flex items-center gap-1 text-[9.5px] opacity-80"
-                  style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}
-                >
-                  <Calendar className="h-2.5 w-2.5" />
-                  <span>{formatReleaseDate(coverVideo.published, lang) || 'YouTube'}</span>
-                </p>
-              </button>
-            </Html>
-          )}
+                <div className="flex items-center justify-between mb-2">
+                  <p
+                    className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase"
+                    style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                  >
+                    STREAM ARCHIVES
+                  </p>
+                  <span
+                    className="inline-flex items-center gap-1 text-[8.5px] font-bold tracking-[0.16em] uppercase"
+                    style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
+                  >
+                    <Radio className="h-2.5 w-2.5 animate-pulse" />
+                    <span>{isLiveSynced ? 'LIVE' : 'SYNC'}</span>
+                  </span>
+                </div>
 
-          {/* BOTTOM-LEFT ORBIT CARD: MUSIC VIDEOS */}
-          {musicVideo && (
-            <Html position={[-4.5, -1.65, 0.75]} center transform={false} style={{ pointerEvents: 'auto' }}>
-              <button
-                type="button"
-                onMouseEnter={() => {
-                  setHoveredOrbit(true)
-                  setHoveredVideo(musicVideo)
-                }}
+                <div className="grid grid-cols-3 gap-1.5">
+                  {streamVideos.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onMouseEnter={() => setHoveredVideo(v)}
+                      onMouseLeave={() => setHoveredVideo((p) => (p?.id === v.id ? null : p))}
+                      onClick={() => setActiveVideo(v)}
+                      className="group relative overflow-hidden rounded-md bg-black aspect-video"
+                      title={v.title[lang]}
+                    >
+                      <img
+                        src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`}
+                        alt={v.title[lang]}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                      />
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/10 transition-colors">
+                        <Play className="h-3 w-3 text-white fill-white drop-shadow" />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-2 flex items-center justify-between text-[9.5px] opacity-80">
+                  <span className="truncate max-w-[180px]" style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}>
+                    {streamVideos[0] ? formatReleaseDate(streamVideos[0].published, lang) : 'YouTube'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openCategoryDrawer('live')}
+                    className="font-bold uppercase tracking-[0.14em] hover:underline"
+                    style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                  >
+                    {lang === 'id' ? 'Lihat Semua' : 'View All'}
+                  </button>
+                </div>
+              </div>
+            </Html>
+          </group>
+
+          {/* ORBIT CARD 2: ORIGINAL / COVER SONGS */}
+          <group
+            ref={(el) => {
+              orbitCardRefs.current[1] = el
+            }}
+          >
+            {coverVideo && (
+              <Html position={[0, 0, 0]} center transform distanceFactor={8.6} style={{ pointerEvents: 'auto' }}>
+                <button
+                  type="button"
+                  onMouseEnter={() => {
+                    setHoveredOrbit(true)
+                    setHoveredVideo(coverVideo)
+                  }}
+                  onMouseLeave={() => {
+                    setHoveredOrbit(false)
+                    setHoveredVideo(null)
+                    setPreviewVideoId(null)
+                  }}
+                  onClick={() => setActiveVideo(coverVideo)}
+                  className="group text-left w-[250px] sm:w-[275px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.05]"
+                  style={glassCardStyle}
+                >
+                  <p
+                    className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase mb-2"
+                    style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                  >
+                    ORIGINAL & COVER SONGS
+                  </p>
+                  {renderVideoThumb(coverVideo)}
+                  <p
+                    className="mt-2 text-[11px] font-semibold line-clamp-1"
+                    style={{ color: isDivine ? '#2A1C13' : '#F8FAFF' }}
+                  >
+                    {coverVideo.title[lang]}
+                  </p>
+                  <p
+                    className="mt-0.5 flex items-center gap-1 text-[9.5px] opacity-80"
+                    style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}
+                  >
+                    <Calendar className="h-2.5 w-2.5" />
+                    <span>{formatReleaseDate(coverVideo.published, lang) || 'YouTube'}</span>
+                  </p>
+                </button>
+              </Html>
+            )}
+          </group>
+
+          {/* ORBIT CARD 3: MUSIC VIDEOS */}
+          <group
+            ref={(el) => {
+              orbitCardRefs.current[2] = el
+            }}
+          >
+            {musicVideo && (
+              <Html position={[0, 0, 0]} center transform distanceFactor={8.6} style={{ pointerEvents: 'auto' }}>
+                <button
+                  type="button"
+                  onMouseEnter={() => {
+                    setHoveredOrbit(true)
+                    setHoveredVideo(musicVideo)
+                  }}
+                  onMouseLeave={() => {
+                    setHoveredOrbit(false)
+                    setHoveredVideo(null)
+                    setPreviewVideoId(null)
+                  }}
+                  onClick={() => setActiveVideo(musicVideo)}
+                  className="group text-left w-[250px] sm:w-[275px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.05]"
+                  style={glassCardStyle}
+                >
+                  <p
+                    className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase mb-2"
+                    style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                  >
+                    MUSIC VIDEOS
+                  </p>
+                  {renderVideoThumb(musicVideo)}
+                  <p
+                    className="mt-2 text-[11px] font-semibold line-clamp-1"
+                    style={{ color: isDivine ? '#2A1C13' : '#F8FAFF' }}
+                  >
+                    {musicVideo.title[lang]}
+                  </p>
+                  <p
+                    className="mt-0.5 flex items-center gap-1 text-[9.5px] opacity-80"
+                    style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}
+                  >
+                    <Calendar className="h-2.5 w-2.5" />
+                    <span>{formatReleaseDate(musicVideo.published, lang) || 'YouTube'}</span>
+                  </p>
+                </button>
+              </Html>
+            )}
+          </group>
+
+          {/* ORBIT CARD 4: CLIPS & SHORTS (3 Vertical 9:16 Cards) */}
+          <group
+            ref={(el) => {
+              orbitCardRefs.current[3] = el
+            }}
+          >
+            <Html position={[0, 0, 0]} center transform distanceFactor={8.6} style={{ pointerEvents: 'auto' }}>
+              <div
+                onMouseEnter={() => setHoveredOrbit(true)}
                 onMouseLeave={() => {
                   setHoveredOrbit(false)
                   setHoveredVideo(null)
-                  setPreviewVideoId(null)
                 }}
-                onClick={() => setActiveVideo(musicVideo)}
-                className="group text-left w-[250px] sm:w-[275px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.04]"
-                style={{
-                  ...glassCardStyle,
-                  transform: 'perspective(900px) rotateY(15deg) rotateZ(5deg)',
-                }}
+                className="w-[265px] sm:w-[295px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.04]"
+                style={glassCardStyle}
               >
-                <p
-                  className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase mb-2"
-                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
-                >
-                  MUSIC VIDEOS
-                </p>
-                {renderVideoThumb(musicVideo)}
-                <p
-                  className="mt-2 text-[11px] font-semibold line-clamp-1"
-                  style={{ color: isDivine ? '#2A1C13' : '#F8FAFF' }}
-                >
-                  {musicVideo.title[lang]}
-                </p>
-                <p
-                  className="mt-0.5 flex items-center gap-1 text-[9.5px] opacity-80"
-                  style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}
-                >
-                  <Calendar className="h-2.5 w-2.5" />
-                  <span>{formatReleaseDate(musicVideo.published, lang) || 'YouTube'}</span>
-                </p>
-              </button>
-            </Html>
-          )}
-
-          {/* BOTTOM-RIGHT ORBIT CARD: CLIPS & SHORTS (3 Vertical 9:16 Cards) */}
-          <Html position={[4.6, -1.6, 0.8]} center transform={false} style={{ pointerEvents: 'auto' }}>
-            <div
-              onMouseEnter={() => setHoveredOrbit(true)}
-              onMouseLeave={() => {
-                setHoveredOrbit(false)
-                setHoveredVideo(null)
-              }}
-              className="w-[265px] sm:w-[300px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.03]"
-              style={{
-                ...glassCardStyle,
-                transform: 'perspective(900px) rotateY(-15deg) rotateZ(-5deg)',
-              }}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <p
-                  className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase"
-                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
-                >
-                  CLIPS & SHORTS
-                </p>
-                <button
-                  type="button"
-                  onClick={() => openCategoryDrawer('shorts')}
-                  className="text-[9.5px] font-bold uppercase tracking-[0.14em] hover:underline"
-                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
-                >
-                  {lang === 'id' ? 'Semua' : 'All'}
-                </button>
-              </div>
-
-              <div className="grid grid-cols-3 gap-1.5">
-                {shortVideos.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onMouseEnter={() => setHoveredVideo(v)}
-                    onMouseLeave={() => setHoveredVideo((p) => (p?.id === v.id ? null : p))}
-                    onClick={() => setActiveVideo(v)}
-                    className="group relative overflow-hidden rounded-lg bg-black aspect-[9/14]"
-                    title={v.title[lang]}
+                <div className="flex items-center justify-between mb-2">
+                  <p
+                    className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase"
+                    style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
                   >
-                    <img
-                      src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`}
-                      alt={v.title[lang]}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                    />
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/5 transition-colors">
-                      <Play className="h-3.5 w-3.5 text-white fill-white drop-shadow" />
-                    </span>
+                    CLIPS & SHORTS
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openCategoryDrawer('shorts')}
+                    className="text-[9.5px] font-bold uppercase tracking-[0.14em] hover:underline"
+                    style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                  >
+                    {lang === 'id' ? 'Semua' : 'All'}
                   </button>
-                ))}
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5">
+                  {shortVideos.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onMouseEnter={() => setHoveredVideo(v)}
+                      onMouseLeave={() => setHoveredVideo((p) => (p?.id === v.id ? null : p))}
+                      onClick={() => setActiveVideo(v)}
+                      className="group relative overflow-hidden rounded-lg bg-black aspect-[9/14]"
+                      title={v.title[lang]}
+                    >
+                      <img
+                        src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`}
+                        alt={v.title[lang]}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                      />
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/5 transition-colors">
+                        <Play className="h-3.5 w-3.5 text-white fill-white drop-shadow" />
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          </Html>
+            </Html>
+          </group>
 
           {/* LEFT FLANKING MINIMALIST CATEGORY LABELS */}
           <Html position={[-7.55, 0.1, 0.4]} center transform={false} style={{ pointerEvents: 'auto' }}>
