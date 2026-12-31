@@ -126,6 +126,7 @@ interface AppState {
   activeVideo: VideoItem | null
   videoFilter: VideoCategory
   lightboxItem: LightboxPayload | null
+  isPortfolioOpen: boolean
   selectedLoreId: string
   flippedCostumes: Record<string, boolean>
   toastMessage: string | null
@@ -153,6 +154,7 @@ interface AppState {
   setActiveVideo: (video: VideoItem | null) => void
   setVideoFilter: (filter: VideoCategory) => void
   setLightboxItem: (item: LightboxPayload | null) => void
+  setPortfolioOpen: (open: boolean) => void
   setSelectedLoreId: (id: string) => void
   toggleCostumeFlip: (costumeId: string) => void
   showToast: (message: string) => void
@@ -200,6 +202,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   activeVideo: null,
   videoFilter: 'all',
   lightboxItem: null,
+  isPortfolioOpen: false,
   selectedLoreId: 'divine-origin',
   flippedCostumes: {},
   toastMessage: null,
@@ -344,6 +347,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setActiveVideo: (activeVideo) => set({ activeVideo }),
   setVideoFilter: (videoFilter) => set({ videoFilter }),
   setLightboxItem: (lightboxItem) => set({ lightboxItem }),
+  setPortfolioOpen: (isPortfolioOpen) => set({ isPortfolioOpen }),
   setSelectedLoreId: (selectedLoreId) => set({ selectedLoreId }),
 
   toggleCostumeFlip: (costumeId) =>

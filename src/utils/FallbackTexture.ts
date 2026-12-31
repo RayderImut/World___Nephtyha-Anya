@@ -44,8 +44,8 @@ function drawAnkh(
 
 function renderFallbackCanvas(opts: FallbackTextureOptions): HTMLCanvasElement {
   const isDivine = opts.realm === 'divine'
-  const w = opts.width ?? (opts.variant === 'pos04' ? 1024 : opts.variant === 'card' ? 1024 : 1280)
-  const h = opts.height ?? (opts.variant === 'pos04' ? 576 : opts.variant === 'card' ? 1280 : 1760)
+  const w = opts.width ?? (opts.variant === 'pos04' ? 800 : opts.variant === 'card' ? 640 : 960)
+  const h = opts.height ?? (opts.variant === 'pos04' ? 450 : opts.variant === 'card' ? 800 : 1320)
   const seed = opts.seed ?? 1
 
   const canvas = document.createElement('canvas')

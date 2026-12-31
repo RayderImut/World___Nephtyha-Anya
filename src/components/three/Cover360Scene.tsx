@@ -160,7 +160,163 @@ function DistantEgyptianPyramid({ position, radius, height, withHalo = false }: 
  * - Surrounding 20-photo 360° ring starts ONLY to the sides (`±62°..180°`) — zero photos behind
  *   the front explanation or main photo.
  * - Moving/playing with the cursor rotates 360° smoothly; scrolling down enters Dashboard directly.
+/**
+ * Zero-Lag Interactive Desert Sand Floor:
+ * - Uses a pre-allocated pool (4 expanding golden sand ripples + 1 single Points draw call for 32 sand motes).
+ * - Clicking anywhere on the desert sand (ignoring drags) spawns a golden sand-wave ripple & swirling dust burst.
  */
+function DesertSandInteractiveFloor() {
+  const RIPPLE_POOL = 4
+  const PARTICLE_COUNT = 32
+
+  const ringRefs = useRef<Array<THREE.Mesh | null>>([])
+  const rippleStateRef = useRef(
+    Array.from({ length: RIPPLE_POOL }, () => ({ active: false, age: 0, x: 0, z: 0 }))
+  )
+  const nextRippleIdxRef = useRef(0)
+
+  const pointsRef = useRef<THREE.Points>(null)
+  const { positions, velocities, ages } = useMemo(() => {
+    const pos = new Float32Array(PARTICLE_COUNT * 3)
+    const vel = new Float32Array(PARTICLE_COUNT * 3)
+    const age = new Float32Array(PARTICLE_COUNT)
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      pos[i * 3 + 1] = -999
+      age[i] = 99
+    }
+    return { positions: pos, velocities: vel, ages: age }
+  }, [])
+
+  const spawnSandBurst = (px: number, pz: number) => {
+    // 1. Activate next pre-allocated golden sand ripple ring
+    const idx = nextRippleIdxRef.current % RIPPLE_POOL
+    nextRippleIdxRef.current += 1
+    rippleStateRef.current[idx] = { active: true, age: 0, x: px, z: pz }
+
+    // 2. Activate a 16-grain swirling sand puff from the pre-allocated particle pool
+    const baseOffset = (idx % 2) * 16
+    for (let i = 0; i < 16; i++) {
+      const pIdx = baseOffset + i
+      const ang = (i / 16) * Math.PI * 2 + (idx * 0.4)
+      const spd = 1.6 + (i % 4) * 0.65
+      positions[pIdx * 3] = px + Math.cos(ang) * 0.25
+      positions[pIdx * 3 + 1] = -4.05
+      positions[pIdx * 3 + 2] = pz + Math.sin(ang) * 0.25
+      velocities[pIdx * 3] = Math.cos(ang) * spd
+      velocities[pIdx * 3 + 1] = 2.6 + (i % 3) * 0.9
+      velocities[pIdx * 3 + 2] = Math.sin(ang) * spd
+      ages[pIdx] = 0
+    }
+    if (pointsRef.current) {
+      ;(pointsRef.current.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true
+    }
+  }
+
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05)
+
+    // Update pooled sand ripples
+    for (let i = 0; i < RIPPLE_POOL; i++) {
+      const st = rippleStateRef.current[i]
+      const mesh = ringRefs.current[i]
+      if (!mesh) continue
+      if (!st.active) {
+        mesh.visible = false
+        continue
+      }
+      st.age += dt
+      const dur = 1.15
+      if (st.age >= dur) {
+        st.active = false
+        mesh.visible = false
+        continue
+      }
+      const p = st.age / dur
+      mesh.visible = true
+      mesh.position.set(st.x, -4.14, st.z)
+      const sc = 0.45 + p * 5.2
+      mesh.scale.set(sc, sc, 1)
+      const mat = mesh.material as THREE.MeshBasicMaterial
+      mat.opacity = (1 - p) * 0.68
+    }
+
+    // Update pooled rising golden sand grains
+    const pts = pointsRef.current
+    if (!pts) return
+    let dirty = false
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      if (ages[i] >= 1.2) continue
+      ages[i] += dt
+      dirty = true
+      if (ages[i] >= 1.2) {
+        positions[i * 3 + 1] = -999
+        continue
+      }
+      velocities[i * 3 + 1] -= 4.2 * dt // gentle gravity arc
+      positions[i * 3] += velocities[i * 3] * dt
+      positions[i * 3 + 1] += velocities[i * 3 + 1] * dt
+      positions[i * 3 + 2] += velocities[i * 3 + 2] * dt
+    }
+    if (dirty) {
+      ;(pts.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true
+    }
+  })
+
+  return (
+    <group>
+      {/* Clickable Sunlit Golden Desert Floor */}
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -4.2, 0]}
+        onClick={(e) => {
+          if (e.delta > 6) return
+          e.stopPropagation()
+          spawnSandBurst(e.point.x, e.point.z)
+        }}
+      >
+        <circleGeometry args={[210, 64]} />
+        <meshStandardMaterial color="#F6D884" roughness={0.88} metalness={0.05} />
+      </mesh>
+
+      {/* Pre-allocated Golden Sand Wave Ripples */}
+      {Array.from({ length: RIPPLE_POOL }).map((_, i) => (
+        <mesh
+          key={`sand-ring-${i}`}
+          ref={(el) => {
+            ringRefs.current[i] = el
+          }}
+          rotation={[-Math.PI / 2, 0, 0]}
+          visible={false}
+        >
+          <ringGeometry args={[0.72, 1.0, 32]} />
+          <meshBasicMaterial
+            color="#FFF2B8"
+            transparent
+            opacity={0}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ))}
+
+      {/* Single-Draw-Call Swirling Golden Sand Dust Motes */}
+      <points ref={pointsRef}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          color="#FFE394"
+          size={0.42}
+          transparent
+          opacity={0.88}
+          sizeAttenuation
+          depthWrite={false}
+        />
+      </points>
+    </group>
+  )
+}
+
 export function Cover360Scene() {
   const { camera } = useThree()
   const galleryItems = useAppStore((s) => s.data.gallery360?.items ?? [])
@@ -350,11 +506,8 @@ export function Cover360Scene() {
         <sphereGeometry args={[240, 32, 24]} />
       </mesh>
 
-      {/* Sunlit Golden Desert Horizon Floor & Soft Dune Ridges */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -4.2, 0]}>
-        <circleGeometry args={[210, 64]} />
-        <meshStandardMaterial color="#F6D884" roughness={0.88} metalness={0.05} />
-      </mesh>
+      {/* Interactive Sunlit Golden Desert Floor — Click on sand for zero-lag sand ripple & dust burst */}
+      <DesertSandInteractiveFloor />
 
       {/* Sanctuary Golden Astrolabe Floor Rings beneath the visitor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.45, 0]}>

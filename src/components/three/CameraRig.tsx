@@ -31,6 +31,7 @@ export function CameraRig() {
   const jumpRequest = useAppStore((s) => s.jumpRequest)
   const activeVideo = useAppStore((s) => s.activeVideo)
   const lightboxItem = useAppStore((s) => s.lightboxItem)
+  const isPortfolioOpen = useAppStore((s) => s.isPortfolioOpen)
   const setScrollTelemetry = useAppStore((s) => s.setScrollTelemetry)
   const setPos04ChamberBlend = useAppStore((s) => s.setPos04ChamberBlend)
 
@@ -194,12 +195,12 @@ export function CameraRig() {
   useEffect(() => {
     const lenis = lenisRef.current
     if (!lenis) return
-    if (isInsidePos04 || activeVideo !== null || lightboxItem !== null) {
+    if (isInsidePos04 || activeVideo !== null || lightboxItem !== null || isPortfolioOpen) {
       lenis.stop()
     } else {
       lenis.start()
     }
-  }, [isInsidePos04, activeVideo, lightboxItem])
+  }, [isInsidePos04, activeVideo, lightboxItem, isPortfolioOpen])
 
   // Smooth GSAP camera glide into / out of Pos 04 Chamber
   useEffect(() => {

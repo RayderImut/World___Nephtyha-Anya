@@ -22,21 +22,21 @@ interface MeteorSeed {
 }
 
 /**
- * High-altitude diagonal 3D falling meteor shower visible in the distant upper sky
- * when hovering/aiming at Mode Twilight on the Dashboard.
+ * Expanded High-Altitude 3D Falling Meteor Shower (34 meteors spanning wide ±90° sky)
+ * visible when hovering/aiming at Mode Twilight on the Dashboard.
  */
 function TwilightMeteorShower() {
   const meteorRefs = useRef<Array<THREE.Group | null>>([])
 
   const meteors = useMemo<MeteorSeed[]>(
     () =>
-      Array.from({ length: 14 }, (_, i) => ({
-        startX: -36 + ((i * 19) % 72),
-        startY: 22 + (i % 5) * 4.5,
-        z: -36 - (i % 4) * 10,
-        speed: 0.42 + (i % 5) * 0.14,
-        phase: (i * 0.37) % 1,
-        length: 4.5 + (i % 4) * 1.9,
+      Array.from({ length: 34 }, (_, i) => ({
+        startX: -72 + ((i * 29) % 144),
+        startY: 20 + (i % 6) * 4.4,
+        z: -28 - (i % 6) * 9.5,
+        speed: 0.36 + (i % 6) * 0.12,
+        phase: (i * 0.29) % 1,
+        length: 4.8 + (i % 5) * 1.8,
         color: i % 3 === 0 ? '#FF5CA8' : i % 2 === 0 ? '#6CF2FF' : '#F4F8FF',
       })),
     []
@@ -48,15 +48,14 @@ function TwilightMeteorShower() {
       const grp = meteorRefs.current[i]
       if (!grp) continue
       const m = meteors[i]
-      const cycle = (t * m.speed + m.phase) % 1.4
+      const cycle = (t * m.speed + m.phase) % 1.32
       if (cycle > 1.0) {
         grp.visible = false
         continue
       }
       grp.visible = true
-      const travel = cycle * 38
-      // Diagonal streak from upper-right to lower-left across the high distant sky
-      grp.position.set(m.startX - travel * 0.85, m.startY - travel * 0.52, m.z)
+      const travel = cycle * 44
+      grp.position.set(m.startX - travel * 0.85, m.startY - travel * 0.54, m.z)
       const fadeScale = Math.sin(cycle * Math.PI)
       grp.scale.set(1, Math.max(0.15, fadeScale), 1)
     }
@@ -72,14 +71,12 @@ function TwilightMeteorShower() {
           }}
           rotation={[0, 0, -Math.PI * 0.32]}
         >
-          {/* Glowing meteor head */}
           <mesh position={[0, -m.length * 0.5, 0]}>
-            <sphereGeometry args={[0.16, 10, 10]} />
+            <sphereGeometry args={[0.16, 8, 8]} />
             <meshBasicMaterial color="#FFFFFF" />
           </mesh>
-          {/* Luminous tapered meteor tail */}
           <mesh>
-            <cylinderGeometry args={[0.012, 0.11, m.length, 8]} />
+            <cylinderGeometry args={[0.014, 0.11, m.length, 6]} />
             <meshBasicMaterial
               color={m.color}
               transparent
@@ -91,6 +88,60 @@ function TwilightMeteorShower() {
         </group>
       ))}
     </group>
+  )
+}
+
+/**
+ * Abundant, delicate falling golden-white starlight rain in the background sky (z = -24..-58)
+ * when hovering Mode Divine on the Dashboard — single GPU draw call so it never blocks visuals or FPS.
+ */
+function DivineStarlightRain() {
+  const count = 180
+  const pointsRef = useRef<THREE.Points>(null)
+
+  const { positions, speeds } = useMemo(() => {
+    const pos = new Float32Array(count * 3)
+    const spd = new Float32Array(count)
+    for (let i = 0; i < count; i++) {
+      const angle = ((i / count) - 0.5) * Math.PI * 1.15 + ((i * 7) % 11) * 0.015
+      const dist = 25 + (i % 7) * 5.2
+      pos[i * 3] = Math.sin(angle) * dist
+      pos[i * 3 + 1] = -8 + ((i * 17.3) % 44)
+      pos[i * 3 + 2] = -Math.cos(angle) * dist
+      spd[i] = 3.2 + (i % 5) * 1.15
+    }
+    return { positions: pos, speeds: spd }
+  }, [])
+
+  useFrame((_, rawDelta) => {
+    const pts = pointsRef.current
+    if (!pts) return
+    const dt = Math.min(rawDelta, 0.05)
+    const attr = pts.geometry.getAttribute('position') as THREE.BufferAttribute
+    const arr = attr.array as Float32Array
+    for (let i = 0; i < count; i++) {
+      let y = arr[i * 3 + 1] - speeds[i] * dt
+      if (y < -12) y = 32
+      arr[i * 3 + 1] = y
+    }
+    attr.needsUpdate = true
+  })
+
+  return (
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#FFF3B8"
+        size={0.34}
+        transparent
+        opacity={0.78}
+        sizeAttenuation
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
   )
 }
 
@@ -365,8 +416,9 @@ export function DashboardPortal3D() {
 
   return (
     <group>
-      {/* Live 3D World Preview: Divine Golden Temple (pushed behind R=17.5 concave arc) */}
+      {/* Live 3D World Preview: Divine Golden Temple + Falling Starlight Rain */}
       <group ref={divinePreviewRef} scale={0.001}>
+        <DivineStarlightRain />
         <mesh position={[0, 6.8, -32]} material={godRaysMat}>
           <planeGeometry args={[52, 28]} />
         </mesh>

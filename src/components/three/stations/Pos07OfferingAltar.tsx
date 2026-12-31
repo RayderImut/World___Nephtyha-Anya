@@ -175,23 +175,36 @@ export function Pos07OfferingAltar() {
             {/* Credits & One-Click Copy Business Email */}
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pt-1">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
-                {(archive?.credits ?? []).map((cr, idx) => (
-                  <div key={idx}>
-                    <div className="borderless-eyebrow text-[9px]">{cr.role[lang]}</div>
-                    {cr.url ? (
-                      <a
-                        href={cr.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="borderless-body text-xs font-semibold hover:underline"
-                      >
-                        {cr.name}
-                      </a>
-                    ) : (
-                      <div className="borderless-body text-xs font-semibold">{cr.name}</div>
-                    )}
-                  </div>
-                ))}
+                {(archive?.credits ?? []).map((cr, idx) => {
+                  const isRayder = cr.name.toLowerCase().includes('rayder')
+                  return (
+                    <div key={idx}>
+                      <div className="borderless-eyebrow text-[9px]">{cr.role[lang]}</div>
+                      {isRayder ? (
+                        <button
+                          id="pos07-rayder-portfolio-btn"
+                          type="button"
+                          onClick={() => useAppStore.getState().setPortfolioOpen(true)}
+                          className="borderless-body text-xs font-semibold underline decoration-dotted underline-offset-4 hover:opacity-100 opacity-95 cursor-pointer"
+                          style={{ color: 'var(--realm-accent)' }}
+                        >
+                          {cr.name} ↗
+                        </button>
+                      ) : cr.url ? (
+                        <a
+                          href={cr.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="borderless-body text-xs font-semibold hover:underline"
+                        >
+                          {cr.name}
+                        </a>
+                      ) : (
+                        <div className="borderless-body text-xs font-semibold">{cr.name}</div>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
 
               <button

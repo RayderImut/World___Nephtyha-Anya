@@ -367,9 +367,13 @@ function PostFX() {
     [isTwilightTour, loopPortalIntensity]
   )
 
+  if (phase === 'PRELOADER' || phase === 'COVER_360') {
+    return null
+  }
+
   return (
     <SafeBoundary>
-      <EffectComposer multisampling={4}>
+      <EffectComposer multisampling={0}>
         <Bloom
           luminanceThreshold={isTwilightTour ? 0.78 : 0.96}
           mipmapBlur
@@ -424,7 +428,7 @@ export function SceneManager() {
         }
       >
         <Canvas
-          dpr={[1.5, 2.5]}
+          dpr={[1, 1.75]}
           camera={{ position: [0, 1.7, 0], fov: 52, near: 0.1, far: 900 }}
           gl={{
             antialias: true,

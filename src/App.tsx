@@ -8,6 +8,7 @@ import { FloatingEclipseSwitch } from './components/hud/FloatingEclipseSwitch'
 import { LightboxModal } from './components/hud/LightboxModal'
 import { Pos04ChamberHUD } from './components/hud/Pos04ChamberHUD'
 import { PreloaderOverlay } from './components/hud/PreloaderOverlay'
+import { RayderPortfolioModal } from './components/hud/RayderPortfolioModal'
 import { ToastNotification } from './components/hud/ToastNotification'
 import { VideoModal } from './components/hud/VideoModal'
 import { SceneManager } from './components/three/SceneManager'
@@ -64,7 +65,9 @@ export function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       const st = useAppStore.getState()
-      if (st.activeVideo) {
+      if (st.isPortfolioOpen) {
+        st.setPortfolioOpen(false)
+      } else if (st.activeVideo) {
         st.setActiveVideo(null)
       } else if (st.lightboxItem) {
         st.setLightboxItem(null)
@@ -101,6 +104,7 @@ export function App() {
       <AudioToggle />
       <VideoModal />
       <LightboxModal />
+      <RayderPortfolioModal />
       <ToastNotification />
     </div>
   )
