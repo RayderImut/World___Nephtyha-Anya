@@ -92,57 +92,32 @@ function TwilightMeteorShower() {
 }
 
 /**
- * Pure-white falling stars leaving luminous trailing light streaks in the background sky (z = -24..-58)
- * when hovering Mode Divine on the Dashboard — rendered in just 2 GPU draw calls (Points + LineSegments)
- * so it looks breathtaking without blocking visuals or hurting FPS.
+ * Pure-white falling stars leaving short, sharply tapered golden-yellow trails behind them
+ * in the background sky (z = -25..-58) when hovering Mode Divine on the Dashboard.
+ * Rendered in 2 GPU draw calls (Points + InstancedMesh tapered cones) for zero FPS cost.
  */
 function DivineStarlightRain() {
-  const count = 150
+  const count = 135
   const pointsRef = useRef<THREE.Points>(null)
-  const trailsRef = useRef<THREE.LineSegments>(null)
+  const trailsRef = useRef<THREE.InstancedMesh>(null)
+  const dummy = useMemo(() => new THREE.Object3D(), [])
 
-  const { starPositions, trailPositions, trailColors, speeds, trailLengths } = useMemo(() => {
+  const { starPositions, speeds, trailLengths } = useMemo(() => {
     const sPos = new Float32Array(count * 3)
-    const tPos = new Float32Array(count * 6)
-    const tCol = new Float32Array(count * 6)
     const spd = new Float32Array(count)
     const tLen = new Float32Array(count)
-
-    const headColor = new THREE.Color('#FFFFFF')
-    const tailColor = new THREE.Color('#FFE082')
 
     for (let i = 0; i < count; i++) {
       const angle = ((i / count) - 0.5) * Math.PI * 1.15 + ((i * 7) % 11) * 0.015
       const dist = 25 + (i % 7) * 5.2
-      const x = Math.sin(angle) * dist
-      const y = -8 + ((i * 17.3) % 44)
-      const z = -Math.cos(angle) * dist
-      const len = 1.6 + (i % 5) * 0.55
-
-      sPos[i * 3] = x
-      sPos[i * 3 + 1] = y
-      sPos[i * 3 + 2] = z
-
-      // Trail vertex 0: bright white star head
-      tPos[i * 6] = x
-      tPos[i * 6 + 1] = y
-      tPos[i * 6 + 2] = z
-      tCol[i * 6] = headColor.r
-      tCol[i * 6 + 1] = headColor.g
-      tCol[i * 6 + 2] = headColor.b
-
-      // Trail vertex 1: soft luminous trailing streak above the falling star
-      tPos[i * 6 + 3] = x
-      tPos[i * 6 + 4] = y + len
-      tPos[i * 6 + 5] = z
-      tCol[i * 6 + 3] = tailColor.r * 0.25
-      tCol[i * 6 + 4] = tailColor.g * 0.25
-      tCol[i * 6 + 5] = tailColor.b * 0.25
-
-      spd[i] = 4.2 + (i % 5) * 1.35
-      tLen[i] = len
+      sPos[i * 3] = Math.sin(angle) * dist
+      sPos[i * 3 + 1] = -8 + ((i * 17.3) % 44)
+      sPos[i * 3 + 2] = -Math.cos(angle) * dist
+      spd[i] = 4.2 + (i % 5) * 1.25
+      // Short, refined tapered golden streak (0.95..1.55 — not overly long)
+      tLen[i] = 0.95 + (i % 4) * 0.2
     }
-    return { starPositions: sPos, trailPositions: tPos, trailColors: tCol, speeds: spd, trailLengths: tLen }
+    return { starPositions: sPos, speeds: spd, trailLengths: tLen }
   }, [])
 
   useFrame((_, rawDelta) => {
@@ -153,18 +128,21 @@ function DivineStarlightRain() {
 
     const sAttr = pts.geometry.getAttribute('position') as THREE.BufferAttribute
     const sArr = sAttr.array as Float32Array
-    const tAttr = trl.geometry.getAttribute('position') as THREE.BufferAttribute
-    const tArr = tAttr.array as Float32Array
 
     for (let i = 0; i < count; i++) {
       let y = sArr[i * 3 + 1] - speeds[i] * dt
       if (y < -12) y = 34
       sArr[i * 3 + 1] = y
-      tArr[i * 6 + 1] = y
-      tArr[i * 6 + 4] = y + trailLengths[i]
+
+      const len = trailLengths[i]
+      // Cone points upward (+Y) so its wide base sits right behind the falling white star and tapers sharply upward
+      dummy.position.set(sArr[i * 3], y + len * 0.5, sArr[i * 3 + 2])
+      dummy.scale.set(1, len, 1)
+      dummy.updateMatrix()
+      trl.setMatrixAt(i, dummy.matrix)
     }
     sAttr.needsUpdate = true
-    tAttr.needsUpdate = true
+    trl.instanceMatrix.needsUpdate = true
   })
 
   return (
@@ -176,29 +154,26 @@ function DivineStarlightRain() {
         </bufferGeometry>
         <pointsMaterial
           color="#FFFFFF"
-          size={0.32}
+          size={0.34}
           transparent
-          opacity={0.92}
+          opacity={0.95}
           sizeAttenuation
           depthWrite={false}
           blending={THREE.AdditiveBlending}
         />
       </points>
 
-      {/* Luminous Trailing Light Streaks behind each falling white star */}
-      <lineSegments ref={trailsRef}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[trailPositions, 3]} />
-          <bufferAttribute attach="attributes-color" args={[trailColors, 3]} />
-        </bufferGeometry>
-        <lineBasicMaterial
-          vertexColors
+      {/* Short, Sharply Tapered Golden-Yellow Trailing Needles (Single InstancedMesh Draw Call) */}
+      <instancedMesh ref={trailsRef} args={[undefined, undefined, count]} frustumCulled={false}>
+        <coneGeometry args={[0.048, 1.0, 4]} />
+        <meshBasicMaterial
+          color="#F6C84C"
           transparent
-          opacity={0.72}
+          opacity={0.68}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
         />
-      </lineSegments>
+      </instancedMesh>
     </group>
   )
 }
