@@ -43,6 +43,8 @@ jobs:
               return f"{int(n)}+"
 
           def classify(title, tab):
+              if tab == "shorts":
+                  return "shorts", {"en": "SHORTS", "id": "SHORTS"}
               low = (title or "").lower()
               if any(k in low for k in ["karaoke", "cover", "song", "singing", "nyanyi", "musik", "mv"]):
                   return "cover", {"en": "COVER", "id": "COVER"}
@@ -80,7 +82,7 @@ jobs:
           synced = []
           seen = set()
 
-          for tab, limit in [("streams", 10), ("videos", 6)]:
+          for tab, limit in [("streams", 10), ("videos", 6), ("shorts", 8)]:
               payload = fetch_tab(tab, limit)
               if not payload:
                   continue
@@ -97,10 +99,10 @@ jobs:
                   seen.add(vid)
                   category, badge = classify(title, tab)
                   views = entry.get("view_count")
-                  meta_label = f"{views:,} views" if isinstance(views, int) and views > 0 else ("Livestream" if tab == "streams" else "Video")
+                  meta_label = f"{views:,} views" if isinstance(views, int) and views > 0 else ("Shorts" if tab == "shorts" else "Livestream" if tab == "streams" else "Video")
                   synced.append({
                       "id": vid,
-                      "url": f"https://www.youtube.com/watch?v={vid}",
+                      "url": f"https://www.youtube.com/shorts/{vid}" if tab == "shorts" else f"https://www.youtube.com/watch?v={vid}",
                       "category": category,
                       "badge": badge,
                       "title": {"en": title, "id": title},
@@ -112,7 +114,7 @@ jobs:
                       "published": extract_published(entry),
                   })
 
-          final_videos = synced[:16] if synced else existing.get("videos", [])
+          final_videos = synced[:24] if synced else existing.get("videos", [])
           out = {
               "channelHandle": HANDLE,
               "channelId": channel_id,

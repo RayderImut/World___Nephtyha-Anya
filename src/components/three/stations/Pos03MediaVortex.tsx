@@ -89,19 +89,22 @@ export function Pos03MediaVortex() {
 
         for (const item of payload.items) {
           const link = String(item.link || '')
+          const isShortUrl = link.includes('/shorts/')
           const idMatch = link.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/)
           const vid = idMatch?.[1] || String(item.guid || '').replace('yt:video:', '')
           if (!vid || vid.length !== 11) continue
           const title = String(item.title || '').trim()
           const existing = existingMap.get(vid)
-          const { category, badge } = classifyVideo(title)
+          const classified = isShortUrl
+            ? { category: 'shorts' as const, badge: { en: 'SHORTS', id: 'SHORTS' } }
+            : classifyVideo(title)
           const pubDate = String(item.pubDate || '').slice(0, 10)
 
           parsed.push({
             id: vid,
-            url: `https://www.youtube.com/watch?v=${vid}`,
-            category: existing?.category ?? category,
-            badge: existing?.badge ?? badge,
+            url: isShortUrl ? `https://www.youtube.com/shorts/${vid}` : `https://www.youtube.com/watch?v=${vid}`,
+            category: existing?.category ?? classified.category,
+            badge: existing?.badge ?? classified.badge,
             title: { en: title, id: title },
             description: existing?.description ?? {
               en: 'Latest upload on Nephthya Anya Ch. [ UVER ID ].',
@@ -130,8 +133,16 @@ export function Pos03MediaVortex() {
   }, [videosData])
 
   const allVideos = useMemo(() => {
-    const base = liveVideos && liveVideos.length > 0 ? liveVideos : (videosData?.videos ?? [])
-    return [...base].sort((a, b) => (b.published || '').localeCompare(a.published || ''))
+    const mergedMap = new Map<string, VideoItem>()
+    for (const v of liveVideos ?? []) {
+      mergedMap.set(v.id, v)
+    }
+    for (const v of videosData?.videos ?? []) {
+      if (!mergedMap.has(v.id)) {
+        mergedMap.set(v.id, v)
+      }
+    }
+    return Array.from(mergedMap.values()).sort((a, b) => (b.published || '').localeCompare(a.published || ''))
   }, [liveVideos, videosData])
 
   const filteredVideos = useMemo(() => {
