@@ -178,8 +178,214 @@ function DivineStarlightRain() {
   )
 }
 
-const ARC_RADIUS = 17.5
-const CONTENT_RADIUS = 16.9
+/**
+ * Radiant Golden-Yellow 3D Sun + Drifting Soft 3D Sky Clouds high above the Dashboard
+ * when hovering/aiming at Mode Divine.
+ */
+function DivineSkySunAndClouds() {
+  const haloRef = useRef<THREE.Mesh>(null)
+  const cloudRefs = useRef<Array<THREE.Group | null>>([])
+
+  const clouds = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, i) => ({
+        baseX: -62 + i * 11.4 + ((i % 3) - 1) * 2.5,
+        y: 15.5 + (i % 4) * 3.4,
+        z: -42 - (i % 5) * 6.5,
+        scale: 1.45 + (i % 4) * 0.48,
+        speed: 0.75 + (i % 4) * 0.24,
+      })),
+    []
+  )
+
+  useFrame((state, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05)
+    const t = state.clock.getElapsedTime()
+    if (haloRef.current) {
+      haloRef.current.rotation.z = t * 0.14
+      const pulse = 1 + Math.sin(t * 1.4) * 0.05
+      haloRef.current.scale.setScalar(pulse)
+    }
+    for (let i = 0; i < clouds.length; i++) {
+      const grp = cloudRefs.current[i]
+      if (!grp) continue
+      const c = clouds[i]
+      grp.position.x += c.speed * dt
+      if (grp.position.x > 68) {
+        grp.position.x = -68
+      }
+      grp.position.y = c.y + Math.sin(t * 0.45 + i) * 0.35
+    }
+  })
+
+  return (
+    <group>
+      {/* High Golden-Yellow 3D Sun */}
+      <group position={[8, 22.5, -52]}>
+        {/* Bright Solar Core */}
+        <mesh>
+          <sphereGeometry args={[4.2, 24, 24]} />
+          <meshBasicMaterial color="#FFE169" />
+        </mesh>
+        {/* Warm Inner Corona */}
+        <mesh>
+          <sphereGeometry args={[6.1, 24, 24]} />
+          <meshBasicMaterial
+            color="#FFD046"
+            transparent
+            opacity={0.34}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+        {/* Wide Soft Golden Halo */}
+        <mesh ref={haloRef}>
+          <ringGeometry args={[5.8, 10.2, 48]} />
+          <meshBasicMaterial
+            color="#FFF2B2"
+            transparent
+            opacity={0.28}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+      </group>
+
+      {/* Drifting 3D Fluffy Sky Clouds */}
+      {clouds.map((c, idx) => (
+        <group
+          key={`divine-cloud-${idx}`}
+          ref={(el) => {
+            cloudRefs.current[idx] = el
+          }}
+          position={[c.baseX, c.y, c.z]}
+          scale={c.scale}
+        >
+          <mesh position={[0, 0, 0]}>
+            <sphereGeometry args={[2.1, 12, 10]} />
+            <meshBasicMaterial color="#FFFDF7" transparent opacity={0.86} depthWrite={false} />
+          </mesh>
+          <mesh position={[-2.0, -0.35, 0.2]}>
+            <sphereGeometry args={[1.55, 10, 10]} />
+            <meshBasicMaterial color="#FFF8EA" transparent opacity={0.82} depthWrite={false} />
+          </mesh>
+          <mesh position={[2.15, -0.3, -0.1]}>
+            <sphereGeometry args={[1.65, 10, 10]} />
+            <meshBasicMaterial color="#FFF8EA" transparent opacity={0.82} depthWrite={false} />
+          </mesh>
+          <mesh position={[0.7, 0.65, -0.25]}>
+            <sphereGeometry args={[1.45, 10, 10]} />
+            <meshBasicMaterial color="#FFFFFF" transparent opacity={0.88} depthWrite={false} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+interface BoulderSeed {
+  x: number
+  baseY: number
+  z: number
+  radius: number
+  riseSpeed: number
+  rotSpeedX: number
+  rotSpeedY: number
+  neonColor: string
+  scaleVec: [number, number, number]
+}
+
+/**
+ * Massive Dark Obsidian Meteor Boulders laced with glowing neon cyan, magenta & violet energy veins
+ * slowly rising and tumbling in the Twilight background sky.
+ */
+function TwilightNeonObsidianBoulders() {
+  const boulderRefs = useRef<Array<THREE.Group | null>>([])
+
+  const boulders = useMemo<BoulderSeed[]>(
+    () =>
+      Array.from({ length: 14 }, (_, i) => {
+        // Place across left, right, and high-center sky for dramatic depth without obscuring text
+        const side = i % 2 === 0 ? -1 : 1
+        const xSpread = i % 5 === 0 ? ((i * 7) % 24) - 12 : side * (14 + ((i * 9) % 34))
+        const neonPalette = ['#5CEEFF', '#FF4D9A', '#A855F7']
+        return {
+          x: xSpread,
+          baseY: -12 + (i * 3.8) % 44,
+          z: -34 - (i % 6) * 6.5,
+          radius: 1.85 + (i % 4) * 0.72,
+          riseSpeed: 0.55 + (i % 5) * 0.18,
+          rotSpeedX: (i % 2 === 0 ? 1 : -1) * (0.12 + (i % 4) * 0.04),
+          rotSpeedY: (i % 3 === 0 ? 1 : -1) * (0.16 + (i % 3) * 0.05),
+          neonColor: neonPalette[i % neonPalette.length],
+          scaleVec: [
+            0.85 + (i % 3) * 0.18,
+            0.78 + ((i + 1) % 3) * 0.16,
+            0.88 + ((i + 2) % 3) * 0.15,
+          ],
+        }
+      }),
+    []
+  )
+
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05)
+    for (let i = 0; i < boulders.length; i++) {
+      const grp = boulderRefs.current[i]
+      if (!grp) continue
+      const b = boulders[i]
+      grp.position.y += b.riseSpeed * dt
+      if (grp.position.y > 34) {
+        grp.position.y = -14
+      }
+      grp.rotation.x += b.rotSpeedX * dt
+      grp.rotation.y += b.rotSpeedY * dt
+    }
+  })
+
+  return (
+    <group>
+      {boulders.map((b, idx) => (
+        <group
+          key={`obsidian-boulder-${idx}`}
+          ref={(el) => {
+            boulderRefs.current[idx] = el
+          }}
+          position={[b.x, b.baseY, b.z]}
+          scale={b.scaleVec}
+        >
+          {/* Solid Dark Black Obsidian Rock */}
+          <mesh>
+            <dodecahedronGeometry args={[b.radius, 0]} />
+            <meshStandardMaterial
+              color="#070912"
+              emissive={b.neonColor}
+              emissiveIntensity={0.08}
+              roughness={0.55}
+              metalness={0.4}
+            />
+          </mesh>
+          {/* Glowing Neon Energy Crack / Edge Aura */}
+          <mesh scale={1.035}>
+            <dodecahedronGeometry args={[b.radius, 0]} />
+            <meshBasicMaterial
+              color={b.neonColor}
+              wireframe
+              transparent
+              opacity={0.78}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+const ARC_RADIUS = 22.0
+const CONTENT_RADIUS = 21.2
 const WING_ANGLE = 0.56 // ~32 deg left & right along the concave arc
 
 /**
@@ -424,8 +630,8 @@ export function DashboardPortal3D() {
     )
     const targetPitch = isTransitioning
       ? 0.14 * Math.sin(tProg * Math.PI)
-      : state.pointer.y * 0.06
-    pitchRef.current = THREE.MathUtils.damp(pitchRef.current, targetPitch, 7.0, dt)
+      : THREE.MathUtils.clamp(state.pointer.y * 0.34, -0.22, 0.38)
+    pitchRef.current = THREE.MathUtils.damp(pitchRef.current, targetPitch, 5.5, dt)
 
     camera.position.x = THREE.MathUtils.damp(camera.position.x, 0, 5, dt)
     camera.position.y = THREE.MathUtils.damp(camera.position.y, camYRef.current.y, 6, dt)
@@ -474,21 +680,22 @@ export function DashboardPortal3D() {
 
   const divineIdle = REALM_ASSETS.divine.dashboard_idle
   const twilightIdle = REALM_ASSETS.twilight.dashboard_idle
-  const pillarXs = [-20, -14, 14, 20]
+  const pillarXs = [-24, -17, 17, 24]
 
   const wingX = Math.sin(WING_ANGLE) * CONTENT_RADIUS
   const wingZ = -Math.cos(WING_ANGLE) * CONTENT_RADIUS
 
   return (
     <group>
-      {/* Live 3D World Preview: Divine Golden Temple + Falling Starlight Rain */}
+      {/* Live 3D World Preview: Divine Golden Sky Sun + Drifting Clouds + Falling Starlight Rain */}
       <group ref={divinePreviewRef} scale={0.001}>
+        <DivineSkySunAndClouds />
         <DivineStarlightRain />
-        <mesh position={[0, 6.8, -32]} material={godRaysMat}>
-          <planeGeometry args={[52, 28]} />
+        <mesh position={[0, 7.5, -38]} material={godRaysMat}>
+          <planeGeometry args={[58, 30]} />
         </mesh>
         {pillarXs.map((x, idx) => (
-          <group key={`d-${idx}`} position={[x, 1.8, -25 - (idx % 2) * 6]}>
+          <group key={`d-${idx}`} position={[x, 1.8, -32 - (idx % 2) * 6]}>
             <mesh>
               <cylinderGeometry args={[0.52, 0.66, 17, 16]} />
               <meshStandardMaterial color="#FFF6EC" metalness={0.25} roughness={0.35} />
@@ -499,35 +706,20 @@ export function DashboardPortal3D() {
             </mesh>
           </group>
         ))}
-        <mesh position={[0, 9.2, -30]}>
-          <torusGeometry args={[7.4, 0.18, 16, 64, Math.PI]} />
+        <mesh position={[0, 9.6, -36]}>
+          <torusGeometry args={[7.8, 0.18, 16, 64, Math.PI]} />
           <meshStandardMaterial color="#F6D365" emissive="#D4AF37" emissiveIntensity={0.55} metalness={0.9} roughness={0.2} />
         </mesh>
       </group>
 
-      {/* Live 3D World Preview: Twilight Obsidian Ruins + High-Sky Falling Meteors */}
+      {/* Live 3D World Preview: Twilight Falling Meteors + Rising Neon-Veined Black Obsidian Meteor Boulders */}
       <group ref={twilightPreviewRef} scale={0.001}>
         <TwilightMeteorShower />
-        {pillarXs.map((x, idx) => (
-          <group key={`t-${idx}`} position={[x, 2.0, -25 - (idx % 2) * 6]} rotation={[0, 0, idx % 2 === 0 ? 0.08 : -0.09]}>
-            <mesh>
-              <boxGeometry args={[1.1, 17, 1.1]} />
-              <meshStandardMaterial color="#181C2E" metalness={0.78} roughness={0.25} />
-            </mesh>
-            <mesh position={[0, 0, 0.56]}>
-              <planeGeometry args={[0.15, 14.5]} />
-              <meshBasicMaterial color={idx % 2 === 0 ? '#5CEEFF' : '#FF4D9A'} />
-            </mesh>
-          </group>
-        ))}
-        <mesh position={[0, 7.0, -31]}>
-          <torusGeometry args={[7.4, 0.12, 16, 72]} />
-          <meshBasicMaterial color="#5CEEFF" />
-        </mesh>
+        <TwilightNeonObsidianBoulders />
       </group>
 
       {/* =====================================================================
-          SPACIOUS CONCAVE 180° SEMI-CIRCLE 3D SPLIT-SELECTION BOARDS (R=17.5)
+          SPACIOUS CONCAVE 180° SEMI-CIRCLE 3D SPLIT-SELECTION BOARDS (R=22.0)
           Double-click ONLY to enter — single click or drag never triggers entry
          ===================================================================== */}
       {phase === 'DASHBOARD_PORTAL' && (
@@ -535,7 +727,7 @@ export function DashboardPortal3D() {
           {/* UPPER CONCAVE 180° SEMI-CIRCLE BAND: MODE DIVINE */}
           <group
             ref={divineGroupRef}
-            position={[0, 4.95, 0]}
+            position={[0, 5.1, 0]}
             onPointerOver={(e) => {
               e.stopPropagation()
               setHoveredDashboardRealm('divine')
@@ -551,7 +743,7 @@ export function DashboardPortal3D() {
           >
             {/* Full 180° Concave Luminous Backdrop (-90° left to +90° right) */}
             <mesh>
-              <cylinderGeometry args={[ARC_RADIUS, ARC_RADIUS, 5.4, 72, 1, true, HALF_PI, Math.PI]} />
+              <cylinderGeometry args={[ARC_RADIUS, ARC_RADIUS, 5.8, 72, 1, true, HALF_PI, Math.PI]} />
               <meshBasicMaterial
                 color="#FFF8E8"
                 transparent
@@ -562,8 +754,8 @@ export function DashboardPortal3D() {
             </mesh>
 
             {/* Subtle Curved Golden Top & Bottom Hairline Borders */}
-            <mesh position={[0, 2.7, 0]}>
-              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.045, 72, 1, true, HALF_PI, Math.PI]} />
+            <mesh position={[0, 2.9, 0]}>
+              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.048, 72, 1, true, HALF_PI, Math.PI]} />
               <meshBasicMaterial
                 color="#D4AF37"
                 transparent
@@ -571,8 +763,8 @@ export function DashboardPortal3D() {
                 side={THREE.BackSide}
               />
             </mesh>
-            <mesh position={[0, -2.7, 0]}>
-              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.045, 72, 1, true, HALF_PI, Math.PI]} />
+            <mesh position={[0, -2.9, 0]}>
+              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.048, 72, 1, true, HALF_PI, Math.PI]} />
               <meshBasicMaterial
                 color="#D4AF37"
                 transparent
@@ -587,8 +779,8 @@ export function DashboardPortal3D() {
               realm="divine"
               title={divineIdle.title}
               subtitle={divineIdle.subtitle}
-              width={8.2}
-              height={4.6}
+              width={9.6}
+              height={5.2}
               position={[0, 0, -CONTENT_RADIUS]}
               parallaxStrength={0.12}
               breathingAmplitude={0.04}
@@ -597,7 +789,7 @@ export function DashboardPortal3D() {
             {/* Left Curved Wing Content */}
             <Html
               transform
-              distanceFactor={9.2}
+              distanceFactor={11.2}
               position={[-wingX, 0, wingZ]}
               rotation={[0, WING_ANGLE, 0]}
               style={{ pointerEvents: 'auto' }}
@@ -631,7 +823,7 @@ export function DashboardPortal3D() {
             {/* Right Curved Wing Content */}
             <Html
               transform
-              distanceFactor={9.2}
+              distanceFactor={11.2}
               position={[wingX, 0, wingZ]}
               rotation={[0, -WING_ANGLE, 0]}
               style={{ pointerEvents: 'auto' }}
@@ -663,7 +855,7 @@ export function DashboardPortal3D() {
 
           {/* Curved 180° Eye-Level Luminous Horizon Divider */}
           <mesh position={[0, 1.75, 0]}>
-            <cylinderGeometry args={[ARC_RADIUS - 0.25, ARC_RADIUS - 0.25, 0.045, 72, 1, true, HALF_PI, Math.PI]} />
+            <cylinderGeometry args={[ARC_RADIUS - 0.25, ARC_RADIUS - 0.25, 0.048, 72, 1, true, HALF_PI, Math.PI]} />
             <meshBasicMaterial
               color={hoveredRealm === 'divine' ? '#D4AF37' : '#5CEEFF'}
               transparent
@@ -675,7 +867,7 @@ export function DashboardPortal3D() {
           {/* LOWER CONCAVE 180° SEMI-CIRCLE BAND: MODE TWILIGHT */}
           <group
             ref={twilightGroupRef}
-            position={[0, -1.45, 0]}
+            position={[0, -1.6, 0]}
             onPointerOver={(e) => {
               e.stopPropagation()
               setHoveredDashboardRealm('twilight')
@@ -691,7 +883,7 @@ export function DashboardPortal3D() {
           >
             {/* Full 180° Concave Moonlit Obsidian Backdrop */}
             <mesh>
-              <cylinderGeometry args={[ARC_RADIUS, ARC_RADIUS, 5.4, 72, 1, true, HALF_PI, Math.PI]} />
+              <cylinderGeometry args={[ARC_RADIUS, ARC_RADIUS, 5.8, 72, 1, true, HALF_PI, Math.PI]} />
               <meshBasicMaterial
                 color="#14182B"
                 transparent
@@ -702,8 +894,8 @@ export function DashboardPortal3D() {
             </mesh>
 
             {/* Subtle Curved Cyan/Magenta Top & Bottom Hairline Borders */}
-            <mesh position={[0, 2.7, 0]}>
-              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.045, 72, 1, true, HALF_PI, Math.PI]} />
+            <mesh position={[0, 2.9, 0]}>
+              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.048, 72, 1, true, HALF_PI, Math.PI]} />
               <meshBasicMaterial
                 color="#5CEEFF"
                 transparent
@@ -711,8 +903,8 @@ export function DashboardPortal3D() {
                 side={THREE.BackSide}
               />
             </mesh>
-            <mesh position={[0, -2.7, 0]}>
-              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.045, 72, 1, true, HALF_PI, Math.PI]} />
+            <mesh position={[0, -2.9, 0]}>
+              <cylinderGeometry args={[ARC_RADIUS - 0.12, ARC_RADIUS - 0.12, 0.048, 72, 1, true, HALF_PI, Math.PI]} />
               <meshBasicMaterial
                 color="#FF4D9A"
                 transparent
@@ -727,8 +919,8 @@ export function DashboardPortal3D() {
               realm="twilight"
               title={twilightIdle.title}
               subtitle={twilightIdle.subtitle}
-              width={8.2}
-              height={4.6}
+              width={9.6}
+              height={5.2}
               position={[0, 0, -CONTENT_RADIUS]}
               parallaxStrength={0.12}
               breathingAmplitude={0.04}
@@ -737,7 +929,7 @@ export function DashboardPortal3D() {
             {/* Left Curved Wing Content */}
             <Html
               transform
-              distanceFactor={9.2}
+              distanceFactor={11.2}
               position={[-wingX, 0, wingZ]}
               rotation={[0, WING_ANGLE, 0]}
               style={{ pointerEvents: 'auto' }}
@@ -771,7 +963,7 @@ export function DashboardPortal3D() {
             {/* Right Curved Wing Content */}
             <Html
               transform
-              distanceFactor={9.2}
+              distanceFactor={11.2}
               position={[wingX, 0, wingZ]}
               rotation={[0, -WING_ANGLE, 0]}
               style={{ pointerEvents: 'auto' }}
