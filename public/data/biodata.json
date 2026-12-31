@@ -39,11 +39,6 @@
       "key": "community",
       "label": { "en": "Community", "id": "Komunitas" },
       "value": { "en": "4.3K+ Mummy", "id": "4.3K+ Mummy" }
-    },
-    {
-      "key": "languages",
-      "label": { "en": "Languages", "id": "Bahasa" },
-      "value": { "en": "ID / EN", "id": "ID / EN" }
     }
   ],
   "fields": [
@@ -81,11 +76,6 @@
       "id": "fans",
       "label": { "en": "Fan Name", "id": "Nama Fans" },
       "value": { "en": "Mummy / Nephthyan", "id": "Mummy / Nephthyan" }
-    },
-    {
-      "id": "languages",
-      "label": { "en": "Languages", "id": "Bahasa" },
-      "value": { "en": "Indonesian & English", "id": "Indonesia & Inggris" }
     }
   ],
   "likes": [

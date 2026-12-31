@@ -709,11 +709,11 @@ export function Cover360Scene() {
       <Html
         transform
         distanceFactor={4.6}
-        position={[-2.95, 1.72, -9.6]}
+        position={[-3.25, 1.72, -9.6]}
         rotation={[0, 0.05, 0]}
         style={{ pointerEvents: 'none' }}
       >
-        <div className="spatial-info-veil w-[430px] select-none space-y-3.5 text-[#2C1E16]">
+        <div className="spatial-info-veil w-[560px] select-none space-y-3.5 text-[#2C1E16]">
           {/* Interactive Visual Badge alerting visitors about the 360° surrounding gallery */}
           <div style={{ pointerEvents: 'auto' }}>
             <button
@@ -740,27 +740,27 @@ export function Cover360Scene() {
           </p>
 
           <h1 className="borderless-heading text-4xl font-bold text-[#2C1E16]">
-            Nephthya
-            <br />
-            Anya
+            Nephthya Anya
           </h1>
 
-          <div className="hairline-rule w-48" />
+          <div className="hairline-rule w-56" />
 
-          <p className="borderless-body text-[13.5px] leading-relaxed text-[#3A271B]">
+          <p className="borderless-body text-[14px] leading-relaxed text-[#3A271B]">
             {biodata?.intro.summary[lang] ??
               "Twilight's Shroud of The Endless Sky — Nephthya Anya, UVER ID 3rd Generation VTuber."}
           </p>
 
-          <div className="flex items-center gap-6 pt-1">
-            {(biodata?.stats ?? []).map((st) => (
-              <div key={st.key}>
-                <div className="borderless-eyebrow text-[9.5px] text-[#9A6B12]">{st.label[lang]}</div>
-                <div className="font-display text-sm font-bold text-[#2C1E16] mt-0.5">
-                  {st.value[lang]}
+          <div className="flex items-center gap-8 pt-1">
+            {(biodata?.stats ?? [])
+              .filter((st) => st.key !== 'languages')
+              .map((st) => (
+                <div key={st.key}>
+                  <div className="borderless-eyebrow text-[9.5px] text-[#9A6B12]">{st.label[lang]}</div>
+                  <div className="font-display text-sm font-bold text-[#2C1E16] mt-0.5">
+                    {st.value[lang]}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </div>
 
           <div className="pt-2">
@@ -817,7 +817,7 @@ export function Cover360Scene() {
         subtitle={SHARED_ASSETS.cover_main.subtitle}
         width={5.55}
         height={3.12}
-        position={[2.95, 1.72, -9.6]}
+        position={[3.25, 1.72, -9.6]}
         rotation={[0, -0.06, 0]}
         parallaxStrength={0.14}
         breathingAmplitude={0.048}

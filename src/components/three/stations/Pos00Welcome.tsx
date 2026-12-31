@@ -120,28 +120,35 @@ export function Pos00Welcome() {
         breathingAmplitude={0.07}
       />
 
-      {/* Left-Side Borderless Editorial Identity */}
+      {/* Left-Side Borderless Editorial Identity — Distinct Divine (Goddess) vs Twilight (Corrupted Succubus) */}
       {currentPos === 0 && (
-        <Html position={[-4.2, 0.5, 1.2]} center transform={false} style={{ pointerEvents: 'auto' }}>
-          <div className="spatial-info-veil w-[350px] sm:w-[440px] select-none space-y-4">
+        <Html position={[-4.0, 0.5, 1.2]} center transform={false} style={{ pointerEvents: 'auto' }}>
+          <div className="spatial-info-veil w-[390px] sm:w-[520px] select-none space-y-4">
             <p className="borderless-eyebrow">
               POS 00 · {isDivine ? 'SUNLIT WELCOME COURTYARD' : 'OBSIDIAN WELCOME RUINS'}
             </p>
             <h1 className="borderless-heading text-3xl sm:text-4xl font-bold">
               Nephthya Anya
             </h1>
-            <div className="hairline-rule w-48" />
-            <p className="borderless-body text-sm sm:text-[15px]">
-              {biodata?.intro.summary[lang] ??
-                "Twilight's Shroud of The Endless Sky — Nephthya Anya, UVER ID 3rd Generation VTuber."}
+            <div className="hairline-rule w-52" />
+            <p className="borderless-body text-sm sm:text-[15px] leading-relaxed">
+              {isDivine
+                ? lang === 'id'
+                  ? 'Nephthya Anya dalam wujud Dewi Mesir yang anggun dan elegan — penjaga fajar keemasan dari UVER ID Generasi ke-3 yang memancarkan kehangatan, kelembutan, dan pesona surgawi bersama para Mummy.'
+                  : 'Nephthya Anya in her graceful, elegant Egyptian Goddess form — guardian of the golden dawn from UVER ID 3rd Generation, radiating celestial warmth, poise, and serenity for the Mummy community.'
+                : lang === 'id'
+                  ? 'Nephthya Anya dalam wujud Succubus yang terkorupsi di balik gerhana obsidian — sisi gelap yang memikat, berani, dan penuh misteri dari UVER ID Generasi ke-3 di bawah langit malam berbintang.'
+                  : 'Nephthya Anya in her corrupted Succubus form beneath the obsidian eclipse — an alluring, daring, and mysterious dark persona from UVER ID 3rd Generation ruling the starry twilight.'}
             </p>
-            <div className="flex items-center gap-7 pt-2">
-              {(biodata?.stats ?? []).map((st) => (
-                <div key={st.key}>
-                  <div className="borderless-eyebrow text-[10px] opacity-85">{st.label[lang]}</div>
-                  <div className="borderless-heading text-base font-semibold mt-0.5">{st.value[lang]}</div>
-                </div>
-              ))}
+            <div className="flex items-center gap-8 pt-2">
+              {(biodata?.stats ?? [])
+                .filter((st) => st.key !== 'languages')
+                .map((st) => (
+                  <div key={st.key}>
+                    <div className="borderless-eyebrow text-[10px] opacity-85">{st.label[lang]}</div>
+                    <div className="borderless-heading text-base font-semibold mt-0.5">{st.value[lang]}</div>
+                  </div>
+                ))}
             </div>
             <p className="borderless-muted text-xs tracking-[0.2em] uppercase pt-2">
               {lang === 'id'

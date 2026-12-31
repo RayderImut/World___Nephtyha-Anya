@@ -8,12 +8,13 @@ import {
   Dumbbell,
   ExternalLink,
   Gamepad2,
+  Maximize2,
   Plane,
   Sparkles,
 } from 'lucide-react'
 import * as THREE from 'three'
 import { useAppStore } from '../../../store/useAppStore'
-import { resolveTexture } from '../../../utils/AssetRegistry'
+import { resolveImageSrc } from '../../../utils/AssetRegistry'
 
 export const POS07_SKY_ALTITUDE = 68
 
@@ -94,8 +95,8 @@ function RocketAscentStreaks({ active, isDivine }: { active: boolean; isDivine: 
 
   const streaks = useMemo(
     () =>
-      Array.from({ length: 36 }, (_, i) => {
-        const angle = (i / 36) * Math.PI * 2
+      Array.from({ length: 32 }, (_, i) => {
+        const angle = (i / 32) * Math.PI * 2
         const r = 6.5 + (i % 6) * 2.4
         return {
           x: Math.cos(angle) * r,
@@ -124,7 +125,12 @@ function RocketAscentStreaks({ active, isDivine }: { active: boolean; isDivine: 
   })
 
   return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, streaks.length]} visible={active} frustumCulled={false}>
+    <instancedMesh
+      ref={meshRef}
+      args={[undefined, undefined, streaks.length]}
+      visible={active}
+      frustumCulled={false}
+    >
       <cylinderGeometry args={[0.022, 0.022, 1, 5]} />
       <meshBasicMaterial
         color={isDivine ? '#F6D365' : '#7CEEFF'}
@@ -134,136 +140,6 @@ function RocketAscentStreaks({ active, isDivine }: { active: boolean; isDivine: 
         blending={THREE.AdditiveBlending}
       />
     </instancedMesh>
-  )
-}
-
-/**
- * Single Huge Floating 3D Photo inside the Open-Sky Danger Zone Gallery.
- * Follows the active realm's theme (no red background, floats cleanly in open air).
- */
-function DangerZonePhotoFrame({
-  item,
-  index,
-  total,
-  isVisible,
-  showLabels,
-}: {
-  item: DangerPhotoSpec
-  index: number
-  total: number
-  isVisible: boolean
-  showLabels: boolean
-}) {
-  const activeRealm = useAppStore((s) => s.activeRealm)
-  const lang = useAppStore((s) => s.lang)
-  const setLightboxItem = useAppStore((s) => s.setLightboxItem)
-  const [hovered, setHovered] = useState(false)
-  const groupRef = useRef<THREE.Group>(null)
-  const isDivine = activeRealm === 'divine'
-
-  // Pre-resolved using lightweight 'card' variant so launching never stutters the main thread
-  const texture = useMemo(
-    () =>
-      resolveTexture(
-        item.path,
-        activeRealm,
-        'card',
-        item.title.en,
-        item.subtitle.en,
-        item.slotIndex
-      ),
-    [item, activeRealm]
-  )
-
-  const centerIdx = (total - 1) / 2
-  const offset = index - centerIdx
-  const angle = offset * 0.27
-  const arcRadius = 21.5
-  const baseX = Math.sin(angle) * arcRadius
-  const baseZ = -Math.cos(angle) * arcRadius + 8.5
-
-  useFrame((_, rawDelta) => {
-    if (!isVisible || !groupRef.current) return
-    const dt = Math.min(rawDelta, 0.05)
-    const targetScale = hovered ? 1.07 : 1.0
-    const nextScale = THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 7, dt)
-    groupRef.current.scale.setScalar(nextScale)
-  })
-
-  return (
-    <group
-      ref={groupRef}
-      position={[baseX, 0.15, baseZ]}
-      rotation={[0, -angle, 0]}
-    >
-      {/* Subtle Realm-Matched Rim Glow (Gold in Divine, Soft Cyan in Twilight — never red) */}
-      <mesh position={[0, 0, -0.06]}>
-        <planeGeometry args={[5.42, 7.02]} />
-        <meshBasicMaterial
-          color={isDivine ? '#E5B95C' : '#5CEEFF'}
-          transparent
-          opacity={hovered ? 0.72 : 0.28}
-        />
-      </mesh>
-
-      {/* Huge Floating Photo Surface */}
-      <mesh
-        onPointerOver={(e) => {
-          e.stopPropagation()
-          setHovered(true)
-          document.body.style.cursor = 'pointer'
-        }}
-        onPointerOut={() => {
-          setHovered(false)
-          document.body.style.cursor = 'auto'
-        }}
-        onClick={(e) => {
-          e.stopPropagation()
-          setLightboxItem({
-            title: item.title[lang],
-            subtitle: item.subtitle[lang],
-            caption: item.caption[lang],
-            assetPath: item.path,
-            realm: activeRealm,
-            variant: 'card',
-            slotIndex: item.slotIndex,
-          })
-        }}
-      >
-        <planeGeometry args={[5.25, 6.85]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
-      </mesh>
-
-      {/* Captivating Floating Title & Subtitle Beneath Each Huge Photo (mounted after smooth ascent) */}
-      {showLabels && (
-        <Html
-          transform
-          distanceFactor={10.5}
-          position={[0, -4.3, 0.15]}
-          style={{ pointerEvents: 'none' }}
-        >
-          <div className="w-[300px] text-center select-none space-y-1">
-            <p
-              className="font-display text-[10px] font-bold tracking-[0.26em] uppercase"
-              style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
-            >
-              {item.subtitle[lang]}
-            </p>
-            <h3
-              className="font-display text-base font-extrabold tracking-[0.12em] uppercase"
-              style={{
-                color: isDivine ? '#2A1C13' : '#F4F8FF',
-                textShadow: isDivine
-                  ? '0 2px 12px rgba(255, 250, 236, 0.92)'
-                  : '0 2px 12px rgba(0, 0, 0, 0.85)',
-              }}
-            >
-              {item.title[lang]}
-            </h3>
-          </div>
-        </Html>
-      )}
-    </group>
   )
 }
 
@@ -486,8 +362,7 @@ function AnimatedSiteCardPreview({
       className="relative aspect-[16/10] w-full overflow-hidden rounded-xl"
       style={{ background: site.gradient }}
     >
-      {/* Subtle Mock Browser Top Bar */}
-      <div className="relative z-20 flex items-center justify-between px-3 py-1 bg-black/45 backdrop-blur-sm">
+      <div className="relative z-20 flex items-center justify-between px-3 py-1 bg-black/45">
         <div className="flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-white/70" />
           <span className="h-1.5 w-1.5 rounded-full bg-white/45" />
@@ -498,7 +373,6 @@ function AnimatedSiteCardPreview({
         </span>
       </div>
 
-      {/* Preview Body */}
       <div className="relative h-[calc(100%-22px)] w-full overflow-hidden">
         {site.previewMode === 'scroll_iframe' && (
           <div className="pointer-events-none absolute inset-0 overflow-hidden bg-black/20">
@@ -555,31 +429,31 @@ function AnimatedSiteCardPreview({
 
 /**
  * High-Altitude 3D Sky Realms mounted at y = +68 directly above Pos 07:
- * - Zero-lag rocket launch: pre-mounts lightweight 3D frames & defers heavy HTML/iframe mounting
- *   until AFTER the rocket camera finishes ascending so the flight runs at silky 60 FPS!
- * - Danger Zone floats freely in open air following the active realm's own sky/theme (no red room!).
- * - Rayder Imut Showcase floats in 3D space with looping animated website previews.
+ * - Zero-lag 60 FPS rocket launch: heavy HTML & iframes mount strictly AFTER the 950ms flight completes.
+ * - Both Danger Zone (5 huge photos with captivating titles) and Rayder Imut Showcase (4 animated site cards)
+ *   share the exact same floating sky card layout & Divine / Twilight realm theme!
  */
 export function Pos07SkyRealms() {
   const pos07SkyView = useAppStore((s) => s.pos07SkyView)
   const setPos07SkyView = useAppStore((s) => s.setPos07SkyView)
+  const setLightboxItem = useAppStore((s) => s.setLightboxItem)
   const activeRealm = useAppStore((s) => s.activeRealm)
   const lang = useAppStore((s) => s.lang)
 
   const [skyReady, setSkyReady] = useState(false)
   const [iframesReady, setIframesReady] = useState(false)
-  const showcaseRingRef = useRef<THREE.Mesh>(null)
+  const haloRingRef = useRef<THREE.Mesh>(null)
   const isDivine = activeRealm === 'divine'
 
-  // Defer DOM/Html & heavy external iframes until AFTER the rocket finishes ascending for 60 FPS flight
+  // Mount floating sky HTML strictly AFTER the 950ms rocket flight completes for 60 FPS zero-stutter launch
   useEffect(() => {
     if (!pos07SkyView) {
       setSkyReady(false)
       setIframesReady(false)
       return
     }
-    const uiTimer = window.setTimeout(() => setSkyReady(true), 880)
-    const iframeTimer = window.setTimeout(() => setIframesReady(true), 1250)
+    const uiTimer = window.setTimeout(() => setSkyReady(true), 1020)
+    const iframeTimer = window.setTimeout(() => setIframesReady(true), 1450)
     return () => {
       window.clearTimeout(uiTimer)
       window.clearTimeout(iframeTimer)
@@ -596,98 +470,46 @@ export function Pos07SkyRealms() {
   }, [pos07SkyView, setPos07SkyView])
 
   useFrame((state) => {
-    if (pos07SkyView === 'rayder_showcase' && showcaseRingRef.current) {
-      showcaseRingRef.current.rotation.y = state.clock.getElapsedTime() * 0.14
+    if (pos07SkyView !== null && haloRingRef.current) {
+      haloRingRef.current.rotation.y = state.clock.getElapsedTime() * 0.14
     }
   })
 
-  const isDangerActive = pos07SkyView === 'danger_zone'
-  const isShowcaseActive = pos07SkyView === 'rayder_showcase'
+  const dangerImageUrls = useMemo(
+    () =>
+      DANGER_PHOTOS.map((item) =>
+        resolveImageSrc(
+          item.path,
+          activeRealm,
+          'card',
+          item.title.en,
+          item.subtitle.en,
+          item.slotIndex
+        )
+      ),
+    [activeRealm]
+  )
+
+  const cardSurfaceStyle = {
+    background: isDivine
+      ? 'linear-gradient(155deg, rgba(255, 252, 244, 0.88), rgba(226, 240, 252, 0.78))'
+      : 'linear-gradient(155deg, rgba(20, 30, 56, 0.88), rgba(12, 18, 36, 0.92))',
+    border: isDivine
+      ? '1px solid rgba(184, 131, 20, 0.28)'
+      : '1px solid rgba(92, 238, 255, 0.28)',
+    boxShadow: isDivine
+      ? '0 16px 34px -14px rgba(122, 82, 11, 0.22)'
+      : '0 18px 40px -14px rgba(0, 0, 0, 0.6)',
+  }
 
   return (
     <group>
-      {/* Ultra-lightweight Instanced Rocket Launch Speed-Streaks */}
+      {/* Ultra-lightweight Instanced Rocket Launch Speed-Streaks (1 GPU draw call) */}
       <RocketAscentStreaks active={pos07SkyView !== null} isDivine={isDivine} />
 
-      {/* =====================================================================
-          SKY REALM A: DANGER ZONE — 5 HUGE PHOTOS FLOATING IN OPEN SKY
-          Pre-mounted with `visible` toggle for zero-stutter rocket launch!
-          Follows the active realm's own sky & theme (no red shell, empty air below).
-         ===================================================================== */}
-      <group position={[0, POS07_SKY_ALTITUDE, 0]} visible={isDangerActive}>
-        {DANGER_PHOTOS.map((item, idx) => (
-          <DangerZonePhotoFrame
-            key={item.id}
-            item={item}
-            index={idx}
-            total={DANGER_PHOTOS.length}
-            isVisible={isDangerActive}
-            showLabels={isDangerActive && skyReady}
-          />
-        ))}
-
-        {/* Clean Top Floating Header & Return Control (matches active Divine/Twilight theme) */}
-        {isDangerActive && skyReady && (
-          <Html position={[0, 5.5, -7.2]} center transform={false} style={{ pointerEvents: 'auto' }}>
-            <div className="flex flex-col items-center gap-2.5 select-none text-center">
-              <div
-                className="inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 backdrop-blur-md shadow-xl"
-                style={{
-                  background: isDivine
-                    ? 'linear-gradient(135deg, rgba(255, 250, 236, 0.92), rgba(224, 242, 254, 0.88))'
-                    : 'linear-gradient(135deg, rgba(16, 22, 42, 0.9), rgba(10, 14, 28, 0.92))',
-                  border: isDivine
-                    ? '1px solid rgba(184, 131, 20, 0.48)'
-                    : '1px solid rgba(92, 238, 255, 0.45)',
-                  color: isDivine ? '#2A1C13' : '#F4F8FF',
-                }}
-              >
-                <AlertTriangle
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ color: isDivine ? '#B5830E' : '#5CEEFF' }}
-                />
-                <span className="font-display text-xs font-extrabold tracking-[0.24em] uppercase">
-                  DANGER ZONE · {lang === 'id' ? 'ARSIP LANGIT TERLARANG' : 'FORBIDDEN SKY ARCHIVE'}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <span
-                  className="rounded-full px-3 py-1 text-[10.5px] font-medium tracking-[0.14em] uppercase backdrop-blur-sm"
-                  style={{
-                    background: isDivine ? 'rgba(255, 252, 244, 0.72)' : 'rgba(12, 18, 34, 0.72)',
-                    color: isDivine ? '#4E3624' : '#CFD7EC',
-                  }}
-                >
-                  {lang === 'id'
-                    ? 'Seret kiri / kanan untuk menoleh · Klik foto untuk memperbesar'
-                    : 'Drag left / right to pan · Click any photo to enlarge'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPos07SkyView(null)}
-                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-bold tracking-[0.16em] uppercase shadow-lg transition-transform hover:scale-105"
-                  style={{
-                    background: isDivine ? '#2A1C13' : '#5CEEFF',
-                    color: isDivine ? '#FFFDF7' : '#080C18',
-                  }}
-                >
-                  <ArrowDown className="h-3.5 w-3.5" />
-                  <span>{lang === 'id' ? 'Turun ke Pos 07' : 'Descend to Pos 07'}</span>
-                </button>
-              </div>
-            </div>
-          </Html>
-        )}
-      </group>
-
-      {/* =====================================================================
-          SKY REALM B: RAYDER IMUT FLOATING 3D DEVELOPER SHOWCASE WORLD
-          Floats cleanly in open air matching Divine/Twilight sky; iframes mount
-          strictly after rocket arrival for silky 60 FPS ascent!
-         ===================================================================== */}
-      <group position={[0, POS07_SKY_ALTITUDE, 0]} visible={isShowcaseActive}>
-        <mesh ref={showcaseRingRef} position={[0, 0.5, -9]} rotation={[0.25, 0, 0]}>
+      {/* Shared High-Altitude Open-Sky Framing Ring */}
+      <group position={[0, POS07_SKY_ALTITUDE, 0]} visible={pos07SkyView !== null}>
+        <mesh ref={haloRingRef} position={[0, 0.5, -9]} rotation={[0.25, 0, 0]}>
           <torusGeometry args={[12.5, 0.07, 14, 72]} />
           <meshBasicMaterial
             color={isDivine ? '#D4AF37' : '#5CEEFF'}
@@ -696,7 +518,96 @@ export function Pos07SkyRealms() {
           />
         </mesh>
 
-        {isShowcaseActive && skyReady && (
+        {/* =====================================================================
+            SKY REALM A: DANGER ZONE — SAME FLOATING CARD LAYOUT & DIVINE/TWILIGHT THEME
+           ===================================================================== */}
+        {pos07SkyView === 'danger_zone' && skyReady && (
+          <Html position={[0, 0.2, 0.5]} center transform={false} style={{ pointerEvents: 'auto' }}>
+            <div className="spatial-info-veil w-[95vw] max-w-[1220px] select-none space-y-5">
+              {/* Header + Descend Back Button (Identical structure to Rayder Imut Showcase) */}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="borderless-eyebrow flex items-center gap-2">
+                    <AlertTriangle className="h-3.5 w-3.5" />
+                    <span>DANGER ZONE · 3D SKY ARCHIVE</span>
+                  </p>
+                  <h2 className="borderless-heading text-2xl sm:text-3xl font-bold">
+                    {lang === 'id'
+                      ? 'Koleksi 5 Foto Terlarang Nephthya Anya'
+                      : "Nephthya Anya's 5 Forbidden Sky Relics"}
+                  </h2>
+                  <p className="borderless-body text-xs sm:text-sm max-w-2xl">
+                    {lang === 'id'
+                      ? 'Melayang bebas di angkasa sesuai tema duniamu — klik salah satu dari lima foto besar di bawah untuk melihat resolusi penuh.'
+                      : 'Floating freely in your active realm’s sky — click any of the five monumental photos below to inspect in full resolution.'}
+                  </p>
+                </div>
+
+                <button
+                  id="descend-danger-zone-btn"
+                  type="button"
+                  onClick={() => setPos07SkyView(null)}
+                  className="editorial-cta text-xs"
+                >
+                  <ArrowDown className="h-4 w-4" />
+                  <span>{lang === 'id' ? 'Turun ke Pos 07' : 'Descend to Pos 07'}</span>
+                </button>
+              </div>
+
+              <div className="hairline-rule w-full" />
+
+              {/* 5 Large Lined-Up Photo Cards with Captivating Titles */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                {DANGER_PHOTOS.map((item, idx) => (
+                  <article
+                    key={item.id}
+                    onClick={() =>
+                      setLightboxItem({
+                        title: item.title[lang],
+                        subtitle: item.subtitle[lang],
+                        caption: item.caption[lang],
+                        assetPath: item.path,
+                        realm: activeRealm,
+                        variant: 'card',
+                        slotIndex: item.slotIndex,
+                      })
+                    }
+                    className="group cursor-pointer flex flex-col justify-between rounded-2xl p-3 transition-all duration-300 hover:-translate-y-1.5"
+                    style={cardSurfaceStyle}
+                  >
+                    <div className="space-y-3">
+                      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black/15">
+                        <img
+                          src={dangerImageUrls[idx]}
+                          alt={item.title[lang]}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <span className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Maximize2 className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+
+                      <div className="space-y-1">
+                        <p className="borderless-eyebrow text-[9px]">{item.subtitle[lang]}</p>
+                        <h3 className="borderless-heading text-sm font-bold leading-snug">
+                          {item.title[lang]}
+                        </h3>
+                        <p className="borderless-body text-[11px] leading-relaxed line-clamp-2">
+                          {item.caption[lang]}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </Html>
+        )}
+
+        {/* =====================================================================
+            SKY REALM B: RAYDER IMUT FLOATING 3D DEVELOPER SHOWCASE WORLD
+           ===================================================================== */}
+        {pos07SkyView === 'rayder_showcase' && skyReady && (
           <Html position={[0, 0.2, 0.5]} center transform={false} style={{ pointerEvents: 'auto' }}>
             <div className="spatial-info-veil w-[94vw] max-w-[1140px] select-none space-y-5">
               {/* Header + Descend Back Button */}
@@ -737,17 +648,7 @@ export function Pos07SkyRealms() {
                   <article
                     key={site.id}
                     className="group flex flex-col justify-between rounded-2xl p-3.5 transition-all duration-300 hover:-translate-y-1.5"
-                    style={{
-                      background: isDivine
-                        ? 'linear-gradient(155deg, rgba(255, 252, 244, 0.88), rgba(226, 240, 252, 0.78))'
-                        : 'linear-gradient(155deg, rgba(20, 30, 56, 0.88), rgba(12, 18, 36, 0.92))',
-                      border: isDivine
-                        ? '1px solid rgba(184, 131, 20, 0.28)'
-                        : '1px solid rgba(92, 238, 255, 0.28)',
-                      boxShadow: isDivine
-                        ? '0 16px 34px -14px rgba(122, 82, 11, 0.22)'
-                        : '0 18px 40px -14px rgba(0, 0, 0, 0.6)',
-                    }}
+                    style={cardSurfaceStyle}
                   >
                     <div className="space-y-3">
                       <AnimatedSiteCardPreview site={site} mountIframes={iframesReady} />

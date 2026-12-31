@@ -415,16 +415,19 @@ export function DashboardPortal3D() {
   const constructRef = useRef<THREE.Group>(null)
   const camYRef = useRef({ y: 1.7, z: 0 })
 
-  // Calibrated ±90° Left/Right panning state
+  // Calibrated ±90° Left/Right & Up/Down manual drag-only panning state (never follows free cursor)
   const yawRef = useRef(0)
   const targetYawRef = useRef(0)
   const pitchRef = useRef(0)
+  const targetPitchRef = useRef(0)
   const isDraggingRef = useRef(false)
   const didDragRef = useRef(false)
   const dragStartXRef = useRef(0)
   const dragStartYRef = useRef(0)
   const lastPointerXRef = useRef(0)
+  const lastPointerYRef = useRef(0)
   const touchStartXRef = useRef(0)
+  const touchStartYRef = useRef(0)
   const eulerRef = useRef(new THREE.Euler(0, 0, 0, 'YXZ'))
 
   const godRaysMat = useMemo(() => createGodRaysMaterial('#FCE7B2', 0.28), [])
@@ -458,7 +461,7 @@ export function DashboardPortal3D() {
     startRealmTransition(realm)
   }
 
-  // Track vertical aim (Up -> Divine, Down -> Twilight, unless locked) + calibrated non-slippery ±90° horizontal drag pan
+  // Track vertical aim (Up -> Divine, Down -> Twilight, unless locked) + strictly manual click-and-drag pan/tilt
   useEffect(() => {
     if (phase !== 'DASHBOARD_PORTAL') {
       setLockedRealm(null)
@@ -480,6 +483,7 @@ export function DashboardPortal3D() {
       dragStartXRef.current = e.clientX
       dragStartYRef.current = e.clientY
       lastPointerXRef.current = e.clientX
+      lastPointerYRef.current = e.clientY
     }
 
     const onPointerMove = (e: PointerEvent) => {
@@ -504,15 +508,22 @@ export function DashboardPortal3D() {
         didDragRef.current = true
       }
 
-      // Calibrated steady sensitivity (not slippery)
+      // Calibrated steady sensitivity (not slippery) — both horizontal & vertical drag-only
       const rawSens = useAppStore.getState().lookSensitivity
       const calibratedSens = THREE.MathUtils.clamp(rawSens, 0.5, 1.35)
       const dx = e.clientX - lastPointerXRef.current
+      const dy = e.clientY - lastPointerYRef.current
       lastPointerXRef.current = e.clientX
+      lastPointerYRef.current = e.clientY
       targetYawRef.current = THREE.MathUtils.clamp(
         targetYawRef.current + dx * 0.0024 * calibratedSens,
         -HALF_PI,
         HALF_PI
+      )
+      targetPitchRef.current = THREE.MathUtils.clamp(
+        targetPitchRef.current + dy * 0.0022 * calibratedSens,
+        -0.36,
+        0.52
       )
     }
 
@@ -526,6 +537,7 @@ export function DashboardPortal3D() {
       dragStartXRef.current = e.touches[0].clientX
       dragStartYRef.current = e.touches[0].clientY
       touchStartXRef.current = e.touches[0].clientX
+      touchStartYRef.current = e.touches[0].clientY
     }
 
     const onTouchMove = (e: TouchEvent) => {
@@ -538,11 +550,18 @@ export function DashboardPortal3D() {
       const rawSens = useAppStore.getState().lookSensitivity
       const calibratedSens = THREE.MathUtils.clamp(rawSens, 0.5, 1.35)
       const dx = tx - touchStartXRef.current
+      const dy = ty - touchStartYRef.current
       touchStartXRef.current = tx
+      touchStartYRef.current = ty
       targetYawRef.current = THREE.MathUtils.clamp(
         targetYawRef.current + dx * 0.0024 * calibratedSens,
         -HALF_PI,
         HALF_PI
+      )
+      targetPitchRef.current = THREE.MathUtils.clamp(
+        targetPitchRef.current + dy * 0.0022 * calibratedSens,
+        -0.36,
+        0.52
       )
     }
 
@@ -575,6 +594,7 @@ export function DashboardPortal3D() {
       yawRef.current = 0
       targetYawRef.current = 0
       pitchRef.current = 0
+      targetPitchRef.current = 0
       camera.position.set(0, 2.3, 3.6)
       camera.rotation.set(0, 0, 0)
       const arrival = gsap.to(camYRef.current, {
@@ -590,6 +610,7 @@ export function DashboardPortal3D() {
         returning = true
         setLockedRealm(null)
         targetYawRef.current = 0
+        targetPitchRef.current = 0
         window.setTimeout(() => {
           window.dispatchEvent(
             new CustomEvent('nephthya:portal-veil', { detail: { direction: 'to-cover' } })
@@ -615,6 +636,7 @@ export function DashboardPortal3D() {
 
     if (phase === 'TRANSITION_3S') {
       targetYawRef.current = 0
+      targetPitchRef.current = 0
       const stateProxy = { t: 0 }
       const tl = gsap.timeline({
         onComplete: () => {
@@ -661,20 +683,17 @@ export function DashboardPortal3D() {
     const tProg = useAppStore.getState().transitionProgress
     const previewTarget = isTransitioning ? activeRealm : lockedRealmRef.current ?? hoveredRealm
 
-    // Crisp, controlled damping so horizontal panning stops cleanly without sliding
+    // Strictly manual drag-driven yaw & pitch — zero automatic movement when moving cursor freely
     yawRef.current = THREE.MathUtils.damp(
       yawRef.current,
       isTransitioning ? 0 : targetYawRef.current,
       9.0,
       dt
     )
-    const isLocked = lockedRealmRef.current !== null
     const targetPitch = isTransitioning
       ? 0.14 * Math.sin(tProg * Math.PI)
-      : isLocked
-        ? THREE.MathUtils.clamp(state.pointer.y * 0.46, -0.34, 0.50)
-        : THREE.MathUtils.clamp(state.pointer.y * 0.34, -0.22, 0.38)
-    pitchRef.current = THREE.MathUtils.damp(pitchRef.current, targetPitch, 5.5, dt)
+      : targetPitchRef.current
+    pitchRef.current = THREE.MathUtils.damp(pitchRef.current, targetPitch, 9.0, dt)
 
     camera.position.x = THREE.MathUtils.damp(camera.position.x, 0, 5, dt)
     camera.position.y = THREE.MathUtils.damp(camera.position.y, camYRef.current.y, 6, dt)

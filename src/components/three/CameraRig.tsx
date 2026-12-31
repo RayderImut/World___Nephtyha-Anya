@@ -245,8 +245,8 @@ export function CameraRig() {
     const targetVal = pos07SkyView !== null ? 1 : 0
     const tween = gsap.to(skyRocketBlendRef.current, {
       value: targetVal,
-      duration: targetVal === 1 ? 1.35 : 1.0,
-      ease: targetVal === 1 ? 'power3.inOut' : 'power2.inOut',
+      duration: targetVal === 1 ? 0.95 : 0.85,
+      ease: targetVal === 1 ? 'power2.out' : 'power2.inOut',
     })
     return () => {
       tween.kill()
