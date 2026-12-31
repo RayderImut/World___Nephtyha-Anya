@@ -8,6 +8,21 @@ export function VideoModal() {
 
   if (!activeVideo) return null
 
+  const formattedDate = activeVideo.published
+    ? (() => {
+        const d = new Date(
+          activeVideo.published.includes('T') ? activeVideo.published : `${activeVideo.published}T00:00:00Z`
+        )
+        return Number.isNaN(d.getTime())
+          ? activeVideo.published
+          : d.toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })
+      })()
+    : ''
+
   return (
     <div
       role="dialog"
@@ -22,7 +37,11 @@ export function VideoModal() {
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="borderless-eyebrow text-[#00F0FF]">{activeVideo.badge[lang]} · {activeVideo.meta}</p>
+            <p className="borderless-eyebrow text-[#00F0FF]">
+              {activeVideo.badge[lang]}
+              {formattedDate ? ` · ${lang === 'id' ? 'Rilis' : 'Released'} ${formattedDate}` : ''}
+              {activeVideo.meta ? ` · ${activeVideo.meta}` : ''}
+            </p>
             <h3 className="font-display text-lg sm:text-xl font-bold text-[#F4F0FA] tracking-[0.1em] mt-0.5">
               {activeVideo.title[lang]}
             </h3>

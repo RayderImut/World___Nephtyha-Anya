@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
-import { Play } from 'lucide-react'
+import { Calendar, Maximize2, Minimize2, Play, Radio } from 'lucide-react'
 import * as THREE from 'three'
 import { useAppStore } from '../../../store/useAppStore'
 import type { VideoCategory, VideoItem } from '../../../types/data'
@@ -16,14 +16,38 @@ const CATEGORIES: Array<{ key: VideoCategory; en: string; id: string }> = [
   { key: 'shorts', en: 'Shorts', id: 'Shorts' },
 ]
 
+const CHANNEL_ID = 'UC2EuxVDjpoEd-wdEmz5nfOA'
+
+function classifyVideo(title: string): { category: Exclude<VideoCategory, 'all'>; badge: { en: string; id: string } } {
+  const low = title.toLowerCase()
+  if (/(karaoke|cover|song|singing|nyanyi|musik|mv)/.test(low)) {
+    return { category: 'cover', badge: { en: 'COVER', id: 'COVER' } }
+  }
+  if (/(short|intro|q&a|membership|clip)/.test(low)) {
+    return { category: 'shorts', badge: { en: 'SHORTS', id: 'SHORTS' } }
+  }
+  return { category: 'live', badge: { en: 'LIVE', id: 'TERBARU' } }
+}
+
+function formatReleaseDate(raw: string | undefined, lang: 'en' | 'id'): string {
+  if (!raw) return ''
+  const parsed = new Date(raw.includes('T') || raw.includes(' ') ? raw : `${raw}T00:00:00Z`)
+  if (Number.isNaN(parsed.getTime())) return raw
+  return parsed.toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
 /**
  * POS 03 — Media Showcase
  * Divine  : Golden Media Vortex
  * Twilight: Cyber Media Vortex
- * - 6 Curved 3D Kinetic Marquee Blades carrying 12 YouTube videos from videos.json
- * - Continuous orbital rotation with automatic Hover Slow-Mo
- * - Category filter (All, Live, Cover, Shorts) + Click to open VideoModal
- * - Dynamic transparent 3D CGI CharacterDepthPlane (pos03_pose.webp)
+ * - Locked steady viewport (zero cursor parallax drift).
+ * - Real-time YouTube RSS live sync (fetches latest uploads + exact release dates automatically).
+ * - Minimize (latest videos only) & Maximize (full ordered video list scrolling downward).
+ * - Category filter (All, Live, Cover, Shorts) + Click to open VideoModal.
  */
 export function Pos03MediaVortex() {
   const activeRealm = useAppStore((s) => s.activeRealm)
@@ -36,19 +60,91 @@ export function Pos03MediaVortex() {
 
   const [hoveredBlade, setHoveredBlade] = useState(false)
   const [hoveredVideo, setHoveredVideo] = useState<VideoItem | null>(null)
+  const [isMaximized, setIsMaximized] = useState(false)
+  const [liveVideos, setLiveVideos] = useState<VideoItem[] | null>(null)
+  const [isLiveSynced, setIsLiveSynced] = useState(false)
   const vortexRef = useRef<THREE.Group>(null)
   const orbitAngleRef = useRef(0)
 
   const isDivine = activeRealm === 'divine'
   const spec = REALM_ASSETS[activeRealm].pos03_pose
 
-  const filteredVideos = useMemo(() => {
-    const list = videosData?.videos ?? []
-    if (videoFilter === 'all') return list
-    return list.filter((v) => v.category === videoFilter)
-  }, [videosData, videoFilter])
+  // Real-time YouTube channel feed sync (runs immediately + refreshes every 3 minutes)
+  useEffect(() => {
+    let active = true
+    const channelId = videosData?.channelId || CHANNEL_ID
 
-  // Distribute into 6 curved kinetic blades (2 videos per blade when viewing All)
+    const syncLiveFeed = async () => {
+      try {
+        const rssUrl = encodeURIComponent(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`)
+        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`, {
+          cache: 'no-store',
+        })
+        if (!res.ok) return
+        const payload = await res.json()
+        if (!active || payload?.status !== 'ok' || !Array.isArray(payload.items)) return
+
+        const existingMap = new Map((videosData?.videos ?? []).map((v) => [v.id, v]))
+        const parsed: VideoItem[] = []
+
+        for (const item of payload.items) {
+          const link = String(item.link || '')
+          const idMatch = link.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/)
+          const vid = idMatch?.[1] || String(item.guid || '').replace('yt:video:', '')
+          if (!vid || vid.length !== 11) continue
+          const title = String(item.title || '').trim()
+          const existing = existingMap.get(vid)
+          const { category, badge } = classifyVideo(title)
+          const pubDate = String(item.pubDate || '').slice(0, 10)
+
+          parsed.push({
+            id: vid,
+            url: `https://www.youtube.com/watch?v=${vid}`,
+            category: existing?.category ?? category,
+            badge: existing?.badge ?? badge,
+            title: { en: title, id: title },
+            description: existing?.description ?? {
+              en: 'Latest upload on Nephthya Anya Ch. [ UVER ID ].',
+              id: 'Konten terbaru di Nephthya Anya Ch. [ UVER ID ].',
+            },
+            meta: existing?.meta ?? 'YouTube',
+            published: pubDate || existing?.published || '',
+          })
+        }
+
+        if (parsed.length > 0 && active) {
+          setLiveVideos(parsed)
+          setIsLiveSynced(true)
+        }
+      } catch {
+        // Silently retain synced videos.json dataset if offline or rate-limited
+      }
+    }
+
+    syncLiveFeed()
+    const timer = window.setInterval(syncLiveFeed, 180_000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [videosData])
+
+  const allVideos = useMemo(() => {
+    const base = liveVideos && liveVideos.length > 0 ? liveVideos : (videosData?.videos ?? [])
+    return [...base].sort((a, b) => (b.published || '').localeCompare(a.published || ''))
+  }, [liveVideos, videosData])
+
+  const filteredVideos = useMemo(() => {
+    if (videoFilter === 'all') return allVideos
+    return allVideos.filter((v) => v.category === videoFilter)
+  }, [allVideos, videoFilter])
+
+  // Minimized: show only the latest 4 videos in one compact row; Maximized: show full ordered list
+  const displayedVideos = useMemo(
+    () => (isMaximized ? filteredVideos : filteredVideos.slice(0, 4)),
+    [filteredVideos, isMaximized]
+  )
+
   const blades = useMemo(() => {
     const result: VideoItem[][] = [[], [], [], [], [], []]
     filteredVideos.forEach((v, idx) => {
@@ -59,7 +155,6 @@ export function Pos03MediaVortex() {
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05)
-    // Hover Slow-Mo: slows orbital vortex cleanly when inspecting a video
     const angularSpeed = hoveredBlade ? 0.04 : isDivine ? 0.16 : 0.24
     orbitAngleRef.current += dt * angularSpeed
     if (vortexRef.current) {
@@ -95,7 +190,7 @@ export function Pos03MediaVortex() {
         })}
       </group>
 
-      {/* Dynamic Full-Body Transparent Character on Right Flank */}
+      {/* Dynamic Full-Body Transparent Character on Right Flank (stays transparent!) */}
       <CharacterDepthPlane
         assetPath={spec.path}
         realm={activeRealm}
@@ -109,11 +204,11 @@ export function Pos03MediaVortex() {
         scale={spec.scale}
       />
 
-      {/* Interactive Media Vortex Controls & 12-Video Kinetic Deck */}
+      {/* Steady Locked Media Vortex Panel with Real-Time Sync, Release Dates & Minimize/Maximize */}
       {currentPos === 3 && (
         <Html position={[-1.4, 0.25, 1.2]} center transform={false} style={{ pointerEvents: 'auto' }}>
           <div
-            className="spatial-info-veil w-[88vw] max-w-[780px] select-none space-y-4"
+            className="spatial-info-veil w-[88vw] max-w-[820px] select-none space-y-4 transition-all duration-300"
             onMouseEnter={() => setHoveredBlade(true)}
             onMouseLeave={() => {
               setHoveredBlade(false)
@@ -122,16 +217,28 @@ export function Pos03MediaVortex() {
           >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <p className="borderless-eyebrow">
-                  POS 03 · {isDivine ? 'GOLDEN MEDIA VORTEX' : 'CYBER MEDIA VORTEX'}
-                </p>
+                <div className="flex items-center gap-2.5">
+                  <p className="borderless-eyebrow">
+                    POS 03 · {isDivine ? 'GOLDEN MEDIA VORTEX' : 'CYBER MEDIA VORTEX'}
+                  </p>
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold tracking-[0.16em] uppercase"
+                    style={{
+                      background: isDivine ? 'rgba(184, 131, 20, 0.14)' : 'rgba(92, 238, 255, 0.14)',
+                      color: isDivine ? '#9A6B12' : '#5CEEFF',
+                    }}
+                  >
+                    <Radio className="h-2.5 w-2.5 animate-pulse" />
+                    <span>{isLiveSynced ? 'REAL-TIME' : 'AUTO-SYNC'}</span>
+                  </span>
+                </div>
                 <h2 className="borderless-heading text-2xl sm:text-3xl font-bold mt-1">
                   {lang === 'id' ? 'Livestream, Cover & Sorotan' : 'Streams, Covers & Highlights'}
                 </h2>
               </div>
 
-              {/* Filter Tabs */}
-              <div className="flex items-center gap-4">
+              {/* Filter Tabs + Minimize / Maximize Toggle */}
+              <div className="flex flex-wrap items-center gap-4">
                 {CATEGORIES.map((cat) => {
                   const active = videoFilter === cat.key
                   return (
@@ -148,15 +255,57 @@ export function Pos03MediaVortex() {
                     </button>
                   )
                 })}
+
+                <button
+                  id="pos03-toggle-expand-btn"
+                  type="button"
+                  onClick={() => setIsMaximized((v) => !v)}
+                  className="editorial-cta text-[11px] py-1"
+                  title={
+                    isMaximized
+                      ? lang === 'id'
+                        ? 'Perkecil (tampilkan video terbaru saja)'
+                        : 'Minimize (show latest videos only)'
+                      : lang === 'id'
+                        ? 'Perbesar (tampilkan semua urutan video ke bawah)'
+                        : 'Maximize (show all videos in order)'
+                  }
+                >
+                  {isMaximized ? (
+                    <>
+                      <Minimize2 className="h-3.5 w-3.5" />
+                      <span>{lang === 'id' ? 'Perkecil' : 'Minimize'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Maximize2 className="h-3.5 w-3.5" />
+                      <span>
+                        {lang === 'id'
+                          ? `Semua (${filteredVideos.length})`
+                          : `All (${filteredVideos.length})`}
+                      </span>
+                    </>
+                  )}
+                </button>
               </div>
             </div>
 
             <div className="hairline-rule w-full" />
 
-            {/* 6-Blade Kinetic Video Grid (12 Videos) */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 max-h-[48vh] overflow-y-auto pr-1">
-              {filteredVideos.map((video) => {
+            {/* Minimized (latest 4 only) vs Maximized (full vertical list with independent scroll) */}
+            <div
+              onWheel={(e) => {
+                if (isMaximized) e.stopPropagation()
+              }}
+              className={`grid gap-3 pr-1 transition-all duration-300 ${
+                isMaximized
+                  ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-h-[60vh] overflow-y-auto'
+                  : 'grid-cols-2 sm:grid-cols-4'
+              }`}
+            >
+              {displayedVideos.map((video) => {
                 const isHovered = hoveredVideo?.id === video.id
+                const releaseDate = formatReleaseDate(video.published, lang)
                 return (
                   <button
                     key={video.id}
@@ -193,9 +342,9 @@ export function Pos03MediaVortex() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
                       <span
-                        className="absolute top-1.5 left-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase px-1.5 py-0.5"
+                        className="absolute top-1.5 left-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase px-1.5 py-0.5 rounded"
                         style={{
-                          background: isDivine ? 'rgba(255,244,235,0.88)' : 'rgba(5,4,10,0.82)',
+                          background: isDivine ? 'rgba(255,244,235,0.9)' : 'rgba(5,4,10,0.84)',
                           color: isDivine ? '#2C1E16' : '#00F0FF',
                         }}
                       >
@@ -216,7 +365,15 @@ export function Pos03MediaVortex() {
                     <p className="borderless-body text-[11px] font-semibold mt-1.5 line-clamp-2 leading-snug">
                       {video.title[lang]}
                     </p>
-                    <p className="borderless-muted text-[10px] mt-0.5">{video.meta}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] borderless-muted">
+                      {releaseDate && (
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-2.5 w-2.5 shrink-0" />
+                          <span>{releaseDate}</span>
+                        </span>
+                      )}
+                      {video.meta && <span>· {video.meta}</span>}
+                    </div>
                   </button>
                 )
               })}

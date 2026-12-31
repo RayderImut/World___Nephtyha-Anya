@@ -1,10 +1,13 @@
-import { Compass, DoorOpen, Moon, Sun } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Compass, DoorOpen, Moon, Settings, Sun } from 'lucide-react'
 import { STATIONS, useAppStore } from '../../store/useAppStore'
 
 /**
  * Top HUD Bar & Floating Eclipse Switch during SPATIAL_TOUR:
- * - Exit Door button (`#exit-mode-btn`) right beside the Language translator button (`#tour-lang-toggle`),
- *   styled identically (`editorial-cta text-xs`), returning cleanly to the Divine / Twilight Dashboard selection.
+ * - Icon-only Settings gear button (`#tour-sensitivity-btn`) for adjusting cursor drag sensitivity
+ *   (especially useful at Pos 02 Concave Hall of Costumes & Pos 04 Gallery), with hover tooltip
+ *   and automatic click-outside close.
+ * - Exit Door button (`#exit-mode-btn`) right beside the Language translator button (`#tour-lang-toggle`).
  * - Instant Divine <-> Twilight switch AT THE SAME POS (`#floating-eclipse-switch`).
  */
 export function FloatingEclipseSwitch() {
@@ -12,9 +15,33 @@ export function FloatingEclipseSwitch() {
   const activeRealm = useAppStore((s) => s.activeRealm)
   const currentPos = useAppStore((s) => s.currentPos)
   const lang = useAppStore((s) => s.lang)
+  const lookSensitivity = useAppStore((s) => s.lookSensitivity)
+  const setLookSensitivity = useAppStore((s) => s.setLookSensitivity)
   const triggerInstantRealmSwitch = useAppStore((s) => s.triggerInstantRealmSwitch)
   const toggleLang = useAppStore((s) => s.toggleLang)
   const returnToDashboardPortal = useAppStore((s) => s.returnToDashboardPortal)
+
+  const [showSensPanel, setShowSensPanel] = useState(false)
+  const [hoverSensBtn, setHoverSensBtn] = useState(false)
+  const sensWrapperRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!showSensPanel) return
+    const onPointerDownOutside = (e: PointerEvent) => {
+      if (sensWrapperRef.current && !sensWrapperRef.current.contains(e.target as Node)) {
+        setShowSensPanel(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowSensPanel(false)
+    }
+    document.addEventListener('pointerdown', onPointerDownOutside, true)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDownOutside, true)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [showSensPanel])
 
   if (phase !== 'SPATIAL_TOUR') return null
 
@@ -38,8 +65,111 @@ export function FloatingEclipseSwitch() {
         </p>
       </div>
 
-      {/* Top-Right Controls: Exit Door (beside ID/EN translator) + ID/EN + Divine/Twilight Switch */}
-      <div className="pointer-events-auto flex items-center gap-4 sm:gap-6">
+      {/* Top-Right Controls: Settings Gear + Exit Door + ID/EN + Divine/Twilight Switch */}
+      <div className="pointer-events-auto flex items-center gap-4 sm:gap-5">
+        {/* Icon-Only Sensitivity Gear Control */}
+        <div
+          ref={sensWrapperRef}
+          className="relative"
+          onMouseEnter={() => setHoverSensBtn(true)}
+          onMouseLeave={() => setHoverSensBtn(false)}
+        >
+          <button
+            id="tour-sensitivity-btn"
+            type="button"
+            onClick={() => setShowSensPanel((v) => !v)}
+            aria-label={lang === 'id' ? 'Pengaturan Sensitivitas Kursor' : 'Cursor Sensitivity Settings'}
+            aria-expanded={showSensPanel}
+            className="editorial-cta text-xs"
+          >
+            <Settings className="h-4 w-4" />
+          </button>
+
+          {hoverSensBtn && !showSensPanel && (
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute right-0 mt-2.5 w-64 rounded-xl px-4 py-3 shadow-xl backdrop-blur-md"
+              style={{
+                background: isDivine
+                  ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.95), rgba(252, 236, 198, 0.92))'
+                  : 'linear-gradient(145deg, rgba(16, 20, 38, 0.95), rgba(10, 12, 24, 0.92))',
+                border: isDivine
+                  ? '1px solid rgba(184, 131, 20, 0.38)'
+                  : '1px solid rgba(92, 238, 255, 0.32)',
+                color: isDivine ? '#2A1C13' : '#F8FAFF',
+              }}
+            >
+              <p
+                className="font-display text-[10px] font-bold tracking-[0.2em] uppercase"
+                style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
+              >
+                {lang === 'id' ? 'Sensitivitas Kursor' : 'Cursor Sensitivity'}
+              </p>
+              <p
+                className="mt-1 text-[11px] leading-relaxed"
+                style={{ color: isDivine ? '#4E3624' : '#CFD7EC' }}
+              >
+                {lang === 'id'
+                  ? 'Atur kecepatan seret kamera agar nyaman dan tidak licin. Klik untuk membuka slider.'
+                  : 'Adjust camera drag speed for smooth, non-slippery control. Click to open slider.'}
+              </p>
+            </div>
+          )}
+
+          {showSensPanel && (
+            <div
+              className="absolute right-0 mt-2.5 w-64 rounded-xl p-4 shadow-2xl backdrop-blur-md space-y-3"
+              style={{
+                background: isDivine
+                  ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.96), rgba(252, 236, 198, 0.94))'
+                  : 'linear-gradient(145deg, rgba(16, 20, 38, 0.96), rgba(10, 12, 24, 0.94))',
+                border: isDivine
+                  ? '1px solid rgba(184, 131, 20, 0.42)'
+                  : '1px solid rgba(92, 238, 255, 0.36)',
+                color: isDivine ? '#2A1C13' : '#F8FAFF',
+              }}
+            >
+              <div
+                className="flex items-center justify-between text-[10px] font-bold tracking-[0.18em] uppercase"
+                style={{ color: isDivine ? '#7A520B' : '#5CEEFF' }}
+              >
+                <label htmlFor="tour-sensitivity-slider">
+                  {lang === 'id' ? 'Sensitivitas Kursor' : 'Cursor Sensitivity'}
+                </label>
+                <span>{lookSensitivity.toFixed(1)}x</span>
+              </div>
+              <input
+                id="tour-sensitivity-slider"
+                type="range"
+                min={0.3}
+                max={2.5}
+                step={0.1}
+                value={lookSensitivity}
+                onChange={(e) => setLookSensitivity(parseFloat(e.target.value))}
+                className={`w-full cursor-pointer ${isDivine ? 'accent-[#B88314]' : 'accent-[#5CEEFF]'}`}
+              />
+              <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider opacity-85">
+                {[0.5, 1.0, 1.5, 2.2].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setLookSensitivity(preset)}
+                    className={`px-1.5 py-0.5 rounded transition-colors ${
+                      Math.abs(lookSensitivity - preset) < 0.05
+                        ? isDivine
+                          ? 'bg-[#B88314]/25 font-bold'
+                          : 'bg-[#5CEEFF]/25 font-bold'
+                        : 'hover:opacity-100'
+                    }`}
+                  >
+                    {preset.toFixed(1)}x
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
         <button
           id="exit-mode-btn"
           type="button"

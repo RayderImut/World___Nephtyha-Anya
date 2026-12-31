@@ -41,13 +41,12 @@ export function CameraRig() {
   const prevRealmRef = useRef(activeRealm)
   const snapNextFrameRef = useRef(false)
 
-  // ±90° Free-look yaw state (active at Pos 02 Concave Hall & Pos 04 Interior)
+  // ±90° / 360° Manual drag-only yaw state (active at Pos 02 Concave Hall & Pos 04 Interior)
   const freeYawRef = useRef(0)
   const targetFreeYawRef = useRef(0)
   const isDraggingLookRef = useRef(false)
   const lastPointerXRef = useRef(0)
-  const cursorNormXRef = useRef(0)
-  const cursorActiveRef = useRef(false)
+  const touchStartXRef = useRef(0)
 
   const desiredPosRef = useRef(new THREE.Vector3())
   const desiredQuatRef = useRef(new THREE.Quaternion())
@@ -66,9 +65,24 @@ export function CameraRig() {
     }
   }, [camera, size.width, size.height])
 
-  // Pointer & drag listeners for ±90° station head-turn
+  // Manual drag & slide listeners for Pos 02 (±90°) and Pos 04 Interior (360°)
   useEffect(() => {
     if (phase !== 'SPATIAL_TOUR') return
+
+    const applyDragDelta = (dx: number) => {
+      const st = useAppStore.getState()
+      if (st.currentPos !== 2 && !st.isInsidePos04) return
+      const sens = st.lookSensitivity
+      if (st.isInsidePos04) {
+        targetFreeYawRef.current += dx * 0.0036 * sens
+      } else {
+        targetFreeYawRef.current = THREE.MathUtils.clamp(
+          targetFreeYawRef.current + dx * 0.0032 * sens,
+          -HALF_PI,
+          HALF_PI
+        )
+      }
+    }
 
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null
@@ -78,48 +92,45 @@ export function CameraRig() {
     }
 
     const onPointerMove = (e: PointerEvent) => {
-      cursorNormXRef.current = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1
-      cursorActiveRef.current = true
-
       if (!isDraggingLookRef.current) return
-      const st = useAppStore.getState()
-      if (st.currentPos !== 2 && !st.isInsidePos04) return
-
       const dx = e.clientX - lastPointerXRef.current
       lastPointerXRef.current = e.clientX
-      if (st.isInsidePos04) {
-        // Full 360° free-look rotation when inside Pos 04 Chamber
-        targetFreeYawRef.current += dx * 0.0058
-      } else {
-        targetFreeYawRef.current = THREE.MathUtils.clamp(
-          targetFreeYawRef.current + dx * 0.0055,
-          -HALF_PI,
-          HALF_PI
-        )
-      }
+      applyDragDelta(dx)
     }
 
     const onPointerUp = () => {
       isDraggingLookRef.current = false
     }
 
-    const onMouseLeave = () => {
-      isDraggingLookRef.current = false
-      cursorActiveRef.current = false
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 0) return
+      touchStartXRef.current = e.touches[0].clientX
+    }
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 0) return
+      const tx = e.touches[0].clientX
+      const dx = tx - touchStartXRef.current
+      touchStartXRef.current = tx
+      applyDragDelta(dx)
     }
 
     window.addEventListener('pointerdown', onPointerDown)
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('pointerup', onPointerUp)
     window.addEventListener('pointercancel', onPointerUp)
-    window.addEventListener('mouseleave', onMouseLeave)
+    window.addEventListener('mouseleave', onPointerUp)
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: true })
 
     return () => {
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('pointercancel', onPointerUp)
-      window.removeEventListener('mouseleave', onMouseLeave)
+      window.removeEventListener('mouseleave', onPointerUp)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
     }
   }, [phase])
 
@@ -252,34 +263,22 @@ export function CameraRig() {
       desiredQuatRef.current.identity()
     }
 
-    // Full 360° Look inside Pos 04 Chamber; ±90° Look at Pos 02 Concave Hall
+    // Full 360° manual drag look inside Pos 04 Chamber; ±90° manual drag look at Pos 02 Concave Hall
     const isInsideChamber = blend > 0.6
     const isPos02Look = sample.nearestPos === 2 && scrollVel < 0.018
 
-    if (isInsideChamber || isPos02Look) {
-      if (cursorActiveRef.current && !isDraggingLookRef.current) {
-        const nx = cursorNormXRef.current
-        const deadzone = 0.24
-        if (Math.abs(nx) > deadzone) {
-          const speed = Math.pow((Math.abs(nx) - deadzone) / (1 - deadzone), 1.3) * 1.55
-          const nextYaw = targetFreeYawRef.current - Math.sign(nx) * speed * dt
-          targetFreeYawRef.current = isInsideChamber
-            ? nextYaw
-            : THREE.MathUtils.clamp(nextYaw, -HALF_PI, HALF_PI)
-        }
-      }
-    } else {
+    if (!isInsideChamber && !isPos02Look) {
       // Smoothly recenter forward as soon as the user exits Pos 04 or scrolls away from Pos 02
       const twoPi = Math.PI * 2
       targetFreeYawRef.current = targetFreeYawRef.current % twoPi
       targetFreeYawRef.current = THREE.MathUtils.damp(targetFreeYawRef.current, 0, 7.5, dt)
     }
 
-    freeYawRef.current = THREE.MathUtils.damp(freeYawRef.current, targetFreeYawRef.current, 6.2, dt)
+    freeYawRef.current = THREE.MathUtils.damp(freeYawRef.current, targetFreeYawRef.current, 8.8, dt)
 
-    const parallaxScale = blend > 0.5 ? 0.08 : 0.045
+    const parallaxScale = sample.nearestPos === 3 || sample.nearestPos === 4 ? 0 : 0.028
     scratchEulerRef.current.set(
-      state.pointer.y * parallaxScale * 0.65,
+      state.pointer.y * parallaxScale * 0.6,
       freeYawRef.current - state.pointer.x * parallaxScale,
       0,
       'YXZ'

@@ -2,7 +2,7 @@ name: Sync Nephthya Anya YouTube Videos
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "0 */2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -50,6 +50,15 @@ jobs:
                   return "shorts", {"en": "SHORTS", "id": "SHORTS"}
               return "live", {"en": "LIVE", "id": "TERBARU"} if tab == "streams" else {"en": "VIDEO", "id": "VIDEO"}
 
+          def extract_published(entry):
+              ud = str(entry.get("upload_date") or "").strip()
+              if len(ud) == 8 and ud.isdigit():
+                  return f"{ud[0:4]}-{ud[4:6]}-{ud[6:8]}"
+              ts = entry.get("release_timestamp") or entry.get("timestamp")
+              if isinstance(ts, (int, float)) and ts > 0:
+                  return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+              return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
           def fetch_tab(tab, limit):
               url = f"https://www.youtube.com/@{HANDLE}/{tab}"
               cmd = [
@@ -71,7 +80,7 @@ jobs:
           synced = []
           seen = set()
 
-          for tab, limit in [("streams", 8), ("videos", 4)]:
+          for tab, limit in [("streams", 10), ("videos", 6)]:
               payload = fetch_tab(tab, limit)
               if not payload:
                   continue
@@ -100,10 +109,10 @@ jobs:
                           "id": f"Konten terbaru di Nephthya Anya Ch. [ UVER ID ].",
                       },
                       "meta": meta_label,
-                      "published": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                      "published": extract_published(entry),
                   })
 
-          final_videos = synced[:12] if synced else existing.get("videos", [])
+          final_videos = synced[:16] if synced else existing.get("videos", [])
           out = {
               "channelHandle": HANDLE,
               "channelId": channel_id,
