@@ -284,7 +284,6 @@ function Pos08TwilightMeteors() {
 export function Pos08CinemaSanctuary() {
   const activeRealm = useAppStore((s) => s.activeRealm)
   const currentPos = useAppStore((s) => s.currentPos)
-  const lang = useAppStore((s) => s.lang)
 
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const [isPlaying, setIsPlaying] = useState(true)
@@ -342,104 +341,66 @@ export function Pos08CinemaSanctuary() {
       {/* Realm-Specific Atmospheric Sky Decorations */}
       {isDivine ? <Pos08DivineStarfall /> : <Pos08TwilightMeteors />}
 
-      {/* Giant Cinema Screen Slightly Ahead of Viewer */}
+      {/* Frameless 9:16 Vertical Cinema Video Blending Seamlessly Into the World */}
       {currentPos === 8 && (
-        <Html position={[0, 0.15, 0]} center transform={false} style={{ pointerEvents: 'auto' }}>
-          <div className="w-[88vw] max-w-[940px] select-none space-y-3">
-            {/* Cinema Title Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-              <div className="space-y-0.5">
-                <p
-                  className="font-display text-[10px] font-extrabold tracking-[0.26em] uppercase flex items-center gap-2"
-                  style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
-                >
-                  <Film className="h-3.5 w-3.5" />
-                  <span>
-                    {isDivine
-                      ? 'POS 08 · SOLAR CINEMA SANCTUARY'
-                      : 'POS 08 · ECLIPSE CINEMA ABYSS'}
-                  </span>
-                </p>
-                <h2
-                  className="font-display text-xl sm:text-2xl font-bold tracking-wide"
-                  style={{ color: isDivine ? '#2A1C13' : '#F8FAFF' }}
-                >
-                  Divine Anime Animasi
-                </h2>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={togglePlay}
-                  className="editorial-cta text-[10.5px] py-1.5 px-3"
-                >
-                  {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                  <span>
-                    {isPlaying
-                      ? lang === 'id'
-                        ? 'Jeda'
-                        : 'Pause'
-                      : lang === 'id'
-                        ? 'Putar'
-                        : 'Play'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  className="editorial-cta text-[10.5px] py-1.5 px-3"
-                >
-                  {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                  <span>
-                    {isMuted
-                      ? lang === 'id'
-                        ? 'Suara Mati'
-                        : 'Muted'
-                      : lang === 'id'
-                        ? 'Suara Aktif'
-                        : 'Sound On'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={openFullscreen}
-                  aria-label="Fullscreen"
-                  className="editorial-cta p-1.5"
-                >
-                  <Maximize className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Giant Glowing Cinema Frame */}
+        <Html position={[0, 0.1, 0]} center transform={false} style={{ pointerEvents: 'auto' }}>
+          <div className="flex flex-col items-center gap-3 select-none">
+            {/* Pure Frameless 9:16 Video Surface */}
             <div
-              className="relative overflow-hidden rounded-2xl p-2 shadow-2xl backdrop-blur-md"
+              className="relative aspect-[9/16] h-[76vh] max-h-[680px] overflow-hidden rounded-2xl"
               style={{
-                background: isDivine
-                  ? 'linear-gradient(145deg, rgba(255, 249, 232, 0.92), rgba(246, 211, 101, 0.35))'
-                  : 'linear-gradient(145deg, rgba(14, 20, 42, 0.94), rgba(0, 229, 255, 0.16))',
-                border: isDivine
-                  ? '2px solid rgba(212, 175, 55, 0.65)'
-                  : '2px solid rgba(92, 238, 255, 0.58)',
                 boxShadow: isDivine
-                  ? '0 24px 70px -12px rgba(184, 131, 20, 0.42), 0 0 42px rgba(246, 211, 101, 0.3)'
-                  : '0 24px 70px -12px rgba(0, 0, 0, 0.8), 0 0 48px rgba(0, 229, 255, 0.28)',
+                  ? '0 24px 64px -14px rgba(184, 131, 20, 0.36)'
+                  : '0 24px 64px -14px rgba(0, 229, 255, 0.28)',
               }}
             >
-              <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
-                <video
-                  ref={videoRef}
-                  src={videoSrc}
-                  playsInline
-                  loop
-                  muted={isMuted}
-                  controls
-                  onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
-                  className="h-full w-full object-contain bg-black"
-                />
-              </div>
+              <video
+                ref={videoRef}
+                src={videoSrc}
+                playsInline
+                loop
+                muted={isMuted}
+                controls
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            {/* Minimalist Floating Controls Below Video */}
+            <div className="flex items-center gap-2">
+              <span
+                className="font-display text-[10px] font-bold tracking-[0.22em] uppercase flex items-center gap-1.5 mr-2"
+                style={{ color: isDivine ? '#7A520B' : '#7CEEFF' }}
+              >
+                <Film className="h-3.5 w-3.5" />
+                <span>Divine Anime Animasi</span>
+              </span>
+
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={isPlaying ? 'Pause' : 'Play'}
+                className="editorial-cta text-[10px] py-1.5 px-2.5"
+              >
+                {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={isMuted ? 'Unmute' : 'Mute'}
+                className="editorial-cta text-[10px] py-1.5 px-2.5"
+              >
+                {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={openFullscreen}
+                aria-label="Fullscreen"
+                className="editorial-cta p-1.5"
+              >
+                <Maximize className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         </Html>
