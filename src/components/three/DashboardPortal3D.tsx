@@ -26,8 +26,9 @@ interface MeteorSeed {
 }
 
 /**
- * Wide Panoramic 3D Falling Meteor Shower (76 meteors spawning across full ±110° left/right sky
- * and streaking forward (+Z) & downward (-Y) strictly behind the Dashboard portals so images stay 100% clear).
+ * Wide Panoramic 3D Falling Meteor Shower (76 meteors originating behind & above the viewer (+Z)
+ * and streaking forward into the distant -Z night sky across the high sky & ±90° sides,
+ * staying cleanly above/outside the Dashboard portal images).
  */
 function TwilightMeteorShower() {
   const meteorRefs = useRef<Array<THREE.Group | null>>([])
@@ -38,20 +39,20 @@ function TwilightMeteorShower() {
     const palette = ['#FF5CA8', '#6CF2FF', '#C084FC', '#F4F8FF', '#38BDF8']
 
     return Array.from({ length: 76 }, (_, i) => {
-      // Spread evenly across -110°..+110° so left, center, and right ±90° skies are filled
+      // Spread evenly across left, center-overhead, and right skies
       const u = ((i * 0.61803398875) % 1) * 2 - 1 // [-1, 1]
-      const theta = u * Math.PI * 0.62
-      const dist = 54 + (i % 7) * 5.2
+      const startX = u * 64
+      // Keep center-band meteors high overhead so they pass well above the Dashboard panels;
+      // side meteors (|x| > 24) can streak lower along the ±90° left/right skies
+      const isCenterBand = Math.abs(startX) < 26
+      const startY = isCenterBand ? 24 + (i % 6) * 3.4 : 16 + (i % 8) * 3.4
+      // Start behind the viewer (+Z) so meteors streak from behind us forward into the -Z horizon
+      const startZ = 8 + (i % 7) * 4.2
 
-      // Spawn high & back along the ±110° dome
-      const startX = Math.sin(theta) * dist
-      const startZ = -Math.cos(theta) * dist - 18
-      const startY = 20 + (i % 8) * 3.5
-
-      // Fall forward (+Z) and downward (-Y) with slight inward sweep from the sides
-      const vx = -Math.sign(startX || 1) * (4 + (i % 4) * 1.5)
-      const vy = -(22 + (i % 5) * 2.5)
-      const vz = 28 + (i % 4) * 3.5
+      // Streak strongly forward (-Z) into the distance while falling gently downward (-Y)
+      const vx = u * (6 + (i % 4) * 2.2)
+      const vy = -(14 + (i % 5) * 2.4)
+      const vz = -(64 + (i % 5) * 7.5)
 
       dirVec.set(vx, vy, vz).normalize()
       const quat = new THREE.Quaternion().setFromUnitVectors(downAxis, dirVec)
@@ -64,9 +65,9 @@ function TwilightMeteorShower() {
         vy,
         vz,
         quat,
-        speed: 0.34 + (i % 6) * 0.1,
+        speed: 0.36 + (i % 6) * 0.1,
         phase: (i * 0.193) % 1.28,
-        length: 5.0 + (i % 5) * 1.75,
+        length: 5.5 + (i % 5) * 1.8,
         color: palette[i % palette.length],
       }
     })
