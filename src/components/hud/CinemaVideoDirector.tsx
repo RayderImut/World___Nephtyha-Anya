@@ -22,14 +22,30 @@ export function CinemaVideoDirector() {
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [hovered, setHovered] = useState(false)
-  const [hoveredAction, setHoveredAction] = useState<null | 'preview' | 'download'>(null)
+  const [hoveredAction, setHoveredAction] = useState<null | 'preview' | 'record' | 'download'>(null)
   const [selectedRealm, setSelectedRealm] = useState<'divine' | 'twilight'>('divine')
   const [elapsedSec, setElapsedSec] = useState(0)
+  const [recordedVideo, setRecordedVideo] = useState<{
+    url: string
+    filename: string
+    realm: 'divine' | 'twilight'
+    ext: string
+  } | null>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const recorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
+  const recordedUrlRef = useRef<string | null>(null)
 
   const isDivine = activeRealm === 'divine' || phase === 'COVER_360'
+
+  // Revoke object URL on unmount
+  useEffect(() => {
+    return () => {
+      if (recordedUrlRef.current) {
+        URL.revokeObjectURL(recordedUrlRef.current)
+      }
+    }
+  }, [])
 
   // Close popover on outside click or Escape
   useEffect(() => {
@@ -123,20 +139,19 @@ export function CinemaVideoDirector() {
         const chunks = chunksRef.current
         chunksRef.current = []
         if (chunks.length === 0) return
+        if (recordedUrlRef.current) {
+          URL.revokeObjectURL(recordedUrlRef.current)
+        }
         const blob = new Blob(chunks, { type: mimeType || 'video/mp4' })
         const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `nephthya-anya-pov-${recordedRealm}-${Date.now()}.${fileExt}`
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        window.setTimeout(() => URL.revokeObjectURL(url), 4000)
+        recordedUrlRef.current = url
+        const filename = `nephthya-anya-pov-${recordedRealm}-${Date.now()}.${fileExt}`
+        setRecordedVideo({ url, filename, realm: recordedRealm, ext: fileExt })
         const realmLabel = recordedRealm === 'divine' ? 'Divine' : 'Twilight'
         showToast(
           lang === 'id'
-            ? `Video POV ${realmLabel} selesai direkam & otomatis diunduh (.${fileExt})!`
-            : `${realmLabel} POV video recorded & downloaded (.${fileExt})!`
+            ? `Rekaman POV ${realmLabel} siap (.${fileExt})! Buka menu VIDEO POV lalu klik Unduh Video.`
+            : `${realmLabel} POV recording ready (.${fileExt})! Open VIDEO POV and click Download Video.`
         )
       }
 
@@ -160,6 +175,28 @@ export function CinemaVideoDirector() {
       }
     }
   }, [cinemaModeActive, cinemaRecording, lang, showToast])
+
+  const handleDownloadRecordedVideo = () => {
+    if (!recordedVideo) {
+      showToast(
+        lang === 'id'
+          ? 'Belum ada rekaman. Klik Rekam Video terlebih dahulu.'
+          : 'No recording yet. Click Record Video first.'
+      )
+      return
+    }
+    const a = document.createElement('a')
+    a.href = recordedVideo.url
+    a.download = recordedVideo.filename
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    showToast(
+      lang === 'id'
+        ? `Mengunduh ${recordedVideo.filename}`
+        : `Downloading ${recordedVideo.filename}`
+    )
+  }
 
   if (phase === 'PRELOADER') return null
 
@@ -390,32 +427,70 @@ export function CinemaVideoDirector() {
                   <span>{lang === 'id' ? 'Mulai POV Otomatis' : 'Start Auto-POV'}</span>
                 </button>
 
-                <button
-                  id="start-cinema-record-btn"
-                  type="button"
-                  onMouseEnter={() => setHoveredAction('download')}
-                  onMouseLeave={() => setHoveredAction(null)}
-                  onClick={() => {
-                    setHoveredAction(null)
-                    setMenuOpen(false)
-                    startCinemaMode(true, selectedRealm)
-                  }}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-[11px] font-bold tracking-[0.14em] uppercase transition-all duration-200 hover:scale-[1.02]"
-                  style={{
-                    background: 'rgba(239, 68, 68, 0.16)',
-                    border: '1px solid rgba(239, 68, 68, 0.55)',
-                    boxShadow:
-                      hoveredAction === 'download' ? '0 0 18px rgba(239, 68, 68, 0.5)' : 'none',
-                    color: isDivine ? '#B91C1C' : '#FCA5A5',
-                  }}
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>
-                    {lang === 'id'
-                      ? `Buat & Unduh Video MP4 (${selectedRealm === 'divine' ? 'Divine' : 'Twilight'})`
-                      : `Create & Download MP4 (${selectedRealm === 'divine' ? 'Divine' : 'Twilight'})`}
-                  </span>
-                </button>
+                {/* Split 2-column bottom row: Rekam Video | Unduh Video */}
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    id="start-cinema-record-btn"
+                    type="button"
+                    onMouseEnter={() => setHoveredAction('record')}
+                    onMouseLeave={() => setHoveredAction(null)}
+                    onClick={() => {
+                      setHoveredAction(null)
+                      setMenuOpen(false)
+                      startCinemaMode(true, selectedRealm)
+                    }}
+                    className="flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[10.5px] font-bold tracking-[0.12em] uppercase transition-all duration-200 hover:scale-[1.03]"
+                    style={{
+                      background: 'rgba(239, 68, 68, 0.18)',
+                      border: '1px solid rgba(239, 68, 68, 0.6)',
+                      boxShadow:
+                        hoveredAction === 'record' ? '0 0 18px rgba(239, 68, 68, 0.55)' : 'none',
+                      color: isDivine ? '#B91C1C' : '#FCA5A5',
+                    }}
+                  >
+                    <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+                    <span>{lang === 'id' ? 'Rekam Video' : 'Record'}</span>
+                  </button>
+
+                  <button
+                    id="download-cinema-video-btn"
+                    type="button"
+                    onMouseEnter={() => setHoveredAction('download')}
+                    onMouseLeave={() => setHoveredAction(null)}
+                    onClick={handleDownloadRecordedVideo}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[10.5px] font-bold tracking-[0.12em] uppercase transition-all duration-200 ${
+                      recordedVideo ? 'hover:scale-[1.03]' : 'opacity-55'
+                    }`}
+                    style={{
+                      background: recordedVideo
+                        ? 'rgba(16, 185, 129, 0.22)'
+                        : isDivine
+                          ? 'rgba(184, 131, 20, 0.08)'
+                          : 'rgba(255, 255, 255, 0.06)',
+                      border: recordedVideo
+                        ? '1px solid rgba(16, 185, 129, 0.72)'
+                        : isDivine
+                          ? '1px solid rgba(184, 131, 20, 0.25)'
+                          : '1px solid rgba(255, 255, 255, 0.16)',
+                      boxShadow:
+                        recordedVideo && hoveredAction === 'download'
+                          ? '0 0 18px rgba(16, 185, 129, 0.6)'
+                          : recordedVideo
+                            ? '0 0 12px rgba(16, 185, 129, 0.35)'
+                            : 'none',
+                      color: recordedVideo
+                        ? isDivine
+                          ? '#047857'
+                          : '#6EE7B7'
+                        : isDivine
+                          ? '#7C5D3B'
+                          : '#94A3B8',
+                    }}
+                  >
+                    <Download className="h-3.5 w-3.5 shrink-0" />
+                    <span>{lang === 'id' ? 'Unduh Video' : 'Download'}</span>
+                  </button>
+                </div>
 
                 {/* Contextual extra info card revealed on hover */}
                 {hoveredAction && (
@@ -432,14 +507,26 @@ export function CinemaVideoDirector() {
                   >
                     {hoveredAction === 'preview' ? (
                       lang === 'id' ? (
-                        `Menjalankan tur sinematik otomatis Mode ${selectedRealm === 'divine' ? 'Divine' : 'Twilight'} dimulai dari Dashboard → klik ganda portal → Pos 00 sampai Pos 07 → berhenti rapi di Pos 00 tanpa menyimpan file.`
+                        `Menjalankan tur sinematik otomatis Mode ${selectedRealm === 'divine' ? 'Divine' : 'Twilight'} dimulai dari Dashboard → klik ganda portal → Pos 00 sampai Pos 07 → berhenti rapi di Pos 00.`
                       ) : (
                         `Runs the autonomous ${selectedRealm === 'divine' ? 'Divine' : 'Twilight'} showcase from Dashboard → 2× portal click → Pos 00 through Pos 07 → stops cleanly at Pos 00.`
                       )
+                    ) : hoveredAction === 'record' ? (
+                      lang === 'id' ? (
+                        `Merekam seluruh tur POV 60 FPS Mode ${selectedRealm === 'divine' ? 'Divine' : 'Twilight'} dari Dashboard hingga selesai di Pos 00. Setelah selesai, klik tombol Unduh Video untuk menyimpan filenya.`
+                      ) : (
+                        `Records the full 60 FPS ${selectedRealm === 'divine' ? 'Divine' : 'Twilight'} POV tour from Dashboard to Pos 00. Once finished, click Download to save the file.`
+                      )
+                    ) : recordedVideo ? (
+                      lang === 'id' ? (
+                        `Rekaman siap! Klik untuk mengunduh video POV Mode ${recordedVideo.realm === 'divine' ? 'Divine' : 'Twilight'} (.${recordedVideo.ext}) ke perangkatmu.`
+                      ) : (
+                        `Recording ready! Click to download your ${recordedVideo.realm === 'divine' ? 'Divine' : 'Twilight'} POV video (.${recordedVideo.ext}).`
+                      )
                     ) : lang === 'id' ? (
-                      `Merekam seluruh perjalanan POV 60 FPS Mode ${selectedRealm === 'divine' ? 'Divine' : 'Twilight'} dari Dashboard hingga selesai di Pos 00, lalu otomatis mengunduh file video (.mp4) ke perangkatmu.`
+                      'Belum ada hasil rekaman. Klik Rekam Video terlebih dahulu, lalu unduh hasilnya di sini setelah perekaman selesai.'
                     ) : (
-                      `Records the full 60 FPS ${selectedRealm === 'divine' ? 'Divine' : 'Twilight'} POV tour from Dashboard to Pos 00 and automatically downloads an .mp4 video file.`
+                      'No recording ready yet. Click Record first, then download your finished video here.'
                     )}
                   </div>
                 )}

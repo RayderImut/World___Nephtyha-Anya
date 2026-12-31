@@ -5,7 +5,7 @@ import { Calendar, Maximize2, Minimize2, Play, Radio, Youtube } from 'lucide-rea
 import * as THREE from 'three'
 import { useAppStore } from '../../../store/useAppStore'
 import type { VideoCategory, VideoItem } from '../../../types/data'
-import { REALM_ASSETS } from '../../../utils/AssetRegistry'
+import { REALM_ASSETS, resolveImageSrc } from '../../../utils/AssetRegistry'
 import { CharacterDepthPlane } from '../CharacterDepthPlane'
 import { StationFocusGroup } from './StationFocusGroup'
 
@@ -153,6 +153,7 @@ export function Pos03MediaVortex() {
   const videoFilter = useAppStore((s) => s.videoFilter)
   const setVideoFilter = useAppStore((s) => s.setVideoFilter)
   const setActiveVideo = useAppStore((s) => s.setActiveVideo)
+  const setLightboxItem = useAppStore((s) => s.setLightboxItem)
 
   const [hoveredOrbit, setHoveredOrbit] = useState(false)
   const [hoveredVideo, setHoveredVideo] = useState<VideoItem | null>(null)
@@ -162,25 +163,29 @@ export function Pos03MediaVortex() {
   const [liveVideos, setLiveVideos] = useState<VideoItem[] | null>(null)
   const [isLiveSynced, setIsLiveSynced] = useState(false)
 
-  // True 3D orbital animation state for the 4 compact media cards revolving around the dominant center character
+  // True 3D orbital animation state for the 4 compact media cards revolving around the middle & behind the center character
   const orbitPhaseRef = useRef(0.35)
   const orbitCardRefs = useRef<Array<THREE.Group | null>>([null, null, null, null])
   const orbitDomRefs = useRef<Array<HTMLDivElement | null>>([null, null, null, null])
 
   const isDivine = activeRealm === 'divine'
   const spec = REALM_ASSETS[activeRealm].pos03_pose
+  const heroImgSrc = useMemo(
+    () => resolveImageSrc(spec.path, activeRealm, 'character', spec.title, spec.subtitle),
+    [spec.path, activeRealm, spec.title, spec.subtitle]
+  )
 
   useFrame((_, rawDelta) => {
     if (currentPos !== 3 || isMaximized) return
     const dt = Math.min(rawDelta, 0.05)
-    // Pause smoothly when hovering any card so clicking & video previews are effortless
-    const speed = hoveredOrbit ? 0.0 : isDivine ? 0.24 : 0.28
+    // Continuous smooth rotation — NEVER stops when hovering a video card
+    const speed = isDivine ? 0.22 : 0.25
     orbitPhaseRef.current = (orbitPhaseRef.current + dt * speed) % (Math.PI * 2)
 
-    // Wide horizontal orbit around the dominant center character's sides
-    const rx = 6.3
+    // Centered horizontally & vertically around the middle of the character (always layered BEHIND z-index 20!)
+    const rx = 6.2
     const rz = 1.65
-    const tiltY = 1.55
+    const tiltY = 0.65
 
     for (let i = 0; i < 4; i++) {
       const grp = orbitCardRefs.current[i]
@@ -190,19 +195,16 @@ export function Pos03MediaVortex() {
       const cosT = Math.cos(theta)
       const x = cosT * rx
       const z = sinT * rz
-      const y = -cosT * tiltY + 0.15
+      const y = -cosT * tiltY - 0.1
       grp.position.set(x, y, z)
 
-      // Smoothly tuck & fade cards when passing behind the center character so her portrait ALWAYS dominates!
+      // Subtle 3D perspective scaling; true occlusion is guaranteed by CSS z-index (cards: 5 < character: 20)
       const domEl = orbitDomRefs.current[i]
       if (domEl) {
-        const behindCenter = sinT < 0 && Math.abs(x) < 3.6
-        const centerProximity = behindCenter ? 1 - Math.abs(x) / 3.6 : 0
-        const opacity = behindCenter ? Math.max(0.14, 1 - centerProximity * 0.86) : 0.96
-        const depthScale = 0.82 + ((sinT + 1) * 0.5) * 0.22
-        domEl.style.opacity = opacity.toFixed(3)
+        const depthScale = 0.85 + ((sinT + 1) * 0.5) * 0.18
+        domEl.style.opacity = '0.98'
         domEl.style.transform = `scale(${depthScale.toFixed(3)})`
-        domEl.style.pointerEvents = behindCenter && centerProximity > 0.45 ? 'none' : 'auto'
+        domEl.style.pointerEvents = 'auto'
       }
     }
   })
@@ -399,22 +401,83 @@ export function Pos03MediaVortex() {
       {/* Tilted 3D Glowing Orbital Ribbon + Animated Audio Waveform Bars */}
       <OrbitalMediaRibbon isDivine={isDivine} slowed={hoveredOrbit} />
 
-      {/* Center Hero Character Cutout — Large & Dominant Centerpiece */}
-      <CharacterDepthPlane
-        assetPath={spec.path}
-        realm={activeRealm}
-        title={spec.title}
-        subtitle={spec.subtitle}
-        width={6.2}
-        height={9.0}
-        position={[0, -0.35, 0]}
-        rotation={[0, 0, 0]}
-        anchorY={spec.anchorY}
-        scale={spec.scale}
-      />
+      {/* Center Hero Character Cutout:
+          - During active Pos 03: rendered as z-index 20 DOM layer so ALL orbiting video cards (z-index 5)
+            physically pass BEHIND her transparent silhouette — impossible to appear in front!
+          - Clickable to open Lightbox with isolated scroll-wheel zoom (100%–400%). */}
+      {currentPos === 3 && !isMaximized ? (
+        <Html
+          position={[0, -0.2, 0]}
+          center
+          transform
+          distanceFactor={6.2}
+          zIndexRange={[20, 20]}
+          style={{ pointerEvents: 'none' }}
+        >
+          <button
+            type="button"
+            onClick={() =>
+              setLightboxItem({
+                title: isDivine
+                  ? lang === 'id'
+                    ? 'Nephthya Anya · Mode Divine (Media Hub)'
+                    : 'Nephthya Anya · Divine Mode (Media Hub)'
+                  : lang === 'id'
+                    ? 'Nephthya Anya · Mode Twilight (Media Hub)'
+                    : 'Nephthya Anya · Twilight Mode (Media Hub)',
+                subtitle: isDivine ? 'POS 03 · GOLDEN MEDIA VORTEX' : 'POS 03 · CYBER MEDIA VORTEX',
+                caption: isDivine
+                  ? lang === 'id'
+                    ? 'Sang Dewi Nephthya Anya memandu seluruh arsip live stream, lagu cover, dan video musik YouTube resmi dalam balutan cahaya emas.'
+                    : 'Goddess Nephthya Anya presides over all official YouTube livestreams, cover songs, and music videos in sunlit gold.'
+                  : lang === 'id'
+                    ? 'Sisi Twilight Nephthya Anya menguasai pusaran media malam — arsip live stream, lagu, dan shorts terbaru.'
+                    : 'Nephthya Anya’s Twilight persona commands the cyber media vortex of official livestreams, songs, and shorts.',
+                assetPath: spec.path,
+                realm: activeRealm,
+                variant: 'character',
+                slotIndex: 300,
+              })
+            }
+            aria-label={lang === 'id' ? 'Perbesar Gambar Pos 03' : 'Zoom Pos 03 Character'}
+            className="group relative flex items-center justify-center cursor-zoom-in select-none focus:outline-none"
+            style={{
+              pointerEvents: 'auto',
+              width: '390px',
+              height: '560px',
+              background: 'transparent',
+            }}
+          >
+            <img
+              src={heroImgSrc}
+              alt={spec.title}
+              draggable={false}
+              className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+              style={{
+                filter: isDivine
+                  ? 'drop-shadow(0 16px 32px rgba(184, 131, 20, 0.28))'
+                  : 'drop-shadow(0 16px 34px rgba(0, 229, 255, 0.24))',
+              }}
+            />
+          </button>
+        </Html>
+      ) : (
+        <CharacterDepthPlane
+          assetPath={spec.path}
+          realm={activeRealm}
+          title={spec.title}
+          subtitle={spec.subtitle}
+          width={6.2}
+          height={9.0}
+          position={[0, -0.35, 0]}
+          rotation={[0, 0, 0]}
+          anchorY={spec.anchorY}
+          scale={spec.scale}
+        />
+      )}
 
       {/* =====================================================================
-          4 COMPACT ORBITING MEDIA CARDS REVOLVING CLEANLY AROUND CENTER CHARACTER
+          4 COMPACT ORBITING MEDIA CARDS (z-index 5 — ALWAYS BEHIND CENTER CHARACTER)
          ===================================================================== */}
       {currentPos === 3 && !isMaximized && (
         <>
@@ -424,7 +487,14 @@ export function Pos03MediaVortex() {
               orbitCardRefs.current[0] = el
             }}
           >
-            <Html position={[0, 0, 0]} center transform distanceFactor={6.2} style={{ pointerEvents: 'auto' }}>
+            <Html
+              position={[0, 0, 0]}
+              center
+              transform
+              distanceFactor={6.2}
+              zIndexRange={[5, 5]}
+              style={{ pointerEvents: 'auto' }}
+            >
               <div
                 ref={(el) => {
                   orbitDomRefs.current[0] = el
@@ -501,7 +571,14 @@ export function Pos03MediaVortex() {
             }}
           >
             {coverVideo && (
-              <Html position={[0, 0, 0]} center transform distanceFactor={6.2} style={{ pointerEvents: 'auto' }}>
+              <Html
+                position={[0, 0, 0]}
+                center
+                transform
+                distanceFactor={6.2}
+                zIndexRange={[5, 5]}
+                style={{ pointerEvents: 'auto' }}
+              >
                 <div
                   ref={(el) => {
                     orbitDomRefs.current[1] = el
@@ -556,7 +633,14 @@ export function Pos03MediaVortex() {
             }}
           >
             {musicVideo && (
-              <Html position={[0, 0, 0]} center transform distanceFactor={6.2} style={{ pointerEvents: 'auto' }}>
+              <Html
+                position={[0, 0, 0]}
+                center
+                transform
+                distanceFactor={6.2}
+                zIndexRange={[5, 5]}
+                style={{ pointerEvents: 'auto' }}
+              >
                 <div
                   ref={(el) => {
                     orbitDomRefs.current[2] = el
@@ -610,7 +694,14 @@ export function Pos03MediaVortex() {
               orbitCardRefs.current[3] = el
             }}
           >
-            <Html position={[0, 0, 0]} center transform distanceFactor={6.2} style={{ pointerEvents: 'auto' }}>
+            <Html
+              position={[0, 0, 0]}
+              center
+              transform
+              distanceFactor={6.2}
+              zIndexRange={[5, 5]}
+              style={{ pointerEvents: 'auto' }}
+            >
               <div
                 ref={(el) => {
                   orbitDomRefs.current[3] = el

@@ -718,7 +718,7 @@ function DangerZoneBillboard3D({
         <meshBasicMaterial
           map={texture}
           transparent
-          alphaTest={0.02}
+          alphaTest={0.08}
           side={THREE.DoubleSide}
           toneMapped={false}
           fog={false}
