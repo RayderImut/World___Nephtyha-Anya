@@ -101,10 +101,22 @@ export function Pos07OfferingAltar() {
                   POS 07 · {isDivine ? 'THE OFFERING ALTAR' : 'THE TWILIGHT OFFERING ALTAR'}
                 </p>
                 <h2 className="borderless-heading text-2xl sm:text-3xl font-bold mt-1">
-                  {archive?.support.title[lang] ?? 'Treat the Goddess on Trakteer'}
+                  {isDivine
+                    ? lang === 'id'
+                      ? 'Persembahan untuk Sang Dewi yang Anggun'
+                      : 'Offerings for the Graceful Goddess'
+                    : lang === 'id'
+                      ? 'Persembahan untuk Sang Dewi Terkorupsi'
+                      : 'Tribute to the Corrupted Succubus'}
                 </h2>
                 <p className="borderless-body text-xs sm:text-sm mt-1.5 max-w-2xl">
-                  {archive?.support.description[lang]}
+                  {isDivine
+                    ? lang === 'id'
+                      ? 'Berikan dukungan hangat bagi Nephthya Anya dalam wujud Dewi Mesir yang anggun, menawan, dan penuh cahaya — setiap persembahanmu menghidupkan musik, obrolan santai, serta karya terbaiknya.'
+                      : 'Offer your warm support to Nephthya Anya in her graceful, enchanting Egyptian Goddess form — every tribute illuminates her music, cozy chats, and golden sanctuary.'
+                    : lang === 'id'
+                      ? 'Berikan persembahan bagi sisi succubus dan Dewi Terkorupsi Nephthya Anya di bawah langit gerhana — setiap dukunganmu membangkitkan pesona berani, energi malam, dan keseruan tak terduga di dunia Twilight.'
+                      : 'Offer a tribute to Nephthya Anya’s daring corrupted succubus form beneath the obsidian eclipse — fueling her bold charisma, midnight streams, and thrilling twilight energy.'}
                 </p>
               </div>
 
