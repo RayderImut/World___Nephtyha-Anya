@@ -103,13 +103,13 @@ export function Pos05Sundial() {
       {/* Borderless Observatory Schedule Overlay */}
       {currentPos === 5 && (
         <Html position={[0, 0.65, 1.0]} center transform={false} style={{ pointerEvents: 'auto' }}>
-          <div className="spatial-info-veil w-[90vw] max-w-[940px] select-none space-y-5">
+          <div className="spatial-info-veil w-[94vw] max-w-[1180px] select-none space-y-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <p className="borderless-eyebrow">
                   POS 05 · {isDivine ? 'CHRONOS SUNDIAL OBSERVATORY' : 'ECLIPSE SUNDIAL OBSERVATORY'}
                 </p>
-                <h2 className="borderless-heading text-2xl sm:text-3xl font-bold mt-1">
+                <h2 className="borderless-heading text-2xl sm:text-4xl font-bold mt-1">
                   {lang === 'id' ? 'Ritme Jadwal Mingguan' : 'Weekly Stream Rhythm'}
                 </h2>
               </div>
@@ -179,18 +179,18 @@ export function Pos05Sundial() {
 
             <div className="hairline-rule w-full" />
 
-            {/* 4-Day Weekly Slots */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* 4-Day Weekly Slots — Wide & Spacious Day Separation */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-10 lg:gap-x-14 gap-y-8 py-2">
               {slots.map((slot) => {
                 const converted = convertWibSlotTime(slot, timezone, lang)
                 const isNext = countdown.nextSlot?.id === slot.id
                 return (
                   <div
                     key={slot.id}
-                    className={`space-y-1.5 transition-opacity ${isNext ? 'opacity-100' : 'opacity-85'}`}
+                    className={`space-y-2.5 transition-opacity ${isNext ? 'opacity-100' : 'opacity-88'}`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="borderless-eyebrow text-[10px]">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="borderless-eyebrow text-[11px]">
                         {converted.dayLabel}
                       </span>
                       <span
@@ -200,9 +200,9 @@ export function Pos05Sundial() {
                         {slot.type[lang]}
                       </span>
                     </div>
-                    <div className="borderless-heading text-xl font-bold">{converted.timeLabel}</div>
-                    <div className="hairline-rule w-16" />
-                    <div className="borderless-body text-sm font-semibold">{slot.title[lang]}</div>
+                    <div className="borderless-heading text-2xl font-bold">{converted.timeLabel}</div>
+                    <div className="hairline-rule w-20" />
+                    <div className="borderless-body text-[15px] font-semibold">{slot.title[lang]}</div>
                     <p className="borderless-muted text-xs leading-relaxed">{slot.note[lang]}</p>
                   </div>
                 )
