@@ -16,7 +16,6 @@ export function DashboardSplitUI() {
   const transitionProgress = useAppStore((s) => s.transitionProgress)
   const lookSensitivity = useAppStore((s) => s.lookSensitivity)
   const setLookSensitivity = useAppStore((s) => s.setLookSensitivity)
-  const setPhase = useAppStore((s) => s.setPhase)
   const [showInfo, setShowInfo] = useState(false)
   const [showSensPanel, setShowSensPanel] = useState(false)
   const [hoverSensBtn, setHoverSensBtn] = useState(false)
@@ -88,7 +87,7 @@ export function DashboardSplitUI() {
     <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between px-6 py-5 select-none">
       <button
         type="button"
-        onClick={() => setPhase('COVER_360')}
+        onClick={() => window.dispatchEvent(new CustomEvent('nephthya:return-to-cover'))}
         className="pointer-events-auto editorial-cta text-xs"
         style={{ color: isBright ? '#2A1C13' : '#F8FAFF' }}
       >

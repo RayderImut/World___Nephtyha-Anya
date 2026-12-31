@@ -6,6 +6,7 @@ import { CoverOverlay } from './components/hud/CoverOverlay'
 import { DashboardSplitUI } from './components/hud/DashboardSplitUI'
 import { FloatingEclipseSwitch } from './components/hud/FloatingEclipseSwitch'
 import { LightboxModal } from './components/hud/LightboxModal'
+import { PhaseTransitionVeil } from './components/hud/PhaseTransitionVeil'
 import { Pos04ChamberHUD } from './components/hud/Pos04ChamberHUD'
 import { PreloaderOverlay } from './components/hud/PreloaderOverlay'
 import { RayderPortfolioModal } from './components/hud/RayderPortfolioModal'
@@ -105,6 +106,7 @@ export function App() {
       <VideoModal />
       <LightboxModal />
       <RayderPortfolioModal />
+      <PhaseTransitionVeil />
       <ToastNotification />
     </div>
   )

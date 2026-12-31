@@ -338,8 +338,32 @@ export function DashboardPortal3D() {
         duration: 0.9,
         ease: 'power2.out',
       })
+
+      let returning = false
+      const onReturnToCover = () => {
+        if (returning) return
+        returning = true
+        targetYawRef.current = 0
+        window.setTimeout(() => {
+          window.dispatchEvent(
+            new CustomEvent('nephthya:portal-veil', { detail: { direction: 'to-cover' } })
+          )
+        }, 320)
+        gsap.to(camYRef.current, {
+          y: 2.4,
+          z: 5.8,
+          duration: 0.85,
+          ease: 'power3.inOut',
+          onComplete: () => {
+            useAppStore.getState().setPhase('COVER_360')
+          },
+        })
+      }
+
+      window.addEventListener('nephthya:return-to-cover', onReturnToCover)
       return () => {
         arrival.kill()
+        window.removeEventListener('nephthya:return-to-cover', onReturnToCover)
       }
     }
 

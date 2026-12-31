@@ -474,7 +474,23 @@ export function Cover360Scene() {
 
   const [hoverDashBtn, setHoverDashBtn] = useState(false)
   const isTransitioningOutRef = useRef(false)
-  const camGlideRef = useRef({ y: 1.7, z: 0 })
+  const camGlideRef = useRef({ y: 2.25, z: -3.6 })
+
+  // Smooth arrival glide whenever entering Cover (from Preloader or returning from Dashboard)
+  useEffect(() => {
+    isTransitioningOutRef.current = false
+    camGlideRef.current = { y: 2.25, z: -3.6 }
+    camera.position.set(0, 2.25, -3.6)
+    const arrival = gsap.to(camGlideRef.current, {
+      y: 1.7,
+      z: 0,
+      duration: 0.85,
+      ease: 'power2.out',
+    })
+    return () => {
+      arrival.kill()
+    }
+  }, [camera])
 
   const handleEnterDashboard = () => {
     if (isTransitioningOutRef.current) return
@@ -483,10 +499,16 @@ export function Cover360Scene() {
     targetYawRef.current = Math.round(targetYawRef.current / twoPi) * twoPi
     targetPitchRef.current = 0
 
+    window.setTimeout(() => {
+      window.dispatchEvent(
+        new CustomEvent('nephthya:portal-veil', { detail: { direction: 'to-dashboard' } })
+      )
+    }, 340)
+
     gsap.to(camGlideRef.current, {
       y: 2.35,
-      z: -6.2,
-      duration: 0.95,
+      z: -6.4,
+      duration: 0.88,
       ease: 'power3.inOut',
       onComplete: () => {
         returnToDashboardPortal()
