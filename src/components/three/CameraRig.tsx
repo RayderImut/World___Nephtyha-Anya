@@ -278,13 +278,14 @@ export function CameraRig() {
       desiredQuatRef.current
     )
 
-    // Blend camera into Pos 04 Chamber Interior when `chamberBlend > 0`
+    // Smoothly blend position AND orientation into / out of Pos 04 Chamber (zero snap or hitch)
     const blend = chamberBlendRef.current.value
-    if (blend > 0.001) {
+    if (blend > 0.0005) {
       const gatePos = getStationCameraAnchor(activeRealm, 4)
       const interiorPos = getPos04InteriorCameraAnchor(activeRealm)
       desiredPosRef.current.copy(gatePos).lerp(interiorPos, blend)
-      desiredQuatRef.current.identity()
+      const identityQuat = new THREE.Quaternion()
+      desiredQuatRef.current.slerp(identityQuat, blend)
     }
 
     // Full 360° manual drag look inside Pos 04 Chamber; ±90° manual drag look at Pos 02 Concave Hall

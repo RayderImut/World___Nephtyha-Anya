@@ -94,6 +94,7 @@ function PanoramicConcaveRow({ rowIndex, items, realm, poolVersion, onSelect }: 
   useEffect(() => () => concaveCardGeo.dispose(), [concaveCardGeo])
 
   useFrame((_, rawDelta) => {
+    if (!useAppStore.getState().isInsidePos04) return
     const dt = Math.min(rawDelta, 0.05)
     // Smooth continuous conveyor flow along the strict [-90°, +90°] concave arc
     const speed = rowHovered ? 0.008 : 0.036
@@ -449,6 +450,10 @@ export function Pos04ReflectiveChamber() {
   const lotusRef = useRef<THREE.InstancedMesh>(null)
   const clockRef = useRef(0)
 
+  useEffect(() => {
+    setHoverEnterDoor(false)
+  }, [isInsidePos04, currentPos, activeRealm])
+
   const isDivine = activeRealm === 'divine'
   const showGalleryInterior = isInsidePos04
   const shouldPreMountInterior = isInsidePos04 || (currentPos >= 3 && currentPos <= 5)
@@ -614,7 +619,10 @@ export function Pos04ReflectiveChamber() {
                 <button
                   id="pos04-enter-btn"
                   type="button"
-                  onClick={enterPos04Chamber}
+                  onClick={() => {
+                    setHoverEnterDoor(false)
+                    enterPos04Chamber()
+                  }}
                   aria-label={lang === 'id' ? 'Masuk ke Ruangan Galeri' : 'Enter Photo Gallery Chamber'}
                   className="editorial-cta text-sm px-2.5 py-2"
                 >
