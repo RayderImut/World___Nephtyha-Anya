@@ -46,20 +46,31 @@ interface GalleryFrameProps {
 function Gallery360Frame({ item, angle, radius, onSelect }: GalleryFrameProps) {
   const [hovered, setHovered] = useState(false)
   const meshRef = useRef<THREE.Group>(null)
+  const currentRadiusRef = useRef(radius)
 
   const texture = useMemo(
     () => resolveTexture(item.path, 'divine', 'card', item.title.en, item.subtitle.en, item.index),
     [item]
   )
 
-  const x = Math.sin(angle) * radius
-  const z = -Math.cos(angle) * radius
-  const y = 1.72 + Math.sin(angle * 3) * 0.28
+  const dirX = Math.sin(angle)
+  const dirZ = -Math.cos(angle)
+  const baseY = 1.72 + Math.sin(angle * 3) * 0.28
 
   useFrame((_, rawDelta) => {
     if (!meshRef.current) return
     const dt = Math.min(rawDelta, 0.05)
-    const targetScale = hovered ? 1.12 : 1.0
+
+    // Smoothly glide closer toward the user & gently enlarge on hover (not overly huge)
+    const targetRadius = hovered ? radius - 1.65 : radius
+    const targetScale = hovered ? 1.16 : 1.0
+
+    currentRadiusRef.current = THREE.MathUtils.damp(currentRadiusRef.current, targetRadius, 7.5, dt)
+    meshRef.current.position.set(
+      dirX * currentRadiusRef.current,
+      baseY,
+      dirZ * currentRadiusRef.current
+    )
     meshRef.current.scale.setScalar(
       THREE.MathUtils.damp(meshRef.current.scale.x, targetScale, 8, dt)
     )
@@ -68,7 +79,7 @@ function Gallery360Frame({ item, angle, radius, onSelect }: GalleryFrameProps) {
   return (
     <group
       ref={meshRef}
-      position={[x, y, z]}
+      position={[dirX * radius, baseY, dirZ * radius]}
       rotation={[0, -angle, 0]}
       onPointerOver={(e) => {
         e.stopPropagation()
@@ -80,6 +91,7 @@ function Gallery360Frame({ item, angle, radius, onSelect }: GalleryFrameProps) {
         document.body.style.cursor = 'auto'
       }}
       onClick={(e) => {
+        if (e.delta > 6) return
         e.stopPropagation()
         onSelect(item)
       }}
@@ -88,15 +100,21 @@ function Gallery360Frame({ item, angle, radius, onSelect }: GalleryFrameProps) {
       <mesh position={[0, 0, -0.02]}>
         <planeGeometry args={[2.5, 3.1]} />
         <meshBasicMaterial
-          color={hovered ? '#D4AF37' : '#E8C15A'}
+          color={hovered ? '#FFF0A8' : '#E8C15A'}
           transparent
-          opacity={hovered ? 0.78 : 0.36}
+          opacity={hovered ? 0.92 : 0.34}
           side={THREE.DoubleSide}
         />
       </mesh>
       <mesh>
         <planeGeometry args={[2.35, 2.95]} />
-        <meshBasicMaterial map={texture} side={THREE.DoubleSide} toneMapped={false} />
+        <meshBasicMaterial
+          map={texture}
+          transparent
+          opacity={hovered ? 1.0 : 0.9}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+        />
       </mesh>
     </group>
   )
