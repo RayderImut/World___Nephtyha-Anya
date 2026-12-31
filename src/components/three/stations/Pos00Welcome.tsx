@@ -27,7 +27,7 @@ export function Pos00Welcome() {
   const isDivine = activeRealm === 'divine'
   const spec = REALM_ASSETS[activeRealm].pos00_welcome
 
-  const streamItems = useMemo(() => galleryItems.slice(0, 12), [galleryItems])
+  const streamItems = useMemo(() => galleryItems, [galleryItems])
   const streamTextures = useMemo(
     () =>
       streamItems.map((item) =>
