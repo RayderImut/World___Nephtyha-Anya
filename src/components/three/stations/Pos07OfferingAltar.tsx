@@ -282,10 +282,9 @@ export function Pos07OfferingAltar() {
                           id="pos07-rayder-portfolio-btn"
                           type="button"
                           onClick={() => useAppStore.getState().setPortfolioOpen(true)}
-                          className="borderless-body text-xs font-semibold underline decoration-dotted underline-offset-4 hover:opacity-100 opacity-95 cursor-pointer"
-                          style={{ color: 'var(--realm-accent)' }}
+                          className="borderless-body text-xs font-semibold hover:underline cursor-pointer"
                         >
-                          {cr.name} ↗
+                          {cr.name}
                         </button>
                       ) : cr.url ? (
                         <a
