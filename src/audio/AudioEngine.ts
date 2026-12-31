@@ -3,12 +3,17 @@ import type { RealmMode } from '../types/data'
 /**
  * Dual-Realm Non-Copyright Music Engine:
  * - Default MUTED (strictly respects browser autoplay policy).
- * - Mode Divine (`DIVINE`): "Gymnopédie No. 1" (Erik Satie / Kevin MacLeod, Royalty-Free) —
- *   warm, peaceful, serene piano with zero piercing highs or eerie drones.
+ * - Mode Divine (`DIVINE`): "Apero Hour" (Kevin MacLeod, Royalty-Free) —
+ *   warm, sunlit, breezy acoustic lounge — zero eerie drones, zero harsh highs.
  * - Mode Twilight (`TWILIGHT`): "Vibing Over Venus" (Kevin MacLeod, Royalty-Free) —
  *   silky, stylish, relaxing midnight chill-lounge groove.
  * - Smooth automatic crossfade when switching between Divine and Twilight realms.
  */
+export const REALM_AUDIO_TITLES: Record<RealmMode, string> = {
+  divine: 'DIVINE · APERO HOUR',
+  twilight: 'TWILIGHT · VIBING OVER VENUS',
+}
+
 class DualRealmAudioEngine {
   private divineAudio: HTMLAudioElement | null = null
   private twilightAudio: HTMLAudioElement | null = null
@@ -18,14 +23,14 @@ class DualRealmAudioEngine {
   private fadeRaf: number | null = null
   private divineVol = 0
   private twilightVol = 0
-  private readonly targetMaxVol = 0.38
+  private readonly targetMaxVol = 0.36
 
   private init() {
     if (this.started) return
 
     // Stream smooth royalty-free MP3 tracks directly (keeps repo lightweight & fast)
     const divine = new Audio(
-      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3'
+      'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Apero%20Hour.mp3'
     )
     divine.loop = true
     divine.preload = 'auto'

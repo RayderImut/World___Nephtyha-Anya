@@ -323,6 +323,12 @@ export function CameraRig() {
   useFrame((state, rawDelta) => {
     if (phase !== 'SPATIAL_TOUR') return
     const dt = Math.min(rawDelta, 0.05)
+    const cinemaActive = useAppStore.getState().cinemaModeActive
+
+    if (cinemaActive) {
+      // Autonomous Cinematic POV flight: silky 36-second sweeping showcase through all 8 stations
+      rawProgressRef.current = (rawProgressRef.current + dt / 36) % 1
+    }
 
     // Circular shortest-path damping for smooth infinite looping
     let diff = rawProgressRef.current - smoothProgressRef.current
@@ -363,7 +369,7 @@ export function CameraRig() {
       desiredQuatRef.current.slerp(offsetQuatRef.current, Math.min(1, skyBlend * 1.4))
     }
 
-    // Full 360° manual drag look inside Pos 04 Chamber; ±90° at Pos 02; ±45° inside Pos 07 Danger Zone
+    // Full 360° manual drag look inside Pos 04 Chamber; ±90° at Pos 02; ±77° inside Pos 07 Danger Zone
     const isInsideChamber = blend > 0.6
     const isPos02Look = sample.nearestPos === 2 && scrollVel < 0.018
     const isDangerSkyLook = skyBlend > 0.6 && useAppStore.getState().pos07SkyView === 'danger_zone'
@@ -376,16 +382,31 @@ export function CameraRig() {
 
     freeYawRef.current = THREE.MathUtils.damp(freeYawRef.current, targetFreeYawRef.current, 8.8, dt)
 
-    const parallaxScale =
-      sample.nearestPos === 3 || sample.nearestPos === 4 || skyBlend > 0.05 ? 0 : 0.028
-    scratchEulerRef.current.set(
-      state.pointer.y * parallaxScale * 0.6,
-      freeYawRef.current - state.pointer.x * parallaxScale,
-      0,
-      'YXZ'
-    )
-    offsetQuatRef.current.setFromEuler(scratchEulerRef.current)
-    desiredQuatRef.current.multiply(offsetQuatRef.current)
+    if (cinemaActive) {
+      // Sweeping Cinematic Director POV: gentle orbital lateral dolly + vertical crane + filmic yaw/pitch/roll
+      const t = state.clock.getElapsedTime()
+      desiredPosRef.current.x += Math.sin(t * 0.48) * 1.85
+      desiredPosRef.current.y += Math.sin(t * 0.36 + 0.8) * 0.72 + 0.22
+      desiredPosRef.current.z += Math.cos(t * 0.42) * 0.85
+
+      const cinemaYaw = Math.sin(t * 0.48) * 0.14
+      const cinemaPitch = Math.sin(t * 0.36 + 0.8) * 0.045 - 0.015
+      const cinemaRoll = Math.sin(t * 0.48) * 0.018
+      scratchEulerRef.current.set(cinemaPitch, cinemaYaw, cinemaRoll, 'YXZ')
+      offsetQuatRef.current.setFromEuler(scratchEulerRef.current)
+      desiredQuatRef.current.multiply(offsetQuatRef.current)
+    } else {
+      const parallaxScale =
+        sample.nearestPos === 3 || sample.nearestPos === 4 || skyBlend > 0.05 ? 0 : 0.028
+      scratchEulerRef.current.set(
+        state.pointer.y * parallaxScale * 0.6,
+        freeYawRef.current - state.pointer.x * parallaxScale,
+        0,
+        'YXZ'
+      )
+      offsetQuatRef.current.setFromEuler(scratchEulerRef.current)
+      desiredQuatRef.current.multiply(offsetQuatRef.current)
+    }
 
     if (snapNextFrameRef.current) {
       camera.position.copy(desiredPosRef.current)
@@ -396,7 +417,7 @@ export function CameraRig() {
       camera.position.copy(desiredPosRef.current)
       camera.quaternion.slerp(desiredQuatRef.current, 1 - Math.exp(-14 * dt))
     } else {
-      const factor = 1 - Math.exp(-7.8 * dt)
+      const factor = 1 - Math.exp(-(cinemaActive ? 4.2 : 7.8) * dt)
       camera.position.lerp(desiredPosRef.current, factor)
       camera.quaternion.slerp(desiredQuatRef.current, factor)
     }

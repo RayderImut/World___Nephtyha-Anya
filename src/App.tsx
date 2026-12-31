@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { AudioEngine } from './audio/AudioEngine'
 import { AudioToggle } from './components/hud/AudioToggle'
+import { CinemaVideoDirector } from './components/hud/CinemaVideoDirector'
 import { ConstellationHUD } from './components/hud/ConstellationHUD'
 import { CoverOverlay } from './components/hud/CoverOverlay'
 import { DashboardSplitUI } from './components/hud/DashboardSplitUI'
@@ -105,6 +106,7 @@ export function App() {
       <Pos04ChamberHUD />
       <Pos07DangerZoneButton />
       <AudioToggle />
+      <CinemaVideoDirector />
       <VideoModal />
       <LightboxModal />
       <RayderPortfolioModal />

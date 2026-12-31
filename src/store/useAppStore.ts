@@ -131,6 +131,8 @@ interface AppState {
   pos07SkyView: null | 'danger_zone' | 'rayder_showcase'
   autoPlayActive: boolean
   autoPlayIntervalSec: number
+  cinemaModeActive: boolean
+  cinemaRecording: boolean
   selectedLoreId: string
   flippedCostumes: Record<string, boolean>
   toastMessage: string | null
@@ -165,6 +167,8 @@ interface AppState {
   setPos07SkyView: (view: null | 'danger_zone' | 'rayder_showcase') => void
   setSelectedLoreId: (id: string) => void
   toggleCostumeFlip: (costumeId: string) => void
+  startCinemaMode: (record: boolean) => void
+  stopCinemaMode: () => void
   showToast: (message: string) => void
   clearToast: () => void
   loadAllData: () => Promise<void>
@@ -215,6 +219,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   pos07SkyView: null,
   autoPlayActive: false,
   autoPlayIntervalSec: 5,
+  cinemaModeActive: false,
+  cinemaRecording: false,
   selectedLoreId: 'divine-origin',
   flippedCostumes: {},
   toastMessage: null,
@@ -403,6 +409,34 @@ export const useAppStore = create<AppState>((set, get) => ({
         [costumeId]: !state.flippedCostumes[costumeId],
       },
     })),
+
+  startCinemaMode: (record) =>
+    set((state) => {
+      const targetRealm =
+        state.phase === 'COVER_360'
+          ? 'divine'
+          : state.phase === 'DASHBOARD_PORTAL'
+            ? state.hoveredDashboardRealm ?? state.activeRealm
+            : state.activeRealm
+      return {
+        phase: 'SPATIAL_TOUR',
+        activeRealm: targetRealm,
+        autoPlayActive: false,
+        cinemaModeActive: true,
+        cinemaRecording: record,
+        isInsidePos04: false,
+        pos07SkyView: null,
+        activeVideo: null,
+        lightboxItem: null,
+        isPortfolioOpen: false,
+      }
+    }),
+
+  stopCinemaMode: () =>
+    set({
+      cinemaModeActive: false,
+      cinemaRecording: false,
+    }),
 
   showToast: (toastMessage) =>
     set((state) => ({

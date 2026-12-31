@@ -11,14 +11,17 @@ import { StationFocusGroup } from './StationFocusGroup'
 
 const CATEGORIES: Array<{ key: VideoCategory; en: string; id: string }> = [
   { key: 'all', en: 'All', id: 'Semua' },
-  { key: 'live', en: 'Live', id: 'Live' },
-  { key: 'cover', en: 'Cover', id: 'Cover' },
+  { key: 'live', en: 'Latest Streams', id: 'Live Terbaru' },
+  { key: 'cover', en: 'Cover Songs', id: 'Cover Lagu' },
   { key: 'shorts', en: 'Shorts', id: 'Shorts' },
 ]
 
 const CHANNEL_ID = 'UC2EuxVDjpoEd-wdEmz5nfOA'
 
-function classifyVideo(title: string): { category: Exclude<VideoCategory, 'all'>; badge: { en: string; id: string } } {
+function classifyVideo(title: string): {
+  category: Exclude<VideoCategory, 'all'>
+  badge: { en: string; id: string }
+} {
   const low = title.toLowerCase()
   if (/(karaoke|cover|song|singing|nyanyi|musik|mv)/.test(low)) {
     return { category: 'cover', badge: { en: 'COVER', id: 'COVER' } }
@@ -41,13 +44,106 @@ function formatReleaseDate(raw: string | undefined, lang: 'en' | 'id'): string {
 }
 
 /**
- * POS 03 — Media Showcase
- * Divine  : Golden Media Vortex
- * Twilight: Cyber Media Vortex
- * - Locked steady viewport (zero cursor parallax drift).
- * - Real-time YouTube RSS live sync (fetches latest uploads + exact release dates automatically).
- * - Minimize (latest videos only) & Maximize (full ordered video list scrolling downward).
- * - Category filter (All, Live, Cover, Shorts) + Click to open VideoModal.
+ * 3D Tilted Glowing Orbital Ribbon + Animated Audio Waveform Bars
+ * Sweeps behind the center character's shoulders and in front of her waist/hips.
+ */
+function OrbitalMediaRibbon({ isDivine, slowed }: { isDivine: boolean; slowed: boolean }) {
+  const waveGroupRef = useRef<THREE.Group>(null)
+  const barRefs = useRef<Array<THREE.Mesh | null>>([])
+
+  const barSpecs = useMemo(
+    () =>
+      Array.from({ length: 40 }, (_, i) => {
+        const theta = (i / 40) * Math.PI * 2
+        const r = 5.45
+        return {
+          x: Math.cos(theta) * r,
+          z: Math.sin(theta) * r,
+          phase: i * 0.45,
+          baseH: 0.25 + ((i * 7) % 5) * 0.14,
+        }
+      }),
+    []
+  )
+
+  useFrame((state, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05)
+    const t = state.clock.getElapsedTime()
+    if (waveGroupRef.current) {
+      waveGroupRef.current.rotation.y += dt * (slowed ? 0.06 : isDivine ? 0.18 : 0.24)
+    }
+    for (let i = 0; i < barSpecs.length; i++) {
+      const m = barRefs.current[i]
+      if (!m) continue
+      const pulse = 0.55 + Math.abs(Math.sin(t * 2.4 + barSpecs[i].phase)) * 1.15
+      m.scale.y = barSpecs[i].baseH * pulse
+    }
+  })
+
+  return (
+    <group position={[0, -0.1, 0]} rotation={[0.32, 0.08, -0.22]}>
+      {/* Primary Luminous Orbital Ribbon */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[5.45, 0.075, 16, 120]} />
+        <meshBasicMaterial
+          color={isDivine ? '#F6D365' : '#00F0FF'}
+          transparent
+          opacity={isDivine ? 0.85 : 0.78}
+        />
+      </mesh>
+
+      {/* Secondary Halo Trail */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.12, 0]}>
+        <torusGeometry args={[5.82, 0.032, 12, 120]} />
+        <meshBasicMaterial
+          color={isDivine ? '#FFF3C4' : '#FF2A85'}
+          transparent
+          opacity={0.55}
+        />
+      </mesh>
+
+      {/* Inner Soft Shimmer Ring */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.1, 0]}>
+        <torusGeometry args={[5.05, 0.025, 12, 100]} />
+        <meshBasicMaterial
+          color={isDivine ? '#E5B95C' : '#7CEEFF'}
+          transparent
+          opacity={0.48}
+        />
+      </mesh>
+
+      {/* Orbiting 3D Audio Waveform Visualizer Bars */}
+      <group ref={waveGroupRef}>
+        {barSpecs.map((b, idx) => (
+          <mesh
+            key={idx}
+            ref={(el) => {
+              barRefs.current[idx] = el
+            }}
+            position={[b.x, 0, b.z]}
+          >
+            <boxGeometry args={[0.045, 1.0, 0.045]} />
+            <meshBasicMaterial
+              color={isDivine ? '#E9C46A' : idx % 2 === 0 ? '#5CEEFF' : '#FF5C9E'}
+              transparent
+              opacity={0.75}
+            />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  )
+}
+
+/**
+ * POS 03 — 3D Orbital Media Vortex (Matching Reference Concept)
+ * - Center Transparent Hero Character (placeholder ready for final character photo).
+ * - Tilted Glowing 3D Orbital Ribbon + Animated Audio Waveform Bars wrapping around character.
+ * - 4 Orbiting Glassmorphic Media Cards in the 4 quadrants:
+ *   Top-Left: Stream Archives (2x3 grid), Top-Right: Original / Cover Songs,
+ *   Bottom-Left: Music Videos, Bottom-Right: Clips & Shorts (3 vertical 9:16 cards).
+ * - Flanking Minimalist Side Labels + Full Maximize Video List Drawer + Go Watch YouTube Button.
+ * - Real-time YouTube RSS live sync + release dates + live muted hover previews.
  */
 export function Pos03MediaVortex() {
   const activeRealm = useAppStore((s) => s.activeRealm)
@@ -58,15 +154,13 @@ export function Pos03MediaVortex() {
   const setVideoFilter = useAppStore((s) => s.setVideoFilter)
   const setActiveVideo = useAppStore((s) => s.setActiveVideo)
 
-  const [hoveredBlade, setHoveredBlade] = useState(false)
+  const [hoveredOrbit, setHoveredOrbit] = useState(false)
   const [hoveredVideo, setHoveredVideo] = useState<VideoItem | null>(null)
   const [previewVideoId, setPreviewVideoId] = useState<string | null>(null)
   const [previewReady, setPreviewReady] = useState(false)
   const [isMaximized, setIsMaximized] = useState(false)
   const [liveVideos, setLiveVideos] = useState<VideoItem[] | null>(null)
   const [isLiveSynced, setIsLiveSynced] = useState(false)
-  const vortexRef = useRef<THREE.Group>(null)
-  const orbitAngleRef = useRef(0)
 
   const isDivine = activeRealm === 'divine'
   const spec = REALM_ASSETS[activeRealm].pos03_pose
@@ -91,7 +185,9 @@ export function Pos03MediaVortex() {
 
     const syncLiveFeed = async () => {
       try {
-        const rssUrl = encodeURIComponent(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`)
+        const rssUrl = encodeURIComponent(
+          `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`
+        )
         const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`, {
           cache: 'no-store',
         })
@@ -117,7 +213,9 @@ export function Pos03MediaVortex() {
 
           parsed.push({
             id: vid,
-            url: isShortUrl ? `https://www.youtube.com/shorts/${vid}` : `https://www.youtube.com/watch?v=${vid}`,
+            url: isShortUrl
+              ? `https://www.youtube.com/shorts/${vid}`
+              : `https://www.youtube.com/watch?v=${vid}`,
             category: existing?.category ?? classified.category,
             badge: existing?.badge ?? classified.badge,
             title: { en: title, id: title },
@@ -149,11 +247,9 @@ export function Pos03MediaVortex() {
 
   const allVideos = useMemo(() => {
     const mergedMap = new Map<string, VideoItem>()
-    // 1. Live YouTube RSS feed is already strictly newest-uploaded first
     for (const v of liveVideos ?? []) {
       mergedMap.set(v.id, v)
     }
-    // 2. Append non-shorts from videos.json (streams & videos newest-first), then shorts
     const fallbackList = videosData?.videos ?? []
     for (const v of fallbackList) {
       if (v.category !== 'shorts' && !mergedMap.has(v.id)) {
@@ -168,110 +264,428 @@ export function Pos03MediaVortex() {
     return Array.from(mergedMap.values())
   }, [liveVideos, videosData])
 
+  const streamVideos = useMemo(() => {
+    const list = allVideos.filter((v) => v.category === 'live')
+    return (list.length > 0 ? list : allVideos).slice(0, 6)
+  }, [allVideos])
+
+  const coverVideo = useMemo(() => {
+    const covers = allVideos.filter((v) => v.category === 'cover')
+    return covers[0] ?? allVideos[1] ?? allVideos[0] ?? null
+  }, [allVideos])
+
+  const musicVideo = useMemo(() => {
+    const covers = allVideos.filter((v) => v.category === 'cover')
+    return covers[1] ?? allVideos[2] ?? allVideos[0] ?? null
+  }, [allVideos])
+
+  const shortVideos = useMemo(() => {
+    const list = allVideos.filter((v) => v.category === 'shorts')
+    return (list.length > 0 ? list : allVideos).slice(0, 3)
+  }, [allVideos])
+
   const filteredVideos = useMemo(() => {
     if (videoFilter === 'all') return allVideos
     return allVideos.filter((v) => v.category === videoFilter)
   }, [allVideos, videoFilter])
 
-  // Minimized: show only the latest 4 videos in one compact row; Maximized: show full ordered list
-  const displayedVideos = useMemo(
-    () => (isMaximized ? filteredVideos : filteredVideos.slice(0, 4)),
-    [filteredVideos, isMaximized]
-  )
+  const glassCardStyle = {
+    background: isDivine
+      ? 'linear-gradient(155deg, rgba(255, 250, 234, 0.84), rgba(246, 232, 194, 0.72))'
+      : 'linear-gradient(155deg, rgba(16, 22, 44, 0.86), rgba(10, 14, 30, 0.78))',
+    border: isDivine
+      ? '1.5px solid rgba(212, 175, 55, 0.65)'
+      : '1.5px solid rgba(92, 238, 255, 0.55)',
+    boxShadow: isDivine
+      ? '0 18px 36px -14px rgba(145, 102, 18, 0.32), inset 0 0 18px rgba(255, 245, 210, 0.45)'
+      : '0 20px 40px -14px rgba(0, 0, 0, 0.68), inset 0 0 18px rgba(0, 240, 255, 0.14)',
+  }
 
-  const blades = useMemo(() => {
-    const result: VideoItem[][] = [[], [], [], [], [], []]
-    filteredVideos.forEach((v, idx) => {
-      result[idx % 6].push(v)
-    })
-    return result
-  }, [filteredVideos])
+  const openCategoryDrawer = (cat: VideoCategory) => {
+    setVideoFilter(cat)
+    setIsMaximized(true)
+  }
 
-  useFrame((_, rawDelta) => {
-    const dt = Math.min(rawDelta, 0.05)
-    const angularSpeed = hoveredBlade ? 0.04 : isDivine ? 0.16 : 0.24
-    orbitAngleRef.current += dt * angularSpeed
-    if (vortexRef.current) {
-      vortexRef.current.rotation.y = orbitAngleRef.current
-    }
-  })
+  const renderVideoThumb = (video: VideoItem, tall = false) => {
+    const isPreviewing = previewVideoId === video.id
+    return (
+      <div
+        className={`relative w-full overflow-hidden rounded-lg bg-black ${
+          tall ? 'aspect-[9/14]' : 'aspect-video'
+        }`}
+        style={{ transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
+      >
+        <img
+          src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+          alt={video.title[lang]}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        {isPreviewing && (
+          <iframe
+            src={`https://www.youtube.com/embed/${video.id}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${video.id}`}
+            title={`Preview ${video.title[lang]}`}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            onLoad={() => {
+              window.setTimeout(() => setPreviewReady(true), 320)
+            }}
+            className={`pointer-events-none absolute inset-0 h-full w-full scale-[1.14] transition-opacity duration-500 ${
+              previewReady ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+        {!isPreviewing && (
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-80 group-hover:opacity-100 transition-opacity">
+            <span
+              className="flex h-7 w-7 items-center justify-center rounded-full shadow-lg"
+              style={{
+                background: isDivine ? 'rgba(212,175,55,0.92)' : 'rgba(0,240,255,0.92)',
+                color: '#05040A',
+              }}
+            >
+              <Play className="h-3 w-3 fill-current ml-0.5" />
+            </span>
+          </span>
+        )}
+      </div>
+    )
+  }
 
   return (
     <StationFocusGroup index={3}>
-      {/* 6 Curved 3D Kinetic Marquee Blades in Background Orbit */}
-      <group ref={vortexRef} position={[0, 0.4, -3.8]}>
-        {blades.map((_, bladeIdx) => {
-          const thetaStart = (bladeIdx / 6) * Math.PI * 2
-          return (
-            <mesh
-              key={bladeIdx}
-              position={[0, (bladeIdx % 2 === 0 ? 1 : -1) * 0.65, 0]}
-              onPointerOver={() => setHoveredBlade(true)}
-              onPointerOut={() => setHoveredBlade(false)}
-            >
-              <cylinderGeometry args={[8.4, 8.4, 2.2, 20, 1, true, thetaStart, Math.PI / 3.8]} />
-              <meshStandardMaterial
-                color={isDivine ? '#FFF4E2' : '#0E0A1A'}
-                emissive={isDivine ? '#D4AF37' : bladeIdx % 2 === 0 ? '#00F0FF' : '#FF2A85'}
-                emissiveIntensity={hoveredBlade ? 0.72 : 0.34}
-                transparent
-                opacity={0.45}
-                side={THREE.DoubleSide}
-                wireframe={!isDivine}
-              />
-            </mesh>
-          )
-        })}
-      </group>
+      {/* Tilted 3D Glowing Orbital Ribbon + Animated Audio Waveform Bars */}
+      <OrbitalMediaRibbon isDivine={isDivine} slowed={hoveredOrbit} />
 
-      {/* Dynamic Full-Body Transparent Character on Right Flank (stays transparent!) */}
+      {/* Center Hero Character Cutout (Placeholder — easily swappable with user's final photo) */}
       <CharacterDepthPlane
         assetPath={spec.path}
         realm={activeRealm}
         title={spec.title}
         subtitle={spec.subtitle}
-        width={4.2}
-        height={6.0}
-        position={[5.0, -0.2, 0.4]}
-        rotation={[0, -0.26, 0]}
+        width={4.6}
+        height={6.8}
+        position={[0, -0.35, 0]}
+        rotation={[0, 0, 0]}
         anchorY={spec.anchorY}
         scale={spec.scale}
       />
 
-      {/* Spacious Forward-Positioned Media Vortex Panel with Real-Time Sync, Go Watch YouTube & Minimize/Maximize */}
-      {currentPos === 3 && (
-        <Html position={[-0.65, 0.2, 2.25]} center transform={false} style={{ pointerEvents: 'auto' }}>
-          <div
-            className="spatial-info-veil w-[95vw] max-w-[1180px] select-none space-y-5 transition-all duration-300"
-            onMouseEnter={() => setHoveredBlade(true)}
-            onMouseLeave={() => {
-              setHoveredBlade(false)
-              setHoveredVideo(null)
-            }}
-          >
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <p className="borderless-eyebrow">
-                    POS 03 · {isDivine ? 'GOLDEN MEDIA VORTEX' : 'CYBER MEDIA VORTEX'}
-                  </p>
-                  <span
-                    className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold tracking-[0.16em] uppercase"
-                    style={{
-                      background: isDivine ? 'rgba(184, 131, 20, 0.14)' : 'rgba(92, 238, 255, 0.14)',
-                      color: isDivine ? '#9A6B12' : '#5CEEFF',
-                    }}
-                  >
-                    <Radio className="h-2.5 w-2.5 animate-pulse" />
-                    <span>{isLiveSynced ? 'REAL-TIME' : 'AUTO-SYNC'}</span>
-                  </span>
-                </div>
-                <h2 className="borderless-heading text-2xl sm:text-4xl font-bold mt-1">
-                  {lang === 'id' ? 'Livestream, Cover & Sorotan' : 'Streams, Covers & Highlights'}
-                </h2>
+      {/* =====================================================================
+          4 ORBITING MEDIA CARDS SURROUNDING THE CENTER CHARACTER
+         ===================================================================== */}
+      {currentPos === 3 && !isMaximized && (
+        <>
+          {/* TOP-LEFT ORBIT CARD: STREAM ARCHIVES (2x3 Grid) */}
+          <Html position={[-4.55, 1.85, -0.35]} center transform={false} style={{ pointerEvents: 'auto' }}>
+            <div
+              onMouseEnter={() => setHoveredOrbit(true)}
+              onMouseLeave={() => {
+                setHoveredOrbit(false)
+                setHoveredVideo(null)
+              }}
+              className="w-[265px] sm:w-[300px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.03]"
+              style={{
+                ...glassCardStyle,
+                transform: 'perspective(900px) rotateY(14deg) rotateZ(-4deg)',
+              }}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <p
+                  className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase"
+                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                >
+                  STREAM ARCHIVES
+                </p>
+                <span
+                  className="inline-flex items-center gap-1 text-[8.5px] font-bold tracking-[0.16em] uppercase"
+                  style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
+                >
+                  <Radio className="h-2.5 w-2.5 animate-pulse" />
+                  <span>{isLiveSynced ? 'LIVE' : 'SYNC'}</span>
+                </span>
               </div>
 
-              {/* Filter Tabs + Minimize / Maximize Toggle + Icon-Only YouTube "Go Watch" Button */}
+              <div className="grid grid-cols-3 gap-1.5">
+                {streamVideos.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onMouseEnter={() => setHoveredVideo(v)}
+                    onMouseLeave={() => setHoveredVideo((p) => (p?.id === v.id ? null : p))}
+                    onClick={() => setActiveVideo(v)}
+                    className="group relative overflow-hidden rounded-md bg-black aspect-video"
+                    title={v.title[lang]}
+                  >
+                    <img
+                      src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`}
+                      alt={v.title[lang]}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/10 transition-colors">
+                      <Play className="h-3 w-3 text-white fill-white drop-shadow" />
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-2 flex items-center justify-between text-[9.5px] opacity-80">
+                <span className="truncate max-w-[180px]" style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}>
+                  {streamVideos[0] ? formatReleaseDate(streamVideos[0].published, lang) : 'YouTube'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openCategoryDrawer('live')}
+                  className="font-bold uppercase tracking-[0.14em] hover:underline"
+                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                >
+                  {lang === 'id' ? 'Lihat Semua' : 'View All'}
+                </button>
+              </div>
+            </div>
+          </Html>
+
+          {/* TOP-RIGHT ORBIT CARD: ORIGINAL / COVER SONGS */}
+          {coverVideo && (
+            <Html position={[4.55, 1.95, -0.3]} center transform={false} style={{ pointerEvents: 'auto' }}>
+              <button
+                type="button"
+                onMouseEnter={() => {
+                  setHoveredOrbit(true)
+                  setHoveredVideo(coverVideo)
+                }}
+                onMouseLeave={() => {
+                  setHoveredOrbit(false)
+                  setHoveredVideo(null)
+                  setPreviewVideoId(null)
+                }}
+                onClick={() => setActiveVideo(coverVideo)}
+                className="group text-left w-[250px] sm:w-[275px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.04]"
+                style={{
+                  ...glassCardStyle,
+                  transform: 'perspective(900px) rotateY(-14deg) rotateZ(4deg)',
+                }}
+              >
+                <p
+                  className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase mb-2"
+                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                >
+                  ORIGINAL & COVER SONGS
+                </p>
+                {renderVideoThumb(coverVideo)}
+                <p
+                  className="mt-2 text-[11px] font-semibold line-clamp-1"
+                  style={{ color: isDivine ? '#2A1C13' : '#F8FAFF' }}
+                >
+                  {coverVideo.title[lang]}
+                </p>
+                <p
+                  className="mt-0.5 flex items-center gap-1 text-[9.5px] opacity-80"
+                  style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}
+                >
+                  <Calendar className="h-2.5 w-2.5" />
+                  <span>{formatReleaseDate(coverVideo.published, lang) || 'YouTube'}</span>
+                </p>
+              </button>
+            </Html>
+          )}
+
+          {/* BOTTOM-LEFT ORBIT CARD: MUSIC VIDEOS */}
+          {musicVideo && (
+            <Html position={[-4.5, -1.65, 0.75]} center transform={false} style={{ pointerEvents: 'auto' }}>
+              <button
+                type="button"
+                onMouseEnter={() => {
+                  setHoveredOrbit(true)
+                  setHoveredVideo(musicVideo)
+                }}
+                onMouseLeave={() => {
+                  setHoveredOrbit(false)
+                  setHoveredVideo(null)
+                  setPreviewVideoId(null)
+                }}
+                onClick={() => setActiveVideo(musicVideo)}
+                className="group text-left w-[250px] sm:w-[275px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.04]"
+                style={{
+                  ...glassCardStyle,
+                  transform: 'perspective(900px) rotateY(15deg) rotateZ(5deg)',
+                }}
+              >
+                <p
+                  className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase mb-2"
+                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                >
+                  MUSIC VIDEOS
+                </p>
+                {renderVideoThumb(musicVideo)}
+                <p
+                  className="mt-2 text-[11px] font-semibold line-clamp-1"
+                  style={{ color: isDivine ? '#2A1C13' : '#F8FAFF' }}
+                >
+                  {musicVideo.title[lang]}
+                </p>
+                <p
+                  className="mt-0.5 flex items-center gap-1 text-[9.5px] opacity-80"
+                  style={{ color: isDivine ? '#5C4028' : '#CBD6EA' }}
+                >
+                  <Calendar className="h-2.5 w-2.5" />
+                  <span>{formatReleaseDate(musicVideo.published, lang) || 'YouTube'}</span>
+                </p>
+              </button>
+            </Html>
+          )}
+
+          {/* BOTTOM-RIGHT ORBIT CARD: CLIPS & SHORTS (3 Vertical 9:16 Cards) */}
+          <Html position={[4.6, -1.6, 0.8]} center transform={false} style={{ pointerEvents: 'auto' }}>
+            <div
+              onMouseEnter={() => setHoveredOrbit(true)}
+              onMouseLeave={() => {
+                setHoveredOrbit(false)
+                setHoveredVideo(null)
+              }}
+              className="w-[265px] sm:w-[300px] rounded-2xl p-3 backdrop-blur-md select-none transition-transform duration-300 hover:scale-[1.03]"
+              style={{
+                ...glassCardStyle,
+                transform: 'perspective(900px) rotateY(-15deg) rotateZ(-5deg)',
+              }}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <p
+                  className="font-display text-[10.5px] font-extrabold tracking-[0.2em] uppercase"
+                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                >
+                  CLIPS & SHORTS
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openCategoryDrawer('shorts')}
+                  className="text-[9.5px] font-bold uppercase tracking-[0.14em] hover:underline"
+                  style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                >
+                  {lang === 'id' ? 'Semua' : 'All'}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-1.5">
+                {shortVideos.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onMouseEnter={() => setHoveredVideo(v)}
+                    onMouseLeave={() => setHoveredVideo((p) => (p?.id === v.id ? null : p))}
+                    onClick={() => setActiveVideo(v)}
+                    className="group relative overflow-hidden rounded-lg bg-black aspect-[9/14]"
+                    title={v.title[lang]}
+                  >
+                    <img
+                      src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`}
+                      alt={v.title[lang]}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/5 transition-colors">
+                      <Play className="h-3.5 w-3.5 text-white fill-white drop-shadow" />
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Html>
+
+          {/* LEFT FLANKING MINIMALIST CATEGORY LABELS */}
+          <Html position={[-7.55, 0.1, 0.4]} center transform={false} style={{ pointerEvents: 'auto' }}>
+            <div className="hidden lg:flex flex-col items-start gap-4 select-none">
+              <button
+                type="button"
+                onClick={() => openCategoryDrawer('live')}
+                className="font-display text-[11px] font-bold tracking-[0.22em] uppercase opacity-80 hover:opacity-100 hover:translate-x-1 transition-all"
+                style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+              >
+                LATEST STREAMS
+              </button>
+              <button
+                type="button"
+                onClick={() => openCategoryDrawer('cover')}
+                className="font-display text-[11px] font-bold tracking-[0.22em] uppercase opacity-80 hover:opacity-100 hover:translate-x-1 transition-all"
+                style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+              >
+                COVER SONGS
+              </button>
+            </div>
+          </Html>
+
+          {/* RIGHT FLANKING MINIMALIST LABELS + MAXIMIZE + GO WATCH YOUTUBE */}
+          <Html position={[7.55, 0.1, 0.4]} center transform={false} style={{ pointerEvents: 'auto' }}>
+            <div className="hidden lg:flex flex-col items-end gap-4 select-none">
+              <button
+                type="button"
+                onClick={() => openCategoryDrawer('shorts')}
+                className="font-display text-[11px] font-bold tracking-[0.22em] uppercase opacity-80 hover:opacity-100 hover:-translate-x-1 transition-all"
+                style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+              >
+                SHORTS
+              </button>
+              <button
+                id="pos03-toggle-expand-btn"
+                type="button"
+                onClick={() => openCategoryDrawer('all')}
+                className="inline-flex items-center gap-1.5 font-display text-[11px] font-bold tracking-[0.22em] uppercase opacity-85 hover:opacity-100 hover:-translate-x-1 transition-all"
+                style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+                <span>{lang === 'id' ? `SEMUA (${allVideos.length})` : `ALL (${allVideos.length})`}</span>
+              </button>
+
+              {/* Icon-Only YouTube "Go Watch" Button */}
+              <div className="group relative pt-1">
+                <a
+                  id="pos03-go-watch-youtube-btn"
+                  href="https://www.youtube.com/@nephthyaanya"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Go Watch — Nephthya Anya YouTube Channel"
+                  className="editorial-cta p-2.5"
+                >
+                  <Youtube className="anim-youtube h-5 w-5 text-[#EF4444]" />
+                </a>
+                <div
+                  role="tooltip"
+                  className="pointer-events-none absolute right-0 top-full mt-2 w-56 rounded-xl px-3.5 py-2.5 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-40 shadow-2xl backdrop-blur-md text-left"
+                  style={{
+                    background: isDivine
+                      ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.97), rgba(252, 236, 198, 0.95))'
+                      : 'linear-gradient(145deg, rgba(16, 20, 38, 0.97), rgba(10, 12, 24, 0.95))',
+                    border: '1px solid rgba(239, 68, 68, 0.45)',
+                    color: isDivine ? '#2A1C13' : '#F8FAFF',
+                  }}
+                >
+                  <p className="font-display text-[10px] font-extrabold tracking-[0.2em] uppercase text-[#EF4444]">
+                    GO WATCH · YOUTUBE
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed opacity-90">
+                    {lang === 'id'
+                      ? 'Tonton langsung livestream, cover, & shorts terbaru di channel Nephthya Anya!'
+                      : 'Watch live streams, song covers, and shorts directly on YouTube!'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Html>
+        </>
+      )}
+
+      {/* =====================================================================
+          MAXIMIZED FULL VIDEO LIST DRAWER (All Videos + Real-Time Dates + Previews)
+         ===================================================================== */}
+      {currentPos === 3 && isMaximized && (
+        <Html position={[0, 0.1, 2.25]} center transform={false} style={{ pointerEvents: 'auto' }}>
+          <div
+            data-lenis-prevent
+            onWheel={(e) => e.stopPropagation()}
+            className="spatial-info-veil w-[95vw] max-w-[1160px] select-none space-y-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-4">
                 {CATEGORIES.map((cat) => {
                   const active = videoFilter === cat.key
@@ -280,8 +694,8 @@ export function Pos03MediaVortex() {
                       key={cat.key}
                       type="button"
                       onClick={() => setVideoFilter(cat.key)}
-                      className={`text-xs tracking-[0.2em] uppercase transition-opacity ${
-                        active ? 'opacity-100 font-semibold' : 'opacity-55 hover:opacity-90'
+                      className={`text-xs tracking-[0.18em] uppercase transition-opacity ${
+                        active ? 'opacity-100 font-bold' : 'opacity-60 hover:opacity-95'
                       }`}
                       style={{ color: active ? 'var(--realm-accent)' : 'var(--realm-ink)' }}
                     >
@@ -289,98 +703,33 @@ export function Pos03MediaVortex() {
                     </button>
                   )
                 })}
+              </div>
 
-                <button
-                  id="pos03-toggle-expand-btn"
-                  type="button"
-                  onClick={() => setIsMaximized((v) => !v)}
-                  className="editorial-cta text-[11px] py-1"
-                  aria-label={
-                    isMaximized
-                      ? lang === 'id'
-                        ? 'Perkecil daftar video'
-                        : 'Minimize video list'
-                      : lang === 'id'
-                        ? 'Perbesar semua daftar video'
-                        : 'Maximize all videos'
-                  }
+              <div className="flex items-center gap-3">
+                <a
+                  href="https://www.youtube.com/@nephthyaanya"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-cta p-2"
+                  aria-label="Go Watch on YouTube"
                 >
-                  {isMaximized ? (
-                    <>
-                      <Minimize2 className="h-3.5 w-3.5" />
-                      <span>{lang === 'id' ? 'Perkecil' : 'Minimize'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Maximize2 className="h-3.5 w-3.5" />
-                      <span>
-                        {lang === 'id'
-                          ? `Semua (${filteredVideos.length})`
-                          : `All (${filteredVideos.length})`}
-                      </span>
-                    </>
-                  )}
+                  <Youtube className="anim-youtube h-4 w-4 text-[#EF4444]" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsMaximized(false)}
+                  className="editorial-cta text-[11px] py-1"
+                >
+                  <Minimize2 className="h-3.5 w-3.5" />
+                  <span>{lang === 'id' ? 'Kembali ke Orbit' : 'Back to Orbit'}</span>
                 </button>
-
-                {/* Icon-Only YouTube "Go Watch" Button with Interactive Visual Hover Card */}
-                <div className="group relative">
-                  <a
-                    id="pos03-go-watch-youtube-btn"
-                    href="https://www.youtube.com/@nephthyaanya"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={
-                      lang === 'id'
-                        ? 'Go Watch — Tonton Langsung di Channel YouTube Nephthya Anya'
-                        : 'Go Watch — Watch Directly on Nephthya Anya YouTube Channel'
-                    }
-                    className="editorial-cta p-2.5"
-                  >
-                    <Youtube className="anim-youtube h-5 w-5 text-[#EF4444]" />
-                  </a>
-
-                  <div
-                    role="tooltip"
-                    className="pointer-events-none absolute right-0 top-full mt-2.5 w-64 rounded-xl px-4 py-3 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-40 shadow-2xl backdrop-blur-md"
-                    style={{
-                      background: isDivine
-                        ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.97), rgba(252, 236, 198, 0.95))'
-                        : 'linear-gradient(145deg, rgba(16, 20, 38, 0.97), rgba(10, 12, 24, 0.95))',
-                      border: isDivine
-                        ? '1px solid rgba(239, 68, 68, 0.42)'
-                        : '1px solid rgba(239, 68, 68, 0.5)',
-                      color: isDivine ? '#2A1C13' : '#F8FAFF',
-                    }}
-                  >
-                    <p className="font-display text-[10.5px] font-extrabold tracking-[0.22em] uppercase text-[#EF4444]">
-                      GO WATCH · YOUTUBE
-                    </p>
-                    <p className="mt-1 text-[11.5px] leading-relaxed opacity-90">
-                      {lang === 'id'
-                        ? 'Ayo tonton langsung di channel resmi YouTube Nephthya Anya — nikmati livestream, cover lagu, dan shorts terbaru!'
-                        : 'Watch directly on Nephthya Anya’s official YouTube channel — catch live streams, song covers, and shorts!'}
-                    </p>
-                  </div>
-                </div>
               </div>
             </div>
 
             <div className="hairline-rule w-full" />
 
-            {/* Minimized (latest 4 only) vs Maximized (full vertical list with independent scroll) */}
-            <div
-              onWheel={(e) => {
-                if (isMaximized) e.stopPropagation()
-              }}
-              className={`grid gap-4 pr-1 transition-all duration-300 ${
-                isMaximized
-                  ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-h-[68vh] overflow-y-auto'
-                  : 'grid-cols-2 sm:grid-cols-4'
-              }`}
-            >
-              {displayedVideos.map((video) => {
-                const isHovered = hoveredVideo?.id === video.id
-                const isPreviewing = previewVideoId === video.id
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 max-h-[64vh] overflow-y-auto overscroll-contain pr-1">
+              {filteredVideos.map((video) => {
                 const releaseDate = formatReleaseDate(video.published, lang)
                 return (
                   <button
@@ -395,109 +744,22 @@ export function Pos03MediaVortex() {
                       setPreviewVideoId(null)
                       setActiveVideo(video)
                     }}
-                    className={`group text-left transition-transform duration-300 ${
-                      isHovered ? '-translate-y-1 scale-[1.03]' : ''
-                    } ${!isDivine ? 'hover-micro-glitch' : ''}`}
+                    className="group text-left transition-transform duration-300 hover:-translate-y-1"
                   >
-                    <div
-                      className="relative aspect-video w-full overflow-hidden rounded-lg bg-black"
-                      style={{
-                        transform: 'translateZ(0)',
-                        backfaceVisibility: 'hidden',
-                        boxShadow: isHovered
-                          ? isDivine
-                            ? '0 0 22px rgba(212,175,55,0.55)'
-                            : '0 0 22px rgba(0,240,255,0.55)'
-                          : '0 8px 20px rgba(0,0,0,0.3)',
-                      }}
-                    >
-                      <img
-                        src={`https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`}
-                        onError={(e) => {
-                          const img = e.currentTarget
-                          if (!img.dataset.fallback) {
-                            img.dataset.fallback = '1'
-                            img.src = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`
-                          }
-                        }}
-                        alt={video.title[lang]}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-
-                      {/* Live Muted Moving Video Preview — fades in smoothly ONLY after YouTube loads (zero blink) */}
-                      {isPreviewing && (
-                        <iframe
-                          src={`https://www.youtube.com/embed/${video.id}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${video.id}`}
-                          title={`Preview ${video.title[lang]}`}
-                          allow="autoplay; encrypted-media; picture-in-picture"
-                          onLoad={() => {
-                            window.setTimeout(() => setPreviewReady(true), 320)
-                          }}
-                          className={`pointer-events-none absolute inset-0 h-full w-full scale-[1.12] transition-opacity duration-500 ${
-                            previewReady ? 'opacity-100' : 'opacity-0'
-                          }`}
-                        />
-                      )}
-
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                      <span
-                        className="pointer-events-none absolute top-1.5 left-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase px-1.5 py-0.5 rounded"
-                        style={{
-                          background: isDivine ? 'rgba(255,244,235,0.9)' : 'rgba(5,4,10,0.84)',
-                          color: isDivine ? '#2C1E16' : '#00F0FF',
-                        }}
-                      >
-                        {video.badge[lang]}
-                      </span>
-                      {isPreviewing && (
-                        <span
-                          className="pointer-events-none absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[8.5px] font-bold tracking-[0.16em] uppercase"
-                          style={{
-                            background: 'rgba(0, 0, 0, 0.72)',
-                            color: isDivine ? '#F6D365' : '#5CEEFF',
-                          }}
-                        >
-                          <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
-                          <span>PREVIEW</span>
-                        </span>
-                      )}
-                      {!isPreviewing && (
-                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                          <span
-                            className="flex h-8 w-8 items-center justify-center rounded-full"
-                            style={{
-                              background: isDivine ? 'rgba(212,175,55,0.92)' : 'rgba(0,240,255,0.92)',
-                              color: '#05040A',
-                            }}
-                          >
-                            <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
-                          </span>
-                        </span>
-                      )}
-                    </div>
+                    {renderVideoThumb(video)}
                     <p className="borderless-body text-[11px] font-semibold mt-1.5 line-clamp-2 leading-snug">
                       {video.title[lang]}
                     </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] borderless-muted">
-                      {releaseDate && (
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="h-2.5 w-2.5 shrink-0" />
-                          <span>{releaseDate}</span>
-                        </span>
-                      )}
-                      {video.meta && <span>· {video.meta}</span>}
-                    </div>
+                    {releaseDate && (
+                      <p className="mt-1 inline-flex items-center gap-1 text-[10px] borderless-muted">
+                        <Calendar className="h-2.5 w-2.5 shrink-0" />
+                        <span>{releaseDate}</span>
+                      </p>
+                    )}
                   </button>
                 )
               })}
             </div>
-
-            {hoveredVideo && (
-              <p className="borderless-muted text-xs line-clamp-1">
-                {hoveredVideo.description[lang]}
-              </p>
-            )}
           </div>
         </Html>
       )}
