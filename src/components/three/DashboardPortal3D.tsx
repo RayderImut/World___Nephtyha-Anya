@@ -850,15 +850,15 @@ export function DashboardPortal3D() {
               />
             </mesh>
 
-            {/* Center Character Depth Plane on the Concave Arc */}
+            {/* Center Character Depth Plane on the Concave Arc (Pop-Out Scale Slightly Exceeding Frame) */}
             <CharacterDepthPlane
               assetPath={divineIdle.path}
               realm="divine"
               title={divineIdle.title}
               subtitle={divineIdle.subtitle}
-              width={9.6}
-              height={5.2}
-              position={[0, 0, -CONTENT_RADIUS]}
+              width={12.8}
+              height={7.2}
+              position={[0, 0.55, -CONTENT_RADIUS + 0.4]}
               parallaxStrength={0.12}
               breathingAmplitude={0.04}
             />
@@ -996,15 +996,15 @@ export function DashboardPortal3D() {
               />
             </mesh>
 
-            {/* Center Character Depth Plane on the Concave Arc */}
+            {/* Center Character Depth Plane on the Concave Arc (Pop-Out Scale Slightly Exceeding Frame) */}
             <CharacterDepthPlane
               assetPath={twilightIdle.path}
               realm="twilight"
               title={twilightIdle.title}
               subtitle={twilightIdle.subtitle}
-              width={9.6}
-              height={5.2}
-              position={[0, 0, -CONTENT_RADIUS]}
+              width={12.8}
+              height={7.2}
+              position={[0, 0.55, -CONTENT_RADIUS + 0.4]}
               parallaxStrength={0.12}
               breathingAmplitude={0.04}
             />

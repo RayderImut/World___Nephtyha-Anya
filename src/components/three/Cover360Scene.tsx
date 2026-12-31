@@ -809,15 +809,15 @@ export function Cover360Scene() {
         </div>
       </Html>
 
-      {/* Right Side of Front Floating Block: Large 16:9 Transparent Main Cover Character */}
+      {/* Right Side of Front Floating Block: Grand 16:9 Transparent Main Cover Character (Larger than Info Panel, Safe Gap) */}
       <CharacterDepthPlane
         assetPath={SHARED_ASSETS.cover_main.path}
         realm="divine"
         title={SHARED_ASSETS.cover_main.title}
         subtitle={SHARED_ASSETS.cover_main.subtitle}
-        width={5.55}
-        height={3.12}
-        position={[3.25, 1.72, -9.6]}
+        width={9.4}
+        height={5.29}
+        position={[4.25, 2.05, -9.2]}
         rotation={[0, -0.06, 0]}
         parallaxStrength={0.14}
         breathingAmplitude={0.048}

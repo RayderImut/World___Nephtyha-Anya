@@ -5,343 +5,326 @@
   },
   "items": [
     {
-      "id": "01_pantai",
+      "id": "classic_01",
       "index": 1,
       "path": "assets/shared/gallery_360/classic_01.webp",
       "title": {
-        "en": "Golden Beach Breeze",
-        "id": "Pantai Senja"
+        "en": "Pastel Neon Streaming Studio",
+        "id": "Studio Live Streaming Neon Pastel"
       },
       "subtitle": {
-        "en": "Summer Pastel Resort",
-        "id": "Busana Pantai Pastel"
+        "en": "Live Broadcast Setup",
+        "id": "Ruang Siaran Langsung"
       },
       "caption": {
-        "en": "Nephthya Anya enjoying the warm ocean breeze in her sunlit pastel summer beachwear.",
-        "id": "Nephthya Anya menikmati angin laut hangat dalam balutan busana pantai pastel."
+        "en": "Nephthya Anya ready to go live from her cozy pastel-lit streaming room with ring light and dual gaming monitors.",
+        "id": "Nephthya Anya bersiap memulai siaran langsung dari studio live streaming bernuansa neon pastel lengkap dengan ring light dan dual monitor gaming."
       }
     },
     {
-      "id": "02_autumn_street",
+      "id": "classic_02",
       "index": 2,
       "path": "assets/shared/gallery_360/classic_02.webp",
       "title": {
-        "en": "Autumn Street",
-        "id": "Jalanan Musim Gugur"
+        "en": "Morning Academy Stroll",
+        "id": "Jalan Pagi di Kampus Akademi"
       },
       "subtitle": {
-        "en": "Amber Leaves Walk",
-        "id": "Jalan Sore Daun Gugur"
+        "en": "Modern Schoolgirl Attire",
+        "id": "Seragam Akademi Modern"
       },
       "caption": {
-        "en": "Strolling beneath falling golden maple leaves in cozy knitwear.",
-        "id": "Berjalan santai di bawah guguran daun maple keemasan dengan rajutan hangat."
+        "en": "Walking along a sunlit tree-lined campus walkway in her crisp white shirt, necktie, pleated skirt, and leather jacket.",
+        "id": "Berjalan santai menyusuri trotoar kampus yang teduh dengan kemeja putih, dasi, rok lipit, dan jaket kulit santai."
       }
     },
     {
-      "id": "03_arcade",
+      "id": "classic_03",
       "index": 3,
       "path": "assets/shared/gallery_360/classic_03.webp",
       "title": {
-        "en": "Neon Arcade",
-        "id": "Arena Arcade"
+        "en": "Skyline Penthouse Evening",
+        "id": "Malam Elegan di Balkon Penthouse"
       },
       "subtitle": {
-        "en": "High-Score Hunter",
-        "id": "Pemburu Skor Tertinggi"
+        "en": "City Lights Glamour",
+        "id": "Pesona Cahaya Kota Malam"
       },
       "caption": {
-        "en": "Glowing cabinets and rhythm games — Nephthya in competitive casual street style.",
-        "id": "Lampu neon dan mesin gim ritme — gaya kasual kompetitif ala Nephthya."
+        "en": "Posing gracefully in a black-and-gold evening dress on a high-rise balcony overlooking the sparkling night cityscape.",
+        "id": "Berpose anggun dalam gaun malam hitam beraksen emas di balkon apartemen tinggi dengan latar gemerlap lampu kota."
       }
     },
     {
-      "id": "04_cafe",
+      "id": "classic_04",
       "index": 4,
       "path": "assets/shared/gallery_360/classic_04.webp",
       "title": {
-        "en": "Artisan Cafe",
-        "id": "Kafe Roti Hangat"
+        "en": "Rainy Station Platform",
+        "id": "Menunggu Kereta di Tengah Hujan"
       },
       "subtitle": {
-        "en": "Freshly Baked Bread",
-        "id": "Aroma Roti Panggang"
+        "en": "Clear Umbrella Mood",
+        "id": "Suasana Peron Stasiun Hujan"
       },
       "caption": {
-        "en": "Surrounded by the aroma of freshly baked bread and soft afternoon light.",
-        "id": "Dikelilingi aroma roti yang baru dipanggang dan cahaya sore yang lembut."
+        "en": "Holding a transparent umbrella on a misty, rain-slicked train platform as twilight settles over the rails.",
+        "id": "Memegang payung transparan di peron stasiun kereta yang basah diguyur hujan saat senja mulai turun."
       }
     },
     {
-      "id": "05_studio",
+      "id": "classic_05",
       "index": 5,
       "path": "assets/shared/gallery_360/classic_05.webp",
       "title": {
-        "en": "Vocal Studio",
-        "id": "Studio Rekaman"
+        "en": "Active Gym & Fitness Session",
+        "id": "Sesi Latihan di Studio Gym"
       },
       "subtitle": {
-        "en": "Behind the Mic",
-        "id": "Di Balik Mikrofon"
+        "en": "Sporty Black & Gold",
+        "id": "Gaya Sporty Hitam Emas"
       },
       "caption": {
-        "en": "Preparing emotional vocal covers and rock arrangements inside the acoustic booth.",
-        "id": "Menyiapkan cover vokal penuh penghayatan dan aransemen rock di ruang rekaman."
+        "en": "Keeping up her energy in sporty black-and-gold activewear inside a bright fitness studio with dumbbells and climbing wall.",
+        "id": "Menjaga kebugaran dengan busana olahraga hitam-emas di studio gym yang terang lengkap dengan dumbel dan dinding panjat."
       }
     },
     {
-      "id": "06_gaming_room",
+      "id": "classic_06",
       "index": 6,
       "path": "assets/shared/gallery_360/classic_06.webp",
       "title": {
-        "en": "Gaming Room",
-        "id": "Ruang Gaming"
+        "en": "Sunlit Painter's Atelier",
+        "id": "Melukis di Studio Seni"
       },
       "subtitle": {
-        "en": "Late-Night Raid",
-        "id": "Mabar Tengah Malam"
+        "en": "Creative Denim Overalls",
+        "id": "Gaya Pelukis Kasual"
       },
       "caption": {
-        "en": "Dual-monitor battlestation ready for Where Winds Meet and Honor of Kings.",
-        "id": "Meja gaming penuh layar siap untuk mabar Where Winds Meet dan Honor of Kings."
+        "en": "Holding a paintbrush and color palette beside a wooden easel in a warm, sunlit loft art studio.",
+        "id": "Memegang kuas dan palet cat di samping kanvas kayu dalam studio lukis hangat yang bermandikan cahaya matahari."
       }
     },
     {
-      "id": "07_cyberpunk",
+      "id": "classic_07",
       "index": 7,
       "path": "assets/shared/gallery_360/classic_07.webp",
       "title": {
-        "en": "Cyberpunk District",
-        "id": "Distrik Cyberpunk"
+        "en": "Backstage Rock Guitarist",
+        "id": "Di Balik Panggung Diva Rock"
       },
       "subtitle": {
-        "en": "Hologram Twilight",
-        "id": "Senja Hologram"
+        "en": "Electric Guitar & Amps",
+        "id": "Gitar Elektrik & Ruang Ganti"
       },
       "caption": {
-        "en": "Futuristic visor and cyan-rose reflections across a rain-slicked skyline.",
-        "id": "Gaya futuristik dengan pantulan neon cyan dan rose di kota hujan masa depan."
+        "en": "Posing with a sleek electric guitar in a glowing backstage dressing room lined with vanity bulbs and amplifiers.",
+        "id": "Berpose keren bersama gitar elektrik di ruang ganti belakang panggung yang diterangi lampu cermin dan deretan amplifier."
       }
     },
     {
-      "id": "08_kampus",
+      "id": "classic_08",
       "index": 8,
       "path": "assets/shared/gallery_360/classic_08.webp",
       "title": {
-        "en": "Modern Campus",
-        "id": "Suasana Kampus"
+        "en": "Botanical Glasshouse Walk",
+        "id": "Bersantai di Rumah Kaca Botani"
       },
       "subtitle": {
-        "en": "Academy Uniform",
-        "id": "Seragam Akademi"
+        "en": "Sage Sundress Serenity",
+        "id": "Nuansa Hijau Alam Asri"
       },
       "caption": {
-        "en": "The modern schoolgirl form that bridges ancient Egyptian deity and daily life.",
-        "id": "Wujud gadis sekolah modern yang menjembatani dewi Mesir kuno dan keseharian."
+        "en": "Strolling peacefully in a soft sage-green sundress through a sunlit glass greenhouse blooming with tropical greenery.",
+        "id": "Berjalan tenang mengenakan gaun hijau lembut di dalam rumah kaca botani yang dipenuhi tanaman tropis dan bunga bermekaran."
       }
     },
     {
-      "id": "09_cozy_streamer",
+      "id": "classic_09",
       "index": 9,
       "path": "assets/shared/gallery_360/classic_09.webp",
       "title": {
-        "en": "Cozy Streamer",
-        "id": "Streamer Santai"
+        "en": "Sunny Tropical Boardwalk",
+        "id": "Dermaga Pantai Tropis Cerah"
       },
       "subtitle": {
-        "en": "Freetalk Corner",
-        "id": "Sudut Freetalk"
+        "en": "Summer Straw Hat",
+        "id": "Gaya Liburan Musim Panas"
       },
       "caption": {
-        "en": "Oversized cardigan and warm desk lamp for chill zatsudan with Mummy.",
-        "id": "Kardigan hangat dan lampu meja temaram untuk obrolan santai bersama Mummy."
+        "en": "Enjoying the sea breeze on a wooden beach pier in a straw sun hat, white off-shoulder top, and denim shorts.",
+        "id": "Menikmati angin laut di dermaga kayu pantai tropis sambil mengenakan topi jerami, atasan putih santai, dan celana denim."
       }
     },
     {
-      "id": "10_rooftop",
+      "id": "classic_10",
       "index": 10,
       "path": "assets/shared/gallery_360/classic_10.webp",
       "title": {
-        "en": "Twilight Rooftop",
-        "id": "Atap Langit Senja"
+        "en": "Neon Retro Arcade Night",
+        "id": "Malam Seru di Arcade Neon"
       },
       "subtitle": {
-        "en": "Endless Sky View",
-        "id": "Panorama Langit Senja"
+        "en": "Gamer Streetwear",
+        "id": "Gaya Streetwear Gamer"
       },
       "caption": {
-        "en": "Watching the horizon shift from golden dawn into deep twilight.",
-        "id": "Menatap cakrawala yang berubah dari fajar emas menuju senja pekat."
+        "en": "Hanging out beside glowing retro arcade cabinets in an oversized graphic tee bathed in violet and cyan neon lights.",
+        "id": "Menikmati waktu santai di samping mesin game arcade retro yang berpendar dengan cahaya neon ungu dan biru."
       }
     },
     {
-      "id": "11_winter",
+      "id": "classic_11",
       "index": 11,
       "path": "assets/shared/gallery_360/classic_11.webp",
       "title": {
-        "en": "Winter Snowfall",
-        "id": "Salju Musim Dingin"
+        "en": "Sunlit Sidewalk Café",
+        "id": "Santai Sore di Kafe Terbuka"
       },
       "subtitle": {
-        "en": "Soft Scarf & Coat",
-        "id": "Syal & Mantel Hangat"
+        "en": "Chic Terrace Afternoon",
+        "id": "Gaya Santai Teras Kafe"
       },
       "caption": {
-        "en": "Gentle winter snowflakes against pastel wool and glowing street lanterns.",
-        "id": "Kepingan salju lembut berpadu mantel pastel dan lentera jalanan."
+        "en": "Relaxing at a charming outdoor street café surrounded by warm afternoon sunlight, wrought-iron tables, and greenery.",
+        "id": "Bersantai di kafe pinggir jalan bergaya klasik yang diterangi sinar matahari sore hangat dan dikelilingi tanaman hijau."
       }
     },
     {
-      "id": "12_matsuri",
+      "id": "classic_12",
       "index": 12,
       "path": "assets/shared/gallery_360/classic_12.webp",
       "title": {
-        "en": "Summer Matsuri",
-        "id": "Festival Matsuri"
+        "en": "Ancient Egyptian Oasis",
+        "id": "Eksplorasi Reruntuhan Oasis Mesir"
       },
       "subtitle": {
-        "en": "Yukata & Fireworks",
-        "id": "Yukata & Kembang Api"
+        "en": "Desert Explorer Gear",
+        "id": "Petualang Gurun & Kamera"
       },
       "caption": {
-        "en": "Festive lantern glow and fireworks reflecting in her golden-turquoise eyes.",
-        "id": "Cahaya lentera festival dan kembang api yang memantul di matanya."
+        "en": "Dressed in desert explorer gear with a camera beside ancient hieroglyphic stone columns and a golden palm oasis.",
+        "id": "Mengenakan pakaian penjelajah gurun lengkap dengan kamera di samping pilar batu kuno dan oasis palem bermandikan cahaya senja."
       }
     },
     {
-      "id": "13_gym",
+      "id": "classic_13",
       "index": 13,
       "path": "assets/shared/gallery_360/classic_13.webp",
       "title": {
-        "en": "Active Gym",
-        "id": "Studio Kebugaran"
+        "en": "Summer Matsuri Fireworks",
+        "id": "Festival Malam & Kembang Api"
       },
       "subtitle": {
-        "en": "Sporty Energy",
-        "id": "Energi Sporty"
+        "en": "Midnight Blue Yukata",
+        "id": "Yukata Biru Malam & Lampion"
       },
       "caption": {
-        "en": "Playful athletic style ready for endurance marathon streams.",
-        "id": "Gaya atletis penuh semangat untuk maraton livestream berjam-jam."
+        "en": "Wearing a navy-and-gold yukata with an uchiwa fan along a lively night festival street lit by red lanterns and fireworks.",
+        "id": "Mengenakan yukata biru dongker berhias emas sambil memegang kipas di jalanan festival malam yang meriah oleh lampion dan kembang api."
       }
     },
     {
-      "id": "14_perpustakaan",
+      "id": "classic_14",
       "index": 14,
       "path": "assets/shared/gallery_360/classic_14.webp",
       "title": {
-        "en": "Quiet Library",
-        "id": "Perpustakaan Tenang"
+        "en": "Golden Autumn Coffee Walk",
+        "id": "Jalan Sore Musim Gugur & Kopi"
       },
       "subtitle": {
-        "en": "Ordered Archives",
-        "id": "Rak Buku Tertata Rapi"
+        "en": "Warm Cardigan Vibes",
+        "id": "Nuansa Daun Gugur Hangat"
       },
       "caption": {
-        "en": "Neatly arranged shelves and peaceful pages — one of Nephthya's favorite vibes.",
-        "id": "Rak buku tertata rapi dan suasana hening — salah satu hal favorit Nephthya."
+        "en": "Strolling with an iced coffee in hand wearing a warm mustard cardigan and boots under golden autumn foliage.",
+        "id": "Berjalan santai membawa segelas kopi sambil mengenakan kardigan mustard hangat di bawah guguran dedaunan musim gugur."
       }
     },
     {
-      "id": "15_gurun_mesir",
+      "id": "classic_15",
       "index": 15,
       "path": "assets/shared/gallery_360/classic_15.webp",
       "title": {
-        "en": "Egyptian Desert",
-        "id": "Gurun Mesir Kuno"
+        "en": "Snowy Christmas Market",
+        "id": "Pasar Natal Bersalju"
       },
       "subtitle": {
-        "en": "Ancestral Sands",
-        "id": "Pasir Leluhur"
+        "en": "Cozy Winter Cocoa",
+        "id": "Jaket Musim Dingin Hangat"
       },
       "caption": {
-        "en": "Returning to the golden dunes and sacred temples of Goddess Nephthys.",
-        "id": "Kembali ke bukit pasir emas dan kuil suci milik Dewi Nephthys."
+        "en": "Warming up with a hot drink in a fluffy fur-trimmed jacket and beanie amid twinkling holiday stalls and falling snow.",
+        "id": "Menikmati minuman hangat berbalut jaket bulu tebal dan topi rajut di tengah pasar Natal yang bersalju dan penuh lampu kerlap-kerlip."
       }
     },
     {
-      "id": "16_backstage_rock",
+      "id": "classic_16",
       "index": 16,
       "path": "assets/shared/gallery_360/classic_16.webp",
       "title": {
-        "en": "Backstage Rock",
-        "id": "Backstage Konser Rock"
+        "en": "Bright Dance Practice Room",
+        "id": "Latihan di Studio Tari"
       },
       "subtitle": {
-        "en": "Idol on Stage",
-        "id": "Idol Mencari Panggung"
+        "en": "Athleisure Rehearsal",
+        "id": "Gaya Latihan Panggung"
       },
       "caption": {
-        "en": "Electric guitar amps and stage spotlights before a fiery rock cover.",
-        "id": "Amplifier gitar elektrik dan lampu panggung sebelum penampilan rock cover."
+        "en": "Striking a confident pose in a black sporty crop top, biker shorts, and sneakers inside a sun-drenched dance studio.",
+        "id": "Berpose penuh percaya diri dalam balutan outfit latihan hitam dan sepatu kets di studio tari yang bermandikan cahaya pagi."
       }
     },
     {
-      "id": "17_studio_lukis",
+      "id": "classic_17",
       "index": 17,
       "path": "assets/shared/gallery_360/classic_17.webp",
       "title": {
-        "en": "Atelier Painting",
-        "id": "Studio Lukis"
+        "en": "Midnight Konbini Stop",
+        "id": "Jajan Tengah Malam di Konbini"
       },
       "subtitle": {
-        "en": "Pastel Canvas",
-        "id": "Kanvas Warna Pastel"
+        "en": "Late-Night Snack Run",
+        "id": "Suasana Minimarket Malam"
       },
       "caption": {
-        "en": "Mixing bright pastel pigments and gold leaf across sunlit canvases.",
-        "id": "Meracik pigmen pastel cerah dan tinta emas di atas kanvas bercahaya."
+        "en": "Stepping out of a brightly lit Japanese convenience store on a quiet night street with a bag of late-night snacks.",
+        "id": "Keluar dari minimarket malam yang terang sambil membawa kantong jajanan di jalanan kota yang tenang."
       }
     },
     {
-      "id": "18_stasiun_hujan",
+      "id": "classic_18",
       "index": 18,
       "path": "assets/shared/gallery_360/classic_18.webp",
       "title": {
-        "en": "Rainy Station",
-        "id": "Stasiun Hujan"
+        "en": "Cozy Desk & Bedroom Corner",
+        "id": "Sudut Kamar & Meja Komputer"
       },
       "subtitle": {
-        "en": "Petrichor Evening",
-        "id": "Sore Berhujan"
+        "en": "Sweet Home Comfort",
+        "id": "Suasana Kamar Nyaman"
       },
       "caption": {
-        "en": "Clear umbrella on a quiet platform listening to her beloved rainy-day rhythm.",
-        "id": "Payung bening di peron sunyi sambil mendengarkan rintik hujan favoritnya."
+        "en": "Smiling sweetly in a black-and-white ruffled dress beside her tidy pastel computer desk and sunlit bedroom window.",
+        "id": "Tersenyum manis mengenakan gaun hitam-putih berbulu lembut di depan meja komputer rapi dan jendela kamar yang cerah."
       }
     },
     {
-      "id": "19_rumah_kaca",
+      "id": "classic_19",
       "index": 19,
       "path": "assets/shared/gallery_360/classic_19.webp",
       "title": {
-        "en": "Glass Conservatory",
-        "id": "Rumah Kaca"
+        "en": "Cyberpunk Rainy Alley",
+        "id": "Gang Cyberpunk Neon Hujan"
       },
       "subtitle": {
-        "en": "Botanical Dawn",
-        "id": "Fajar Botani"
+        "en": "Futuristic Techwear",
+        "id": "Gaya Techwear Futuristik"
       },
       "caption": {
-        "en": "Sunbeams filtering through glass arches and blooming lotus flora.",
-        "id": "Berkas sinar mentari menembus lengkungan kaca dan kelopak bunga teratai."
-      }
-    },
-    {
-      "id": "20_minimarket",
-      "index": 20,
-      "path": "assets/shared/gallery_360/classic_01.webp",
-      "title": {
-        "en": "Midnight Konbini",
-        "id": "Minimarket Malam"
-      },
-      "subtitle": {
-        "en": "Late Snack Run",
-        "id": "Jajan Tengah Malam"
-      },
-      "caption": {
-        "en": "Warm convenience store glow after wrapping up a late-night livestream.",
-        "id": "Cahaya hangat minimarket malam setelah menyelesaikan livestream panjang."
+        "en": "Standing boldly in black leather techwear and cargo pants down a neon-soaked cyberpunk alley reflecting pink and cyan signs.",
+        "id": "Berdiri gagah dalam balutan techwear kulit hitam dan celana kargo di gang cyberpunk basah yang memantulkan neon pink dan cyan."
       }
     }
   ]
