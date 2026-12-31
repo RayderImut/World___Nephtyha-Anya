@@ -10,6 +10,27 @@ import {
 } from '../../../utils/TimezoneUtils'
 import { StationFocusGroup } from './StationFocusGroup'
 
+type TimezoneKey = (typeof TIMEZONE_LIST)[number]
+
+const TIMEZONE_INFO: Record<TimezoneKey, { id: string; en: string }> = {
+  WIB: {
+    id: 'Waktu Indonesia Barat (UTC+7 · Sumatra, Jawa, Kalbar/Kalteng)',
+    en: 'Western Indonesia Time (UTC+7 · Sumatra, Java)',
+  },
+  WITA: {
+    id: 'Waktu Indonesia Tengah (UTC+8 · Bali, Kalimantan, Sulawesi)',
+    en: 'Central Indonesia Time (UTC+8 · Bali, Kalimantan, Sulawesi)',
+  },
+  WIT: {
+    id: 'Waktu Indonesia Timur (UTC+9 · Maluku & Papua)',
+    en: 'Eastern Indonesia Time (UTC+9 · Maluku & Papua)',
+  },
+  UTC: {
+    id: 'Waktu Universal Terkoordinasi (UTC+0 · Standar Dunia)',
+    en: 'Coordinated Universal Time (UTC+0 · Global Standard)',
+  },
+}
+
 /**
  * POS 05 — Stream Schedule Observatory
  * Divine  : Chronos Sundial (Giant golden sandstone sundial with live local-time gnomon shadow)
@@ -24,10 +45,15 @@ export function Pos05Sundial() {
   const schedule = useAppStore((s) => s.data.schedule)
 
   const [now, setNow] = useState(() => new Date())
+  const [hoveredTz, setHoveredTz] = useState<TimezoneKey | null>(null)
   const sundialRingRef = useRef<THREE.Mesh>(null)
   const gnomonShadowRef = useRef<THREE.Mesh>(null)
 
   const isDivine = activeRealm === 'divine'
+
+  useEffect(() => {
+    setHoveredTz(null)
+  }, [activeRealm, currentPos])
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000)
@@ -114,25 +140,62 @@ export function Pos05Sundial() {
                 </h2>
               </div>
 
-              {/* Real-Time Timezone Switcher: WIB · WITA · WIT · UTC */}
-              <div className="flex items-center gap-3">
+              {/* Real-Time Timezone Switcher: WIB · WITA · WIT · UTC with Hover Info Tooltips */}
+              <div className="relative flex items-center gap-3">
                 {TIMEZONE_LIST.map((tz) => {
                   const active = timezone === tz
+                  const isHovered = hoveredTz === tz
                   return (
-                    <button
+                    <div
                       key={tz}
-                      type="button"
-                      onClick={() => setTimezone(tz)}
-                      className={`text-xs tracking-[0.22em] uppercase transition-all pb-1 ${
-                        active ? 'opacity-100 font-bold' : 'opacity-55 hover:opacity-90'
-                      }`}
-                      style={{
-                        color: active ? 'var(--realm-accent)' : 'var(--realm-ink)',
-                        borderBottom: active ? '1px solid var(--realm-accent)' : '1px solid transparent',
-                      }}
+                      className="relative"
+                      onMouseEnter={() => setHoveredTz(tz)}
+                      onMouseLeave={() => setHoveredTz((prev) => (prev === tz ? null : prev))}
                     >
-                      {tz}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => setTimezone(tz)}
+                        onBlur={() => setHoveredTz((prev) => (prev === tz ? null : prev))}
+                        className={`text-xs tracking-[0.22em] uppercase transition-all pb-1 ${
+                          active ? 'opacity-100 font-bold' : 'opacity-60 hover:opacity-100'
+                        }`}
+                        style={{
+                          color: active || isHovered ? 'var(--realm-accent)' : 'var(--realm-ink)',
+                          borderBottom: active ? '1px solid var(--realm-accent)' : '1px solid transparent',
+                        }}
+                      >
+                        {tz}
+                      </button>
+
+                      {isHovered && (
+                        <div
+                          role="tooltip"
+                          className="pointer-events-none absolute right-0 bottom-full mb-2.5 w-60 rounded-xl px-3.5 py-2.5 shadow-xl backdrop-blur-md z-30"
+                          style={{
+                            background: isDivine
+                              ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.97), rgba(252, 236, 198, 0.95))'
+                              : 'linear-gradient(145deg, rgba(16, 20, 38, 0.97), rgba(10, 12, 24, 0.95))',
+                            border: isDivine
+                              ? '1px solid rgba(184, 131, 20, 0.45)'
+                              : '1px solid rgba(92, 238, 255, 0.42)',
+                            color: isDivine ? '#2A1C13' : '#F8FAFF',
+                          }}
+                        >
+                          <p
+                            className="font-display text-[10px] font-bold tracking-[0.22em] uppercase"
+                            style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
+                          >
+                            {tz}
+                          </p>
+                          <p
+                            className="mt-1 text-[11px] leading-snug"
+                            style={{ color: isDivine ? '#4E3624' : '#CFD7EC' }}
+                          >
+                            {TIMEZONE_INFO[tz][lang]}
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   )
                 })}
               </div>

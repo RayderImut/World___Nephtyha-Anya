@@ -50,30 +50,56 @@ export function PreloaderOverlay() {
         ? 'II · ALIGNMENT'
         : 'III · RESONANCE'
 
+  const isNightPhase = loadProgress >= 52
+
   return (
     <div className="pointer-events-none fixed inset-0 z-40 flex flex-col items-center justify-between py-12 px-6 select-none">
       <div className="text-center space-y-1.5">
-        <p className="borderless-eyebrow text-[#A85B0A]">UVER ID · 3RD GENERATION · ☀️☥</p>
-        <h1 className="borderless-heading text-xl sm:text-2xl font-bold text-[#2A1C13]">
+        <p
+          className="borderless-eyebrow transition-colors duration-700"
+          style={{ color: isNightPhase ? '#9ED4FF' : '#355A8A' }}
+        >
+          UVER ID · 3RD GENERATION · ☀️☥
+        </p>
+        <h1
+          className="borderless-heading text-xl sm:text-2xl font-bold transition-colors duration-700"
+          style={{ color: isNightPhase ? '#EFF6FF' : '#1B2E4B' }}
+        >
           Nephthya Anya
         </h1>
       </div>
 
       <div className="w-full max-w-md text-center space-y-3">
-        <p className="borderless-eyebrow text-[11px] text-[#C9640E]">{stageLabel}</p>
-        <div className="font-display text-4xl sm:text-5xl font-bold tracking-[0.18em] text-[#2A1C13]">
+        <p
+          className="borderless-eyebrow text-[11px] transition-colors duration-700"
+          style={{ color: isNightPhase ? '#8CD6FF' : '#2C598E' }}
+        >
+          {stageLabel}
+        </p>
+        <div
+          className="font-display text-4xl sm:text-5xl font-bold tracking-[0.18em] transition-colors duration-700"
+          style={{ color: isNightPhase ? '#F4F9FF' : '#1B2E4B' }}
+        >
           {String(loadProgress).padStart(2, '0')}%
         </div>
-        <div className="mx-auto h-[2px] w-56 bg-[#2A1C13]/15 overflow-hidden rounded-full">
+        <div
+          className="mx-auto h-[2.5px] w-56 overflow-hidden rounded-full transition-colors duration-700"
+          style={{ background: isNightPhase ? 'rgba(226, 241, 255, 0.2)' : 'rgba(27, 46, 75, 0.14)' }}
+        >
           <div
-            className="h-full transition-all duration-150"
+            className="h-full transition-all duration-200"
             style={{
               width: `${loadProgress}%`,
-              background: 'linear-gradient(90deg, #FFFDF7, #F6C84C, #F27D24)',
+              background: isNightPhase
+                ? 'linear-gradient(90deg, #7CC4FF, #E0F2FE, #67E8F9)'
+                : 'linear-gradient(90deg, #60A5FA, #93C5FD, #E0F2FE)',
             }}
           />
         </div>
-        <p className="borderless-serif italic text-sm sm:text-base text-[#5C3A16] min-h-[24px]">
+        <p
+          className="borderless-serif italic text-sm sm:text-base min-h-[24px] transition-colors duration-700"
+          style={{ color: isNightPhase ? '#C8DDF7' : '#324B6E' }}
+        >
           {LORE_SNIPPETS[lang][snippetIdx]}
         </p>
       </div>

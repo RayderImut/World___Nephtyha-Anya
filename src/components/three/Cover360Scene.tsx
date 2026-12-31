@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import gsap from 'gsap'
-import { LayoutGrid } from 'lucide-react'
+import { LayoutGrid, Rotate3d } from 'lucide-react'
 import * as THREE from 'three'
 import { createGodRaysMaterial } from '../../shaders/GodRaysShader'
 import { useAppStore } from '../../store/useAppStore'
@@ -714,6 +714,27 @@ export function Cover360Scene() {
         style={{ pointerEvents: 'none' }}
       >
         <div className="spatial-info-veil w-[430px] select-none space-y-3.5 text-[#2C1E16]">
+          {/* Interactive Visual Badge alerting visitors about the 360° surrounding gallery */}
+          <div style={{ pointerEvents: 'auto' }}>
+            <button
+              type="button"
+              onClick={() => {
+                targetYawRef.current += 0.42
+              }}
+              className="group inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold tracking-[0.2em] uppercase transition-all duration-300 hover:scale-[1.04]"
+              style={{
+                background:
+                  'linear-gradient(135deg, rgba(255, 250, 232, 0.88), rgba(224, 242, 254, 0.84))',
+                border: '1px solid rgba(184, 131, 20, 0.45)',
+                color: '#7A520B',
+                boxShadow: '0 6px 20px -6px rgba(184, 131, 20, 0.35)',
+              }}
+            >
+              <Rotate3d className="h-3.5 w-3.5 text-[#B5830E] transition-transform duration-500 group-hover:rotate-180" />
+              <span>{lang === 'id' ? 'Putar Gambar 360 Derajat' : 'Rotate 360° Gallery'}</span>
+            </button>
+          </div>
+
           <p className="borderless-eyebrow text-[11px] text-[#9A6B12]">
             UVER ID · 3RD GENERATION · ☀️☥
           </p>

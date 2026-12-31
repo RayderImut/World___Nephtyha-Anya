@@ -17,31 +17,180 @@ const PRELOADER_SKY_VERTEX = /* glsl */ `
 `
 
 /**
- * Bright, soft, luminous sunrise loading atmosphere:
- * Pure soft white -> gentle cream yellow -> vivid golden yellow -> sharp-yet-soft warm orange.
+ * Soothing, non-glaring evolving preloader sky:
+ * Transitions smoothly over time between:
+ *  - Phase A (uNightMix = 0): Soft milky white & pastel sky-blue with gentle stars
+ *  - Phase B (uNightMix = 1): Calm soft twilight blue & deep velvet midnight black with falling meteors
  */
 const PRELOADER_SKY_FRAGMENT = /* glsl */ `
+  uniform float uNightMix;
   varying vec3 vLocalDir;
+
   void main() {
     float y = clamp(vLocalDir.y, -1.0, 1.0);
 
-    vec3 sharpWarmOrange = vec3(0.96, 0.56, 0.24);
-    vec3 vividYellow = vec3(0.98, 0.80, 0.30);
-    vec3 softYellow = vec3(0.99, 0.94, 0.74);
-    vec3 softWhite = vec3(1.0, 0.99, 0.96);
+    // Phase A: Soothing soft white & pastel sky blue (non-glaring)
+    vec3 dayHorizon = vec3(0.64, 0.80, 0.96);
+    vec3 dayMid     = vec3(0.79, 0.89, 0.98);
+    vec3 dayZenith  = vec3(0.92, 0.95, 0.99);
 
-    vec3 col = sharpWarmOrange;
-    col = mix(col, vividYellow, smoothstep(-0.45, -0.05, y));
-    col = mix(col, softYellow, smoothstep(-0.05, 0.22, y));
-    col = mix(col, softWhite, smoothstep(0.22, 0.72, y));
+    vec3 dayCol = dayHorizon;
+    dayCol = mix(dayCol, dayMid, smoothstep(-0.35, 0.18, y));
+    dayCol = mix(dayCol, dayZenith, smoothstep(0.18, 0.78, y));
 
+    // Phase B: Calm soft twilight blue & deep soothing midnight black
+    vec3 nightHorizon = vec3(0.20, 0.34, 0.54);
+    vec3 nightMid     = vec3(0.10, 0.17, 0.31);
+    vec3 nightZenith  = vec3(0.04, 0.06, 0.12);
+
+    vec3 nightCol = nightHorizon;
+    nightCol = mix(nightCol, nightMid, smoothstep(-0.35, 0.18, y));
+    nightCol = mix(nightCol, nightZenith, smoothstep(0.18, 0.78, y));
+
+    vec3 col = mix(dayCol, nightCol, clamp(uNightMix, 0.0, 1.0));
     gl_FragColor = vec4(col, 1.0);
   }
 `
 
 /**
- * Phase 0: Preloader — Bright Luminous Sunrise Astral Awakening
- * - Soft white, gentle yellow, vivid yellow, and sharp-yet-soft warm orange atmosphere.
+ * Gentle drifting pastel stars visible across the soft white-blue & twilight-black preloader sky.
+ */
+function PreloaderSoftStars({ nightMixRef }: { nightMixRef: React.MutableRefObject<number> }) {
+  const matRef = useRef<THREE.PointsMaterial>(null)
+  const pointsRef = useRef<THREE.Points>(null)
+
+  const starGeo = useMemo(() => {
+    const count = 180
+    const positions = new Float32Array(count * 3)
+    for (let i = 0; i < count; i++) {
+      const theta = ((i * 2.39996) % (Math.PI * 2))
+      const radius = 14 + (i % 10) * 3.8
+      positions[i * 3] = Math.cos(theta) * radius
+      positions[i * 3 + 1] = -8 + ((i * 7.3) % 28)
+      positions[i * 3 + 2] = Math.sin(theta) * radius - 8
+    }
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    return geo
+  }, [])
+
+  useEffect(() => () => starGeo.dispose(), [starGeo])
+
+  useFrame((state, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05)
+    if (pointsRef.current) {
+      pointsRef.current.rotation.y += dt * 0.04
+    }
+    if (matRef.current) {
+      const twinkle = 0.7 + Math.sin(state.clock.getElapsedTime() * 2.2) * 0.15
+      matRef.current.opacity = THREE.MathUtils.lerp(0.65, 0.92, nightMixRef.current) * twinkle
+    }
+  })
+
+  return (
+    <points ref={pointsRef} geometry={starGeo}>
+      <pointsMaterial
+        ref={matRef}
+        color="#E6F4FF"
+        size={0.28}
+        sizeAttenuation
+        transparent
+        opacity={0.75}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  )
+}
+
+/**
+ * Soft, soothing falling meteors that glide smoothly across the sky as the preloader
+ * transitions into the calm blue-black twilight palette.
+ */
+function PreloaderGentleMeteors({ nightMixRef }: { nightMixRef: React.MutableRefObject<number> }) {
+  const meteorRefs = useRef<Array<THREE.Group | null>>([])
+  const matRefs = useRef<Array<THREE.MeshBasicMaterial | null>>([])
+
+  const meteors = useMemo(
+    () =>
+      Array.from({ length: 26 }, (_, i) => ({
+        startX: -22 + ((i * 8.3) % 44),
+        startY: 9.5 + (i % 6) * 2.8,
+        z: -13 - (i % 6) * 4.2,
+        speed: 0.45 + (i % 5) * 0.14,
+        phase: (i * 0.19) % 1,
+        length: 2.5 + (i % 4) * 0.85,
+        color: i % 3 === 0 ? '#A5DCFF' : i % 2 === 0 ? '#C9EAFF' : '#EBF6FF',
+      })),
+    []
+  )
+
+  useFrame((state) => {
+    const t = state.clock.getElapsedTime()
+    const visibilityAlpha = THREE.MathUtils.smoothstep(nightMixRef.current, 0.22, 0.85)
+    for (let i = 0; i < meteors.length; i++) {
+      const grp = meteorRefs.current[i]
+      const mat = matRefs.current[i]
+      if (!grp) continue
+      if (visibilityAlpha <= 0.02) {
+        grp.visible = false
+        continue
+      }
+      const m = meteors[i]
+      const cycle = (t * m.speed + m.phase) % 1.25
+      if (cycle > 1.0) {
+        grp.visible = false
+        continue
+      }
+      grp.visible = true
+      const travel = cycle * 22
+      grp.position.set(m.startX - travel * 0.78, m.startY - travel * 0.56, m.z)
+      const fadeScale = Math.sin(cycle * Math.PI)
+      grp.scale.set(1, Math.max(0.15, fadeScale), 1)
+      if (mat) {
+        mat.opacity = 0.72 * fadeScale * visibilityAlpha
+      }
+    }
+  })
+
+  return (
+    <group>
+      {meteors.map((m, idx) => (
+        <group
+          key={`pre-meteor-${idx}`}
+          ref={(el) => {
+            meteorRefs.current[idx] = el
+          }}
+          visible={false}
+          rotation={[0, 0, -Math.PI * 0.31]}
+        >
+          <mesh position={[0, -m.length * 0.5, 0]}>
+            <sphereGeometry args={[0.08, 8, 8]} />
+            <meshBasicMaterial color="#FFFFFF" transparent opacity={0.85} />
+          </mesh>
+          <mesh>
+            <cylinderGeometry args={[0.008, 0.055, m.length, 6]} />
+            <meshBasicMaterial
+              ref={(el) => {
+                matRefs.current[idx] = el
+              }}
+              color={m.color}
+              transparent
+              opacity={0.0}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+/**
+ * Phase 0: Preloader — Soothing Evolving Celestial Sky
+ * - Smoothly transitions from soft white & pastel sky-blue with stars
+ *   to calm soft blue & midnight black with gentle falling meteors (never glaring).
  * - Preloads Cover + 20 Gallery360 textures (NEVER Pos 04's 100+ images).
  */
 export function Preloader3D() {
@@ -50,11 +199,15 @@ export function Preloader3D() {
   const glyphRingRef = useRef<THREE.Mesh>(null)
   const outerRingRef = useRef<THREE.Mesh>(null)
   const progressRef = useRef(0)
+  const nightMixRef = useRef(0)
   const dropTriggeredRef = useRef(false)
 
   const skyMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
+        uniforms: {
+          uNightMix: { value: 0 },
+        },
         vertexShader: PRELOADER_SKY_VERTEX,
         fragmentShader: PRELOADER_SKY_FRAGMENT,
         side: THREE.BackSide,
@@ -91,7 +244,7 @@ export function Preloader3D() {
     })
 
     const startTime = performance.now()
-    const minDurationMs = 1900
+    const minDurationMs = 2400
     let rafId = 0
     let finished = false
 
@@ -130,7 +283,7 @@ export function Preloader3D() {
     // Hard failsafe timer in case rAF is throttled on background tabs or slow mobile GPUs
     const failsafeTimer = window.setTimeout(() => {
       if (!finished) finishPreloader()
-    }, 3200)
+    }, 3800)
 
     camera.position.set(0, 6.2, 6.8)
     camera.lookAt(0, 0, 0)
@@ -174,7 +327,7 @@ export function Preloader3D() {
     return geo
   }, [])
 
-  const particleMat = useMemo(() => createAstralParticleMaterial('#F6C84C', '#F58A2A', 1.15), [])
+  const particleMat = useMemo(() => createAstralParticleMaterial('#A5D8FF', '#E2F1FF', 1.05), [])
 
   useEffect(() => {
     return () => {
@@ -188,6 +341,11 @@ export function Preloader3D() {
     const dt = Math.min(rawDelta, 0.05)
     const elapsed = state.clock.getElapsedTime()
     const p = progressRef.current
+
+    // Smoothly evolve sky from soft white-blue (0) to soft blue-black (1)
+    const targetNightMix = THREE.MathUtils.smoothstep(p, 0.28, 0.78)
+    nightMixRef.current = THREE.MathUtils.damp(nightMixRef.current, targetNightMix, 3.2, dt)
+    skyMat.uniforms.uNightMix.value = nightMixRef.current
 
     particleMat.uniforms.uTime.value = elapsed
     particleMat.uniforms.uProgress.value = THREE.MathUtils.clamp(p / 0.55, 0, 1)
@@ -220,10 +378,16 @@ export function Preloader3D() {
 
   return (
     <group>
-      {/* Bright Luminous White -> Soft Yellow -> Golden Yellow -> Warm Orange Sky Dome */}
+      {/* Soothing Evolving Sky Dome: Soft White-Blue -> Soft Blue-Black */}
       <mesh material={skyMat} renderOrder={-10}>
         <sphereGeometry args={[180, 32, 24]} />
       </mesh>
+
+      {/* Soft Twinkling Stars (Phase A -> B) */}
+      <PreloaderSoftStars nightMixRef={nightMixRef} />
+
+      {/* Gentle Falling Meteors (Phase B: Soft Blue & Midnight Black) */}
+      <PreloaderGentleMeteors nightMixRef={nightMixRef} />
 
       <points geometry={particleGeo} material={particleMat} />
 
@@ -232,11 +396,11 @@ export function Preloader3D() {
         <mesh position={[0, 0.62, 0]}>
           <torusGeometry args={[0.38, 0.055, 20, 48]} />
           <meshStandardMaterial
-            color="#E59B1A"
-            emissive="#F5A623"
-            emissiveIntensity={0.45}
-            metalness={0.82}
-            roughness={0.22}
+            color="#E5B95C"
+            emissive="#8EC5FC"
+            emissiveIntensity={0.32}
+            metalness={0.78}
+            roughness={0.24}
           />
         </mesh>
 
