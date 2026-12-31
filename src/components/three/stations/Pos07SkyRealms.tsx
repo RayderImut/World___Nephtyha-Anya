@@ -389,21 +389,6 @@ const RAYDER_SKY_SITES: RayderSiteSpec[] = [
     gradient: 'linear-gradient(135deg, #3A2510 0%, #9A6B12 52%, #F6D365 100%)',
     icon: 'anya',
   },
-  {
-    id: 'joyride',
-    name: 'JoyRide',
-    tag: { en: 'Skydive Interactive Prototype', id: 'Prototipe Skydive Interaktif' },
-    description: {
-      en: 'Dynamic aerial skydive prototype crafted with smooth sky-horizon motion and responsive foreground controls.',
-      id: 'Prototipe pengalaman skydive dinamis dengan visual langit lapang dan kontrol latar depan yang responsif.',
-    },
-    url: 'https://rayderimut.github.io/joyride/',
-    previewMode: 'static_prototype',
-    statusLabel: { en: 'Prototype Preview', id: 'Pratinjau Prototipe' },
-    accent: '#F472B6',
-    gradient: 'linear-gradient(135deg, #2B103A 0%, #7E2268 52%, #F472B6 100%)',
-    icon: 'joyride',
-  },
 ]
 
 /**
@@ -865,7 +850,7 @@ export function Pos07SkyRealms() {
            ===================================================================== */}
         {pos07SkyView === 'rayder_showcase' && skyReady && (
           <Html position={[0, 0.2, 0.5]} center transform={false} style={{ pointerEvents: 'auto' }}>
-            <div className="spatial-info-veil w-[94vw] max-w-[1140px] select-none space-y-5">
+            <div className="spatial-info-veil w-[95vw] max-w-[1260px] select-none space-y-6">
               {/* Header + Descend Back Button */}
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1">
@@ -880,8 +865,8 @@ export function Pos07SkyRealms() {
                   </h2>
                   <p className="borderless-body text-xs sm:text-sm max-w-2xl">
                     {lang === 'id'
-                      ? 'Melayang di angkasa dunia 3D — pilih salah satu dari empat website di bawah ini untuk langsung mengunjungi situs live-nya.'
-                      : 'Floating in the 3D sky realm — pick any of the four websites below to open its live experience directly.'}
+                      ? 'Melayang di angkasa dunia 3D — pilih salah satu dari tiga website di bawah ini untuk langsung mengunjungi situs live-nya.'
+                      : 'Floating in the 3D sky realm — pick any of the three websites below to open its live experience directly.'}
                   </p>
                 </div>
 
@@ -898,35 +883,35 @@ export function Pos07SkyRealms() {
 
               <div className="hairline-rule w-full" />
 
-              {/* 4 Floating Website Cards with Looping Animated Previews */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* 3 Enlarged Floating Website Cards with Looping Animated Previews */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {RAYDER_SKY_SITES.map((site) => (
                   <article
                     key={site.id}
-                    className="group flex flex-col justify-between rounded-2xl p-3.5 transition-all duration-300 hover:-translate-y-1.5"
+                    className="group flex flex-col justify-between rounded-2xl p-5 transition-all duration-300 hover:-translate-y-2"
                     style={cardSurfaceStyle}
                   >
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                       <AnimatedSiteCardPreview site={site} />
 
-                      <div className="space-y-1">
-                        <p className="borderless-eyebrow text-[9.5px]">{site.tag[lang]}</p>
-                        <h3 className="borderless-heading text-base font-bold">{site.name}</h3>
-                        <p className="borderless-body text-[11.5px] leading-relaxed">
+                      <div className="space-y-1.5">
+                        <p className="borderless-eyebrow text-[10.5px]">{site.tag[lang]}</p>
+                        <h3 className="borderless-heading text-xl font-bold">{site.name}</h3>
+                        <p className="borderless-body text-[13px] leading-relaxed">
                           {site.description[lang]}
                         </p>
                       </div>
                     </div>
 
-                    <div className="pt-3 mt-3 border-t border-current/10">
+                    <div className="pt-4 mt-4 border-t border-current/10">
                       <a
                         href={site.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="editorial-cta text-[11px] w-full justify-between"
+                        className="editorial-cta text-xs w-full justify-between py-2.5"
                       >
                         <span>{lang === 'id' ? 'Kunjungi Website' : 'Visit Website'}</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
+                        <ExternalLink className="h-4 w-4" />
                       </a>
                     </div>
                   </article>

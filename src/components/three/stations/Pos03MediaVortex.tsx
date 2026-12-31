@@ -182,10 +182,11 @@ export function Pos03MediaVortex() {
     const speed = isDivine ? 0.22 : 0.25
     orbitPhaseRef.current = (orbitPhaseRef.current + dt * speed) % (Math.PI * 2)
 
-    // Centered horizontally & vertically around the middle of the character (always layered BEHIND z-index 20!)
-    const rx = 6.2
-    const rz = 1.65
-    const tiltY = 0.65
+    // Wide Saturn-ring orbit outside & around the center character:
+    // Front arc (z = +2.9) glides in front, sides (x = ±7.4) flank cleanly, back arc (z = -2.9) passes behind!
+    const rx = 7.4
+    const rz = 2.9
+    const tiltY = 0.72
 
     for (let i = 0; i < 4; i++) {
       const grp = orbitCardRefs.current[i]
@@ -198,10 +199,10 @@ export function Pos03MediaVortex() {
       const y = -cosT * tiltY - 0.1
       grp.position.set(x, y, z)
 
-      // Subtle 3D perspective scaling; true occlusion is guaranteed by CSS z-index (cards: 5 < character: 20)
+      // Smooth 3D perspective scaling; front/back layering is handled automatically by Drei zIndexRange={[1000, 0]}
       const domEl = orbitDomRefs.current[i]
       if (domEl) {
-        const depthScale = 0.85 + ((sinT + 1) * 0.5) * 0.18
+        const depthScale = 0.84 + ((sinT + 1) * 0.5) * 0.2
         domEl.style.opacity = '0.98'
         domEl.style.transform = `scale(${depthScale.toFixed(3)})`
         domEl.style.pointerEvents = 'auto'
@@ -411,7 +412,7 @@ export function Pos03MediaVortex() {
           center
           transform
           distanceFactor={6.2}
-          zIndexRange={[20, 20]}
+          zIndexRange={[1000, 0]}
           style={{ pointerEvents: 'none' }}
         >
           <button
@@ -492,7 +493,7 @@ export function Pos03MediaVortex() {
               center
               transform
               distanceFactor={6.2}
-              zIndexRange={[5, 5]}
+              zIndexRange={[1000, 0]}
               style={{ pointerEvents: 'auto' }}
             >
               <div
@@ -576,7 +577,7 @@ export function Pos03MediaVortex() {
                 center
                 transform
                 distanceFactor={6.2}
-                zIndexRange={[5, 5]}
+                zIndexRange={[1000, 0]}
                 style={{ pointerEvents: 'auto' }}
               >
                 <div
@@ -638,7 +639,7 @@ export function Pos03MediaVortex() {
                 center
                 transform
                 distanceFactor={6.2}
-                zIndexRange={[5, 5]}
+                zIndexRange={[1000, 0]}
                 style={{ pointerEvents: 'auto' }}
               >
                 <div
@@ -699,7 +700,7 @@ export function Pos03MediaVortex() {
               center
               transform
               distanceFactor={6.2}
-              zIndexRange={[5, 5]}
+              zIndexRange={[1000, 0]}
               style={{ pointerEvents: 'auto' }}
             >
               <div
@@ -758,36 +759,55 @@ export function Pos03MediaVortex() {
             </Html>
           </group>
 
-          {/* LEFT FLANKING MINIMALIST CATEGORY LABELS */}
-          <Html position={[-7.55, 0.1, 0.4]} center transform={false} style={{ pointerEvents: 'auto' }}>
-            <div className="hidden lg:flex flex-col items-start gap-4 select-none">
+          {/* UNIFIED NEAT LEFT VERTICAL MEDIA DOCK — All Category & YouTube Buttons Aligned for Easy Clicking */}
+          <Html
+            position={[-8.4, 0.05, 1.4]}
+            center
+            transform={false}
+            zIndexRange={[1200, 1200]}
+            style={{ pointerEvents: 'auto' }}
+          >
+            <div
+              className="flex flex-col items-stretch gap-2 rounded-2xl p-2.5 shadow-2xl backdrop-blur-md select-none w-[154px]"
+              style={{
+                background: isDivine
+                  ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.9), rgba(252, 236, 198, 0.84))'
+                  : 'linear-gradient(145deg, rgba(16, 22, 42, 0.9), rgba(10, 14, 28, 0.86))',
+                border: isDivine
+                  ? '1px solid rgba(184, 131, 20, 0.42)'
+                  : '1px solid rgba(92, 238, 255, 0.36)',
+              }}
+            >
               <button
                 type="button"
                 onClick={() => openCategoryDrawer('live')}
-                className="font-display text-[11px] font-bold tracking-[0.22em] uppercase opacity-80 hover:opacity-100 hover:translate-x-1 transition-all"
-                style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                className="rounded-lg px-3 py-1.5 text-left font-display text-[10.5px] font-bold tracking-[0.16em] uppercase transition-all hover:translate-x-0.5"
+                style={{
+                  background: isDivine ? 'rgba(184, 131, 20, 0.1)' : 'rgba(92, 238, 255, 0.09)',
+                  color: isDivine ? '#7A520B' : '#7CEEFF',
+                }}
               >
-                LATEST STREAMS
+                {lang === 'id' ? 'Live Terbaru' : 'Latest Streams'}
               </button>
               <button
                 type="button"
                 onClick={() => openCategoryDrawer('cover')}
-                className="font-display text-[11px] font-bold tracking-[0.22em] uppercase opacity-80 hover:opacity-100 hover:translate-x-1 transition-all"
-                style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                className="rounded-lg px-3 py-1.5 text-left font-display text-[10.5px] font-bold tracking-[0.16em] uppercase transition-all hover:translate-x-0.5"
+                style={{
+                  background: isDivine ? 'rgba(184, 131, 20, 0.1)' : 'rgba(92, 238, 255, 0.09)',
+                  color: isDivine ? '#7A520B' : '#7CEEFF',
+                }}
               >
-                COVER SONGS
+                {lang === 'id' ? 'Cover Lagu' : 'Cover Songs'}
               </button>
-            </div>
-          </Html>
-
-          {/* RIGHT FLANKING MINIMALIST LABELS + MAXIMIZE + GO WATCH YOUTUBE */}
-          <Html position={[7.55, 0.1, 0.4]} center transform={false} style={{ pointerEvents: 'auto' }}>
-            <div className="hidden lg:flex flex-col items-end gap-4 select-none">
               <button
                 type="button"
                 onClick={() => openCategoryDrawer('shorts')}
-                className="font-display text-[11px] font-bold tracking-[0.22em] uppercase opacity-80 hover:opacity-100 hover:-translate-x-1 transition-all"
-                style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                className="rounded-lg px-3 py-1.5 text-left font-display text-[10.5px] font-bold tracking-[0.16em] uppercase transition-all hover:translate-x-0.5"
+                style={{
+                  background: isDivine ? 'rgba(184, 131, 20, 0.1)' : 'rgba(92, 238, 255, 0.09)',
+                  color: isDivine ? '#7A520B' : '#7CEEFF',
+                }}
               >
                 SHORTS
               </button>
@@ -795,46 +815,40 @@ export function Pos03MediaVortex() {
                 id="pos03-toggle-expand-btn"
                 type="button"
                 onClick={() => openCategoryDrawer('all')}
-                className="inline-flex items-center gap-1.5 font-display text-[11px] font-bold tracking-[0.22em] uppercase opacity-85 hover:opacity-100 hover:-translate-x-1 transition-all"
-                style={{ color: isDivine ? '#8F6210' : '#5CEEFF' }}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-left font-display text-[10.5px] font-bold tracking-[0.16em] uppercase transition-all hover:translate-x-0.5"
+                style={{
+                  background: isDivine ? 'rgba(184, 131, 20, 0.18)' : 'rgba(92, 238, 255, 0.16)',
+                  color: isDivine ? '#5C3B06' : '#E0F7FF',
+                }}
               >
-                <Maximize2 className="h-3.5 w-3.5" />
-                <span>{lang === 'id' ? `SEMUA (${allVideos.length})` : `ALL (${allVideos.length})`}</span>
+                <Maximize2 className="h-3 w-3 shrink-0" />
+                <span>{lang === 'id' ? `Semua (${allVideos.length})` : `All (${allVideos.length})`}</span>
               </button>
 
-              {/* Icon-Only YouTube "Go Watch" Button */}
-              <div className="group relative pt-1">
-                <a
-                  id="pos03-go-watch-youtube-btn"
-                  href="https://www.youtube.com/@nephthyaanya"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Go Watch — Nephthya Anya YouTube Channel"
-                  className="editorial-cta p-2.5"
-                >
-                  <Youtube className="anim-youtube h-5 w-5 text-[#EF4444]" />
-                </a>
-                <div
-                  role="tooltip"
-                  className="pointer-events-none absolute right-0 top-full mt-2 w-56 rounded-xl px-3.5 py-2.5 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-40 shadow-2xl backdrop-blur-md text-left"
-                  style={{
-                    background: isDivine
-                      ? 'linear-gradient(145deg, rgba(255, 250, 236, 0.97), rgba(252, 236, 198, 0.95))'
-                      : 'linear-gradient(145deg, rgba(16, 20, 38, 0.97), rgba(10, 12, 24, 0.95))',
-                    border: '1px solid rgba(239, 68, 68, 0.45)',
-                    color: isDivine ? '#2A1C13' : '#F8FAFF',
-                  }}
-                >
-                  <p className="font-display text-[10px] font-extrabold tracking-[0.2em] uppercase text-[#EF4444]">
-                    GO WATCH · YOUTUBE
-                  </p>
-                  <p className="mt-1 text-[11px] leading-relaxed opacity-90">
-                    {lang === 'id'
-                      ? 'Tonton langsung livestream, cover, & shorts terbaru di channel Nephthya Anya!'
-                      : 'Watch live streams, song covers, and shorts directly on YouTube!'}
-                  </p>
-                </div>
-              </div>
+              <div
+                className="h-px w-full my-0.5"
+                style={{
+                  background: isDivine ? 'rgba(184, 131, 20, 0.28)' : 'rgba(92, 238, 255, 0.24)',
+                }}
+              />
+
+              {/* Go Watch YouTube Button */}
+              <a
+                id="pos03-go-watch-youtube-btn"
+                href="https://www.youtube.com/@nephthyaanya"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Go Watch — Nephthya Anya YouTube Channel"
+                className="inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 font-display text-[10.5px] font-extrabold tracking-[0.16em] uppercase transition-transform hover:scale-[1.03]"
+                style={{
+                  background: 'rgba(239, 68, 68, 0.15)',
+                  border: '1px solid rgba(239, 68, 68, 0.45)',
+                  color: isDivine ? '#B91C1C' : '#FCA5A5',
+                }}
+              >
+                <Youtube className="anim-youtube h-4 w-4 text-[#EF4444] shrink-0" />
+                <span>YouTube</span>
+              </a>
             </div>
           </Html>
         </>
