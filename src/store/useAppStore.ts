@@ -127,6 +127,7 @@ interface AppState {
   videoFilter: VideoCategory
   lightboxItem: LightboxPayload | null
   isPortfolioOpen: boolean
+  pos07SkyView: null | 'danger_zone' | 'rayder_showcase'
   selectedLoreId: string
   flippedCostumes: Record<string, boolean>
   toastMessage: string | null
@@ -155,6 +156,7 @@ interface AppState {
   setVideoFilter: (filter: VideoCategory) => void
   setLightboxItem: (item: LightboxPayload | null) => void
   setPortfolioOpen: (open: boolean) => void
+  setPos07SkyView: (view: null | 'danger_zone' | 'rayder_showcase') => void
   setSelectedLoreId: (id: string) => void
   toggleCostumeFlip: (costumeId: string) => void
   showToast: (message: string) => void
@@ -203,6 +205,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   videoFilter: 'all',
   lightboxItem: null,
   isPortfolioOpen: false,
+  pos07SkyView: null,
   selectedLoreId: 'divine-origin',
   flippedCostumes: {},
   toastMessage: null,
@@ -217,7 +220,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     archive: null,
   },
 
-  setPhase: (phase) => set({ phase }),
+  setPhase: (phase) => set({ phase, pos07SkyView: null }),
   returnToDashboardPortal: () => {
     const st = get()
     if (typeof window !== 'undefined') {
@@ -228,6 +231,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       hoveredDashboardRealm: null,
       isInsidePos04: false,
       pos04ChamberBlend: 0,
+      pos07SkyView: null,
       activeVideo: null,
       lightboxItem: null,
       transitionProgress: 0,
@@ -248,6 +252,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       currentPos: state.realmLastPos[realm],
       isInsidePos04: false,
       pos04ChamberBlend: 0,
+      pos07SkyView: null,
     })),
 
   setTransitionProgress: (transitionProgress) => set({ transitionProgress }),
@@ -275,6 +280,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       currentPos: updatedLastPos[nextRealm],
       isInsidePos04: false,
       pos04ChamberBlend: 0,
+      pos07SkyView: null,
       activeVideo: null,
       lightboxItem: null,
       realmMorphActive: true,
@@ -307,6 +313,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   jumpToPos: (pos) =>
     set((state) => ({
       isInsidePos04: false,
+      pos07SkyView: null,
       activeVideo: null,
       lightboxItem: null,
       jumpRequest: { pos, nonce: (state.jumpRequest?.nonce ?? 0) + 1 },
@@ -348,6 +355,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setVideoFilter: (videoFilter) => set({ videoFilter }),
   setLightboxItem: (lightboxItem) => set({ lightboxItem }),
   setPortfolioOpen: (isPortfolioOpen) => set({ isPortfolioOpen }),
+  setPos07SkyView: (pos07SkyView) => set({ pos07SkyView, lightboxItem: null }),
   setSelectedLoreId: (selectedLoreId) => set({ selectedLoreId }),
 
   toggleCostumeFlip: (costumeId) =>

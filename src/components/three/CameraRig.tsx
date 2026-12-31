@@ -32,6 +32,7 @@ export function CameraRig() {
   const activeVideo = useAppStore((s) => s.activeVideo)
   const lightboxItem = useAppStore((s) => s.lightboxItem)
   const isPortfolioOpen = useAppStore((s) => s.isPortfolioOpen)
+  const pos07SkyView = useAppStore((s) => s.pos07SkyView)
   const setScrollTelemetry = useAppStore((s) => s.setScrollTelemetry)
   const setPos04ChamberBlend = useAppStore((s) => s.setPos04ChamberBlend)
 
@@ -39,10 +40,11 @@ export function CameraRig() {
   const rawProgressRef = useRef(0)
   const smoothProgressRef = useRef(0)
   const chamberBlendRef = useRef({ value: 0 })
+  const skyRocketBlendRef = useRef({ value: 0 })
   const prevRealmRef = useRef(activeRealm)
   const snapNextFrameRef = useRef(false)
 
-  // ±90° / 360° Manual drag-only yaw state (active at Pos 02 Concave Hall & Pos 04 Interior)
+  // ±90° / 360° Manual drag-only yaw state (active at Pos 02 Concave Hall, Pos 04 Interior & Pos 07 Danger Zone)
   const freeYawRef = useRef(0)
   const targetFreeYawRef = useRef(0)
   const isDraggingLookRef = useRef(false)
@@ -66,16 +68,23 @@ export function CameraRig() {
     }
   }, [camera, size.width, size.height])
 
-  // Manual drag & slide listeners for Pos 02 (±90°) and Pos 04 Interior (360°)
+  // Manual drag & slide listeners for Pos 02 (±90°), Pos 04 Interior (360°), and Pos 07 Danger Zone (±45°)
   useEffect(() => {
     if (phase !== 'SPATIAL_TOUR') return
 
     const applyDragDelta = (dx: number) => {
       const st = useAppStore.getState()
-      if (st.currentPos !== 2 && !st.isInsidePos04) return
+      const inDangerSky = st.pos07SkyView === 'danger_zone'
+      if (st.currentPos !== 2 && !st.isInsidePos04 && !inDangerSky) return
       const sens = st.lookSensitivity
       if (st.isInsidePos04) {
         targetFreeYawRef.current += dx * 0.0036 * sens
+      } else if (inDangerSky) {
+        targetFreeYawRef.current = THREE.MathUtils.clamp(
+          targetFreeYawRef.current + dx * 0.0028 * sens,
+          -0.72,
+          0.72
+        )
       } else {
         targetFreeYawRef.current = THREE.MathUtils.clamp(
           targetFreeYawRef.current + dx * 0.0032 * sens,
@@ -165,7 +174,8 @@ export function CameraRig() {
     }
 
     lenis.on('scroll', ({ progress }: { progress: number }) => {
-      if (useAppStore.getState().isInsidePos04) return
+      const st = useAppStore.getState()
+      if (st.isInsidePos04 || st.pos07SkyView !== null) return
       rawProgressRef.current = ((progress % 1) + 1) % 1
       ScrollTrigger.update()
     })
@@ -191,16 +201,22 @@ export function CameraRig() {
     }
   }, [phase])
 
-  // Pause/resume Lenis when modals or Pos 04 interior chamber are active
+  // Pause/resume Lenis when modals, Pos 04 interior chamber, or Pos 07 sky realms are active
   useEffect(() => {
     const lenis = lenisRef.current
     if (!lenis) return
-    if (isInsidePos04 || activeVideo !== null || lightboxItem !== null || isPortfolioOpen) {
+    if (
+      isInsidePos04 ||
+      pos07SkyView !== null ||
+      activeVideo !== null ||
+      lightboxItem !== null ||
+      isPortfolioOpen
+    ) {
       lenis.stop()
     } else {
       lenis.start()
     }
-  }, [isInsidePos04, activeVideo, lightboxItem, isPortfolioOpen])
+  }, [isInsidePos04, pos07SkyView, activeVideo, lightboxItem, isPortfolioOpen])
 
   // Smooth zero-jank GSAP camera glide into / out of Pos 04 Chamber (pure ref tween — zero React re-renders per frame)
   useEffect(() => {
@@ -218,6 +234,24 @@ export function CameraRig() {
       tween.kill()
     }
   }, [isInsidePos04, phase, setPos04ChamberBlend])
+
+  // Rocket-launch upward ascent / smooth descent for Pos 07 Sky Realms (Danger Zone & Rayder Showcase)
+  useEffect(() => {
+    if (phase !== 'SPATIAL_TOUR') {
+      skyRocketBlendRef.current.value = 0
+      return
+    }
+    targetFreeYawRef.current = 0
+    const targetVal = pos07SkyView !== null ? 1 : 0
+    const tween = gsap.to(skyRocketBlendRef.current, {
+      value: targetVal,
+      duration: targetVal === 1 ? 1.35 : 1.0,
+      ease: targetVal === 1 ? 'power3.inOut' : 'power2.inOut',
+    })
+    return () => {
+      tween.kill()
+    }
+  }, [pos07SkyView, phase])
 
   // Handle Constellation HUD Quick-Jump & "Skip to Pos 05" / "Continue to Pos 05"
   useEffect(() => {
@@ -246,6 +280,7 @@ export function CameraRig() {
       freeYawRef.current = 0
       targetFreeYawRef.current = 0
       chamberBlendRef.current.value = 0
+      skyRocketBlendRef.current.value = 0
       snapNextFrameRef.current = true
 
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
@@ -288,12 +323,25 @@ export function CameraRig() {
       desiredQuatRef.current.slerp(identityQuat, blend)
     }
 
-    // Full 360° manual drag look inside Pos 04 Chamber; ±90° manual drag look at Pos 02 Concave Hall
+    // Rocket-launch straight upward (+68m) into Pos 07 Sky Realms (Danger Zone Vault / Rayder Showcase)
+    const skyBlend = skyRocketBlendRef.current.value
+    if (skyBlend > 0.0005) {
+      const pos07Anchor = getStationCameraAnchor(activeRealm, 7)
+      const skyTarget = new THREE.Vector3(pos07Anchor.x, pos07Anchor.y + 68, pos07Anchor.z + 2.5)
+      desiredPosRef.current.copy(pos07Anchor).lerp(skyTarget, skyBlend)
+      // Tilt camera slightly upward during mid-launch like a rocket blasting into space, then level out cleanly
+      const launchPitch = Math.sin(skyBlend * Math.PI) * 0.28
+      const skyQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(launchPitch, 0, 0, 'YXZ'))
+      desiredQuatRef.current.slerp(skyQuat, Math.min(1, skyBlend * 1.4))
+    }
+
+    // Full 360° manual drag look inside Pos 04 Chamber; ±90° at Pos 02; ±45° inside Pos 07 Danger Zone Vault
     const isInsideChamber = blend > 0.6
     const isPos02Look = sample.nearestPos === 2 && scrollVel < 0.018
+    const isDangerSkyLook = skyBlend > 0.6 && useAppStore.getState().pos07SkyView === 'danger_zone'
 
-    if (!isInsideChamber && !isPos02Look) {
-      // Smoothly recenter forward as soon as the user exits Pos 04 or scrolls away from Pos 02
+    if (!isInsideChamber && !isPos02Look && !isDangerSkyLook) {
+      // Smoothly recenter forward as soon as the user exits Pos 04, Danger Zone, or scrolls away from Pos 02
       const twoPi = Math.PI * 2
       targetFreeYawRef.current = targetFreeYawRef.current % twoPi
       targetFreeYawRef.current = THREE.MathUtils.damp(targetFreeYawRef.current, 0, 7.5, dt)
@@ -301,7 +349,8 @@ export function CameraRig() {
 
     freeYawRef.current = THREE.MathUtils.damp(freeYawRef.current, targetFreeYawRef.current, 8.8, dt)
 
-    const parallaxScale = sample.nearestPos === 3 || sample.nearestPos === 4 ? 0 : 0.028
+    const parallaxScale =
+      sample.nearestPos === 3 || sample.nearestPos === 4 || skyBlend > 0.1 ? 0 : 0.028
     scratchEulerRef.current.set(
       state.pointer.y * parallaxScale * 0.6,
       freeYawRef.current - state.pointer.x * parallaxScale,

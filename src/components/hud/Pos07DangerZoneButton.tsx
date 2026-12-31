@@ -12,14 +12,16 @@ export function Pos07DangerZoneButton() {
   const phase = useAppStore((s) => s.phase)
   const currentPos = useAppStore((s) => s.currentPos)
   const activeRealm = useAppStore((s) => s.activeRealm)
+  const pos07SkyView = useAppStore((s) => s.pos07SkyView)
+  const setPos07SkyView = useAppStore((s) => s.setPos07SkyView)
   const lang = useAppStore((s) => s.lang)
   const [hovered, setHovered] = useState(false)
 
   useEffect(() => {
     setHovered(false)
-  }, [phase, currentPos, activeRealm])
+  }, [phase, currentPos, activeRealm, pos07SkyView])
 
-  if (phase !== 'SPATIAL_TOUR' || currentPos !== 7) return null
+  if (phase !== 'SPATIAL_TOUR' || currentPos !== 7 || pos07SkyView !== null) return null
 
   const isDivine = activeRealm === 'divine'
 
@@ -32,7 +34,11 @@ export function Pos07DangerZoneButton() {
       <button
         id="pos07-danger-zone-btn"
         type="button"
-        aria-label="Danger Zone Warning"
+        onClick={() => {
+          setHovered(false)
+          setPos07SkyView('danger_zone')
+        }}
+        aria-label="Enter Danger Zone 3D Vault"
         className="group flex h-11 w-11 items-center justify-center rounded-full shadow-xl backdrop-blur-md transition-all duration-300 hover:scale-110"
         style={{
           background: isDivine

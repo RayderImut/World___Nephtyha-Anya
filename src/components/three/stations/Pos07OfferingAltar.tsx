@@ -4,6 +4,7 @@ import { Html } from '@react-three/drei'
 import { ArrowUpRight, Copy, Heart, Moon, Sun, Youtube } from 'lucide-react'
 import * as THREE from 'three'
 import { useAppStore } from '../../../store/useAppStore'
+import { Pos07SkyRealms } from './Pos07SkyRealms'
 import { StationFocusGroup } from './StationFocusGroup'
 
 /**
@@ -13,11 +14,13 @@ import { StationFocusGroup } from './StationFocusGroup'
  * - Monumental Ankh Gate
  * - Trakteer CTA, YouTube Subscribe CTA, 6 Social Portals, Credits, Copy Business Email
  * - Instant Shortcut to Switch Realm (Divine <-> Twilight)
+ * - Rocket Launch Ascent into 3D Danger Zone Vault & Floating 3D Rayder Imut Showcase
  */
 export function Pos07OfferingAltar() {
   const activeRealm = useAppStore((s) => s.activeRealm)
   const lang = useAppStore((s) => s.lang)
   const currentPos = useAppStore((s) => s.currentPos)
+  const pos07SkyView = useAppStore((s) => s.pos07SkyView)
   const archive = useAppStore((s) => s.data.archive)
   const showToast = useAppStore((s) => s.showToast)
   const triggerInstantRealmSwitch = useAppStore((s) => s.triggerInstantRealmSwitch)
@@ -51,6 +54,9 @@ export function Pos07OfferingAltar() {
 
   return (
     <StationFocusGroup index={7}>
+      {/* High-Altitude 3D Sky Realms (y = +68): Danger Zone Vault & Floating Rayder Imut Showcase */}
+      <Pos07SkyRealms />
+
       {/* Monumental Offering Ankh Gate (Right Flank Framing) */}
       <group ref={ankhGateRef} position={[5.2, 0.4, -4.8]} rotation={[0, -0.22, 0]}>
         <mesh position={[0, 2.5, 0]}>
@@ -86,7 +92,7 @@ export function Pos07OfferingAltar() {
       </group>
 
       {/* Borderless Offering Altar, 6 Social Portals, Credits & Realm Switch */}
-      {currentPos === 7 && (
+      {currentPos === 7 && pos07SkyView === null && (
         <Html position={[0, 0.2, 1.1]} center transform={false} style={{ pointerEvents: 'auto' }}>
           <div className="spatial-info-veil w-[90vw] max-w-[980px] select-none space-y-5">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -281,7 +287,7 @@ export function Pos07OfferingAltar() {
                         <button
                           id="pos07-rayder-portfolio-btn"
                           type="button"
-                          onClick={() => useAppStore.getState().setPortfolioOpen(true)}
+                          onClick={() => useAppStore.getState().setPos07SkyView('rayder_showcase')}
                           className="borderless-body text-xs font-semibold hover:underline cursor-pointer"
                         >
                           {cr.name}
