@@ -57,8 +57,8 @@
    BORDERLESS EDITORIAL TYPOGRAPHY (Strict Anti-AI-Slop — Zero Boxes/Borders)
    ============================================================================ */
 .borderless-eyebrow {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 0.68rem;
+  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.28em;
   text-transform: uppercase;
@@ -72,23 +72,30 @@
   text-transform: uppercase;
   color: var(--realm-ink);
   text-shadow: var(--realm-heading-shadow);
-  line-height: 1.12;
+  line-height: 1.15;
 }
 
 .borderless-serif {
   font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  letter-spacing: 0.02em;
   color: var(--realm-ink);
   text-shadow: var(--realm-shadow);
 }
 
 .borderless-body {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 450;
+  letter-spacing: 0.018em;
   color: var(--realm-ink);
   text-shadow: var(--realm-shadow);
-  line-height: 1.65;
+  line-height: 1.72;
+  transition: color 0.25s ease, transform 0.25s ease;
 }
 
 .borderless-muted {
+  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: 0.02em;
   color: var(--realm-muted);
   text-shadow: var(--realm-shadow);
 }
@@ -105,37 +112,39 @@
   opacity: 0.72;
 }
 
-/* Soft tinted readability veil behind floating explanation text ONLY (never behind photos) */
+/* Organic borderless abstract soft-blue mist behind floating explanation text ONLY (never a box, never behind photos) */
 .spatial-info-veil {
-  border-radius: 1.25rem;
-  padding: 1.4rem 1.65rem;
-  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  border-radius: 3rem;
+  padding: 1.5rem 1.85rem;
+  border: none;
+  box-shadow: none;
+  transition: background 0.35s ease;
 }
 
 .spatial-info-veil-compact {
-  border-radius: 0.95rem;
-  padding: 0.85rem 1.15rem;
-  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  border-radius: 2.25rem;
+  padding: 0.95rem 1.3rem;
+  border: none;
+  box-shadow: none;
+  transition: background 0.35s ease;
 }
 
 :root .spatial-info-veil,
 :root .spatial-info-veil-compact,
 :root[data-theme='divine'] .spatial-info-veil,
 :root[data-theme='divine'] .spatial-info-veil-compact {
-  background: linear-gradient(150deg, rgba(255, 251, 242, 0.78), rgba(248, 234, 206, 0.66));
-  border: 1px solid rgba(184, 131, 20, 0.24);
-  box-shadow:
-    0 18px 44px -16px rgba(122, 82, 11, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  background:
+    radial-gradient(ellipse 68% 62% at 24% 34%, rgba(188, 220, 248, 0.76) 0%, rgba(212, 234, 252, 0.44) 52%, transparent 80%),
+    radial-gradient(ellipse 66% 58% at 76% 66%, rgba(168, 210, 246, 0.7) 0%, rgba(224, 240, 254, 0.36) 54%, transparent 82%),
+    radial-gradient(ellipse 58% 54% at 50% 48%, rgba(244, 250, 255, 0.72) 0%, transparent 78%);
 }
 
 :root[data-theme='twilight'] .spatial-info-veil,
 :root[data-theme='twilight'] .spatial-info-veil-compact {
-  background: linear-gradient(150deg, rgba(16, 20, 38, 0.76), rgba(22, 26, 48, 0.65));
-  border: 1px solid rgba(92, 238, 255, 0.22);
-  box-shadow:
-    0 18px 44px -16px rgba(4, 6, 16, 0.55),
-    inset 0 1px 0 rgba(92, 238, 255, 0.2);
+  background:
+    radial-gradient(ellipse 70% 62% at 26% 36%, rgba(36, 78, 142, 0.76) 0%, rgba(20, 44, 90, 0.46) 54%, transparent 82%),
+    radial-gradient(ellipse 66% 58% at 74% 64%, rgba(48, 102, 166, 0.68) 0%, rgba(18, 36, 76, 0.38) 56%, transparent 84%),
+    radial-gradient(ellipse 58% 54% at 50% 50%, rgba(14, 26, 56, 0.7) 0%, transparent 80%);
 }
 
 @layer components {

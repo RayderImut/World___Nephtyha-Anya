@@ -555,13 +555,13 @@ export function Cover360Scene() {
         breathingAmplitude={0.048}
       />
 
-      {/* Surrounding 360° Ring of 20 Large Casual Photos (Sides & Back ONLY — Zero Behind Main Stage) */}
+      {/* Surrounding 360° Ring of 20 Large Casual Photos (Comfortably Spaced — Zero Behind Main Stage) */}
       {ringFrames.map(({ item, angle }) => (
         <Gallery360Frame
           key={item.id}
           item={item}
           angle={angle}
-          radius={12.2}
+          radius={14.2}
           onSelect={handleSelect}
         />
       ))}

@@ -103,7 +103,7 @@ export function Pos05Sundial() {
       {/* Borderless Observatory Schedule Overlay */}
       {currentPos === 5 && (
         <Html position={[0, 0.65, 1.0]} center transform={false} style={{ pointerEvents: 'auto' }}>
-          <div className="w-[90vw] max-w-[920px] select-none space-y-5">
+          <div className="spatial-info-veil w-[90vw] max-w-[940px] select-none space-y-5">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <p className="borderless-eyebrow">
