@@ -403,6 +403,7 @@ export function DashboardPortal3D() {
   const lang = useAppStore((s) => s.lang)
   const hoveredRealm = useAppStore((s) => s.hoveredDashboardRealm)
   const activeRealm = useAppStore((s) => s.activeRealm)
+  const cinemaModeActive = useAppStore((s) => s.cinemaModeActive)
   const setHoveredDashboardRealm = useAppStore((s) => s.setHoveredDashboardRealm)
   const startRealmTransition = useAppStore((s) => s.startRealmTransition)
   const setTransitionProgress = useAppStore((s) => s.setTransitionProgress)
@@ -446,6 +447,7 @@ export function DashboardPortal3D() {
   }
 
   const handleRealmHover = (realm: 'divine' | 'twilight') => {
+    if (useAppStore.getState().cinemaModeActive) return
     if (lockedRealmRef.current !== null) return
     if (useAppStore.getState().hoveredDashboardRealm !== realm) {
       setHoveredDashboardRealm(realm)
@@ -453,12 +455,12 @@ export function DashboardPortal3D() {
   }
 
   const handleRealmSingleClick = (realm: 'divine' | 'twilight') => {
-    if (didDragRef.current) return
+    if (didDragRef.current || useAppStore.getState().cinemaModeActive) return
     setLockedRealm(realm)
   }
 
   const handleRealmDoubleClick = (realm: 'divine' | 'twilight') => {
-    if (didDragRef.current) return
+    if (didDragRef.current || useAppStore.getState().cinemaModeActive) return
     setLockedRealm(null)
     startRealmTransition(realm)
   }
@@ -478,6 +480,7 @@ export function DashboardPortal3D() {
     }
 
     const onPointerDown = (e: PointerEvent) => {
+      if (useAppStore.getState().cinemaModeActive) return
       const target = e.target as HTMLElement | null
       if (target?.closest('button, a, input')) return
       isDraggingRef.current = true
@@ -489,6 +492,7 @@ export function DashboardPortal3D() {
     }
 
     const onPointerMove = (e: PointerEvent) => {
+      if (useAppStore.getState().cinemaModeActive) return
       if (lockedRealmRef.current === null) {
         const ny = e.clientY / Math.max(window.innerHeight, 1)
         if (ny < 0.44) {
@@ -676,6 +680,54 @@ export function DashboardPortal3D() {
       }
     }
   }, [phase, camera, setTransitionProgress, completeRealmTransition])
+
+  // Automated Cinema POV Dashboard Intro:
+  // Regardless of where the user pressed VIDEO POV, always advance into the Dashboard first,
+  // perform 1st click (lock & swap portrait to "after" state + aim at chosen realm),
+  // then perform 2nd click to enter the portal into SPATIAL_TOUR.
+  useEffect(() => {
+    if (phase !== 'DASHBOARD_PORTAL' || !cinemaModeActive) return
+
+    const targetRealm = useAppStore.getState().activeRealm
+    setLockedRealm(null)
+    setHoveredDashboardRealm(null)
+
+    camYRef.current = { y: 2.35, z: 4.2 }
+    yawRef.current = 0
+    targetYawRef.current = 0
+    pitchRef.current = 0
+    targetPitchRef.current = 0
+    camera.position.set(0, 2.35, 4.2)
+    camera.rotation.set(0, 0, 0)
+
+    const approach = gsap.to(camYRef.current, {
+      y: 1.7,
+      z: 0,
+      duration: 0.95,
+      ease: 'power2.out',
+    })
+
+    // 1st click: lock & highlight the chosen realm (swaps portrait before -> after)
+    const lockTimer = window.setTimeout(() => {
+      if (!useAppStore.getState().cinemaModeActive) return
+      setLockedRealm(targetRealm)
+      targetPitchRef.current = targetRealm === 'divine' ? 0.18 : -0.16
+    }, 1150)
+
+    // 2nd click: enter the portal into the chosen realm
+    const enterTimer = window.setTimeout(() => {
+      if (!useAppStore.getState().cinemaModeActive) return
+      setLockedRealm(null)
+      targetPitchRef.current = 0
+      startRealmTransition(targetRealm)
+    }, 2350)
+
+    return () => {
+      approach.kill()
+      window.clearTimeout(lockTimer)
+      window.clearTimeout(enterTimer)
+    }
+  }, [phase, cinemaModeActive, camera, setHoveredDashboardRealm, startRealmTransition])
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05)

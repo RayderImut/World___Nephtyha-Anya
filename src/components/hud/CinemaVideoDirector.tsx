@@ -274,8 +274,8 @@ export function CinemaVideoDirector() {
                 </p>
                 <p className="text-[11px] opacity-80 leading-snug">
                   {lang === 'id'
-                    ? 'Pilih mode, lalu kamera terbang otomatis: Pos 00 → Profil → Kostum (kanan-kiri) → Media (3d) → Galeri 360° (5d) → Pos 05–07 → berhenti di Pos 00.'
-                    : 'Choose realm: Pos 00 → Profile → Costumes (L/R pan) → Media (3s) → Gallery 360° (5s) → Pos 05–07 → stops at Pos 00.'}
+                    ? 'Selalu mulai dari Dashboard → pilih mode (klik 2×) → masuk portal → Pos 00 → Profil → Kostum → Media (3d) → Galeri 360° (5d) → Pos 05–07 → berhenti di Pos 00.'
+                    : 'Always starts at Dashboard → selects realm (2× click) → portal entry → Pos 00 → Profile → Costumes → Media (3s) → Gallery 360° (5s) → Pos 05–07 → stops at Pos 00.'}
                 </p>
               </div>
 

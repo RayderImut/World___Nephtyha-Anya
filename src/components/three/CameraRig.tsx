@@ -324,19 +324,21 @@ export function CameraRig() {
   const cinemaPos04EnteredRef = useRef(false)
   const cinemaPos04ExitedRef = useRef(false)
 
-  // Reset Cinema POV timeline whenever Cinema Mode starts or stops
+  // Reset Cinema POV timeline whenever Cinema Mode starts, stops, or enters SPATIAL_TOUR from Dashboard
   const cinemaModeActive = useAppStore((s) => s.cinemaModeActive)
   useEffect(() => {
-    cinemaTimeRef.current = 0
-    cinemaPos04EnteredRef.current = false
-    cinemaPos04ExitedRef.current = false
-    if (cinemaModeActive) {
-      rawProgressRef.current = 0
-      smoothProgressRef.current = 0
-      targetFreeYawRef.current = 0
-      freeYawRef.current = 0
+    if (!cinemaModeActive || phase === 'SPATIAL_TOUR') {
+      cinemaTimeRef.current = 0
+      cinemaPos04EnteredRef.current = false
+      cinemaPos04ExitedRef.current = false
+      if (cinemaModeActive && phase === 'SPATIAL_TOUR') {
+        rawProgressRef.current = 0
+        smoothProgressRef.current = 0
+        targetFreeYawRef.current = 0
+        freeYawRef.current = 0
+      }
     }
-  }, [cinemaModeActive])
+  }, [cinemaModeActive, phase])
 
   useFrame((state, rawDelta) => {
     if (phase !== 'SPATIAL_TOUR') return

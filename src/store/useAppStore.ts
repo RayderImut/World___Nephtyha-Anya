@@ -410,7 +410,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       },
     })),
 
-  startCinemaMode: (record, realm) =>
+  startCinemaMode: (record, realm) => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo(0, 0)
+    }
     set((state) => {
       const targetRealm =
         realm ??
@@ -420,8 +423,10 @@ export const useAppStore = create<AppState>((set, get) => ({
             ? state.hoveredDashboardRealm ?? state.activeRealm
             : state.activeRealm)
       return {
-        phase: 'SPATIAL_TOUR',
+        phase: 'DASHBOARD_PORTAL',
         activeRealm: targetRealm,
+        hoveredDashboardRealm: null,
+        transitionProgress: 0,
         scrollProgress: 0,
         currentPos: 0,
         realmProgress: { ...state.realmProgress, [targetRealm]: 0 },
@@ -430,12 +435,14 @@ export const useAppStore = create<AppState>((set, get) => ({
         cinemaModeActive: true,
         cinemaRecording: record,
         isInsidePos04: false,
+        pos04ChamberBlend: 0,
         pos07SkyView: null,
         activeVideo: null,
         lightboxItem: null,
         isPortfolioOpen: false,
       }
-    }),
+    })
+  },
 
   stopCinemaMode: () =>
     set({
