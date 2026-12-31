@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Clapperboard, Download, Play, Square, Video } from 'lucide-react'
+import { Clapperboard, Download, Moon, Play, Square, Sun, Video } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 
 /**
  * CinemaVideoDirector:
  * - Sleek bottom-left Video Camera icon button (`#cinema-video-btn`) next to AudioToggle.
- * - Hovering shows a concise interactive tooltip; clicking opens a 2-option Cinema Director menu:
- *   1) Autonomous Cinematic POV Showcase (camera flies itself with sweeping POV angles through the 3D world).
- *   2) Record & Download Video (.webm) using WebGL canvas.captureStream(60) + MediaRecorder.
+ * - Hovering shows a concise interactive tooltip; clicking opens a Cinema Director menu:
+ *   1) Realm selector: Divine (golden + spinning sun) or Twilight (radiant bright blue + swaying moon).
+ *   2) Autonomous Cinematic POV Showcase & Record/Download MP4, each revealing rich detail on hover.
  * - While active, displays a clean top-center REC / STOP pill with live elapsed timer.
  */
 export function CinemaVideoDirector() {
@@ -22,6 +22,7 @@ export function CinemaVideoDirector() {
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [hovered, setHovered] = useState(false)
+  const [hoveredAction, setHoveredAction] = useState<null | 'preview' | 'download'>(null)
   const [selectedRealm, setSelectedRealm] = useState<'divine' | 'twilight'>('divine')
   const [elapsedSec, setElapsedSec] = useState(0)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -287,85 +288,161 @@ export function CinemaVideoDirector() {
                 </p>
               </div>
 
-              {/* Realm Picker: Mode Divine vs Mode Twilight */}
+              {/* Inline keyframes for spinning Divine Sun & swaying Twilight Moon */}
+              <style>{`
+                @keyframes cinemaSunSpin {
+                  from { transform: rotate(0deg); }
+                  to { transform: rotate(360deg); }
+                }
+                @keyframes cinemaMoonSway {
+                  0%, 100% { transform: rotate(-14deg) translateY(0px); }
+                  50% { transform: rotate(14deg) translateY(-1.5px); }
+                }
+              `}</style>
+
+              {/* Realm Picker: Mode Divine (Golden + Spinning Sun) vs Mode Twilight (Radiant Bright Blue + Swaying Moon) */}
               <div className="grid grid-cols-2 gap-2">
                 {(['divine', 'twilight'] as const).map((realm) => {
                   const active = selectedRealm === realm
+                  const isDivineBtn = realm === 'divine'
                   return (
                     <button
                       key={realm}
                       type="button"
                       onClick={() => setSelectedRealm(realm)}
-                      className="rounded-lg py-1.5 text-[10.5px] font-bold tracking-[0.16em] uppercase transition-all"
+                      className="flex items-center justify-center gap-1.5 rounded-lg py-2 text-[10.5px] font-bold tracking-[0.16em] uppercase transition-all duration-300"
                       style={{
                         background: active
-                          ? realm === 'divine'
-                            ? 'linear-gradient(135deg, #F6D365, #D4AF37)'
-                            : 'linear-gradient(135deg, #1E293B, #0F172A)'
+                          ? isDivineBtn
+                            ? 'linear-gradient(135deg, #FFE169 0%, #F6D365 50%, #D4AF37 100%)'
+                            : 'linear-gradient(135deg, #38BDF8 0%, #0EA5E9 52%, #00E5FF 100%)'
                           : isDivine
                             ? 'rgba(184, 131, 20, 0.1)'
                             : 'rgba(255, 255, 255, 0.07)',
                         border: active
-                          ? realm === 'divine'
-                            ? '1px solid #B88314'
-                            : '1px solid #5CEEFF'
-                          : '1px solid transparent',
+                          ? isDivineBtn
+                            ? '1.5px solid #B88314'
+                            : '1.5px solid #E0F9FF'
+                          : '1.5px solid transparent',
+                        boxShadow: active
+                          ? isDivineBtn
+                            ? '0 0 16px rgba(246, 211, 101, 0.72), 0 0 28px rgba(212, 175, 55, 0.42)'
+                            : '0 0 18px rgba(0, 229, 255, 0.9), 0 0 36px rgba(56, 189, 248, 0.62)'
+                          : 'none',
                         color: active
-                          ? realm === 'divine'
+                          ? isDivineBtn
                             ? '#2A1C13'
-                            : '#5CEEFF'
+                            : '#041224'
                           : isDivine
                             ? '#5C4028'
                             : '#CBD6EA',
                       }}
                     >
-                      {realm === 'divine' ? '☀ Divine' : '☽ Twilight'}
+                      {isDivineBtn ? (
+                        <Sun
+                          className="h-3.5 w-3.5 shrink-0"
+                          style={{
+                            animation: active ? 'cinemaSunSpin 7s linear infinite' : 'none',
+                          }}
+                        />
+                      ) : (
+                        <Moon
+                          className="h-3.5 w-3.5 shrink-0"
+                          style={{
+                            animation: active ? 'cinemaMoonSway 2.4s ease-in-out infinite' : 'none',
+                          }}
+                        />
+                      )}
+                      <span>{isDivineBtn ? 'Divine' : 'Twilight'}</span>
                     </button>
                   )
                 })}
               </div>
 
+              {/* Action Buttons (with expandable hover detail card) */}
               <div className="space-y-2 pt-1">
                 <button
                   id="start-cinema-preview-btn"
                   type="button"
+                  onMouseEnter={() => setHoveredAction('preview')}
+                  onMouseLeave={() => setHoveredAction(null)}
                   onClick={() => {
+                    setHoveredAction(null)
                     setMenuOpen(false)
                     startCinemaMode(false, selectedRealm)
                   }}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-[11px] font-bold tracking-[0.14em] uppercase transition-transform hover:scale-[1.02]"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-[11px] font-bold tracking-[0.14em] uppercase transition-all duration-200 hover:scale-[1.02]"
                   style={{
-                    background: isDivine
-                      ? 'linear-gradient(135deg, #D4AF37, #B88314)'
-                      : 'linear-gradient(135deg, #00D4FF, #3B82F6)',
-                    color: isDivine ? '#FFFDF8' : '#050914',
+                    background:
+                      selectedRealm === 'divine'
+                        ? 'linear-gradient(135deg, #E5B946, #B88314)'
+                        : 'linear-gradient(135deg, #00E5FF, #0EA5E9)',
+                    boxShadow:
+                      hoveredAction === 'preview'
+                        ? selectedRealm === 'divine'
+                          ? '0 0 18px rgba(212, 175, 55, 0.65)'
+                          : '0 0 20px rgba(0, 229, 255, 0.72)'
+                        : 'none',
+                    color: selectedRealm === 'divine' ? '#FFFDF8' : '#041224',
                   }}
                 >
                   <Play className="h-3.5 w-3.5 fill-current" />
-                  <span>{lang === 'id' ? 'Mulai POV Otomatis' : 'Start Auto-POV Tour'}</span>
+                  <span>{lang === 'id' ? 'Mulai POV Otomatis' : 'Start Auto-POV'}</span>
                 </button>
 
                 <button
                   id="start-cinema-record-btn"
                   type="button"
+                  onMouseEnter={() => setHoveredAction('download')}
+                  onMouseLeave={() => setHoveredAction(null)}
                   onClick={() => {
+                    setHoveredAction(null)
                     setMenuOpen(false)
                     startCinemaMode(true, selectedRealm)
                   }}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-[11px] font-bold tracking-[0.14em] uppercase transition-transform hover:scale-[1.02]"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-[11px] font-bold tracking-[0.14em] uppercase transition-all duration-200 hover:scale-[1.02]"
                   style={{
                     background: 'rgba(239, 68, 68, 0.16)',
-                    border: '1px solid rgba(239, 68, 68, 0.5)',
+                    border: '1px solid rgba(239, 68, 68, 0.55)',
+                    boxShadow:
+                      hoveredAction === 'download' ? '0 0 18px rgba(239, 68, 68, 0.5)' : 'none',
                     color: isDivine ? '#B91C1C' : '#FCA5A5',
                   }}
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>
                     {lang === 'id'
-                      ? `Unduh Video MP4 (${selectedRealm === 'divine' ? 'Divine' : 'Twilight'})`
-                      : `Download MP4 (${selectedRealm === 'divine' ? 'Divine' : 'Twilight'})`}
+                      ? `Buat & Unduh Video MP4 (${selectedRealm === 'divine' ? 'Divine' : 'Twilight'})`
+                      : `Create & Download MP4 (${selectedRealm === 'divine' ? 'Divine' : 'Twilight'})`}
                   </span>
                 </button>
+
+                {/* Contextual extra info card revealed on hover */}
+                {hoveredAction && (
+                  <div
+                    className="rounded-lg px-3 py-2 text-[10.5px] leading-relaxed transition-all duration-200"
+                    style={{
+                      background: isDivine
+                        ? 'rgba(184, 131, 20, 0.11)'
+                        : 'rgba(0, 229, 255, 0.1)',
+                      border: isDivine
+                        ? '1px solid rgba(184, 131, 20, 0.34)'
+                        : '1px solid rgba(0, 229, 255, 0.35)',
+                    }}
+                  >
+                    {hoveredAction === 'preview' ? (
+                      lang === 'id' ? (
+                        `Menjalankan tur sinematik otomatis Mode ${selectedRealm === 'divine' ? 'Divine' : 'Twilight'} dimulai dari Dashboard → klik ganda portal → Pos 00 sampai Pos 07 → berhenti rapi di Pos 00 tanpa menyimpan file.`
+                      ) : (
+                        `Runs the autonomous ${selectedRealm === 'divine' ? 'Divine' : 'Twilight'} showcase from Dashboard → 2× portal click → Pos 00 through Pos 07 → stops cleanly at Pos 00.`
+                      )
+                    ) : lang === 'id' ? (
+                      `Merekam seluruh perjalanan POV 60 FPS Mode ${selectedRealm === 'divine' ? 'Divine' : 'Twilight'} dari Dashboard hingga selesai di Pos 00, lalu otomatis mengunduh file video (.mp4) ke perangkatmu.`
+                    ) : (
+                      `Records the full 60 FPS ${selectedRealm === 'divine' ? 'Divine' : 'Twilight'} POV tour from Dashboard to Pos 00 and automatically downloads an .mp4 video file.`
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           )}
