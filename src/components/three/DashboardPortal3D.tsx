@@ -12,45 +12,65 @@ import { CharacterDepthPlane } from './CharacterDepthPlane'
 const HALF_PI = Math.PI / 2
 
 interface MeteorSeed {
-  theta: number
-  dist: number
+  startX: number
   startY: number
+  startZ: number
+  vx: number
+  vy: number
+  vz: number
+  quat: THREE.Quaternion
   speed: number
   phase: number
   length: number
-  dir: 1 | -1
   color: string
 }
 
 /**
- * Wide Panoramic 3D Falling Meteor Shower (76 meteors spanning full ±110° left-to-right sky dome)
- * positioned strictly behind the Dashboard portals (dist 36..64 > ARC_RADIUS 22) so images stay 100% clear.
+ * Wide Panoramic 3D Falling Meteor Shower (76 meteors spawning across full ±110° left/right sky
+ * and streaking forward (+Z) & downward (-Y) strictly behind the Dashboard portals so images stay 100% clear).
  */
 function TwilightMeteorShower() {
   const meteorRefs = useRef<Array<THREE.Group | null>>([])
 
-  const meteors = useMemo<MeteorSeed[]>(
-    () =>
-      Array.from({ length: 76 }, (_, i) => {
-        // Golden-ratio distribution across -110°..+110° so left, center, and right ±90° sides are richly filled
-        const u = ((i * 0.61803398875) % 1) * 2 - 1 // [-1, 1]
-        const theta = u * Math.PI * 0.62
-        const dist = 36 + (i % 7) * 4.5
-        const dir: 1 | -1 = i % 5 === 0 ? -1 : 1
-        const palette = ['#FF5CA8', '#6CF2FF', '#C084FC', '#F4F8FF', '#38BDF8']
-        return {
-          theta,
-          dist,
-          startY: 16 + (i % 8) * 3.6,
-          speed: 0.34 + (i % 6) * 0.11,
-          phase: (i * 0.193) % 1.28,
-          length: 4.5 + (i % 5) * 1.65,
-          dir,
-          color: palette[i % palette.length],
-        }
-      }),
-    []
-  )
+  const meteors = useMemo<MeteorSeed[]>(() => {
+    const downAxis = new THREE.Vector3(0, -1, 0)
+    const dirVec = new THREE.Vector3()
+    const palette = ['#FF5CA8', '#6CF2FF', '#C084FC', '#F4F8FF', '#38BDF8']
+
+    return Array.from({ length: 76 }, (_, i) => {
+      // Spread evenly across -110°..+110° so left, center, and right ±90° skies are filled
+      const u = ((i * 0.61803398875) % 1) * 2 - 1 // [-1, 1]
+      const theta = u * Math.PI * 0.62
+      const dist = 54 + (i % 7) * 5.2
+
+      // Spawn high & back along the ±110° dome
+      const startX = Math.sin(theta) * dist
+      const startZ = -Math.cos(theta) * dist - 18
+      const startY = 20 + (i % 8) * 3.5
+
+      // Fall forward (+Z) and downward (-Y) with slight inward sweep from the sides
+      const vx = -Math.sign(startX || 1) * (4 + (i % 4) * 1.5)
+      const vy = -(22 + (i % 5) * 2.5)
+      const vz = 28 + (i % 4) * 3.5
+
+      dirVec.set(vx, vy, vz).normalize()
+      const quat = new THREE.Quaternion().setFromUnitVectors(downAxis, dirVec)
+
+      return {
+        startX,
+        startY,
+        startZ,
+        vx,
+        vy,
+        vz,
+        quat,
+        speed: 0.34 + (i % 6) * 0.1,
+        phase: (i * 0.193) % 1.28,
+        length: 5.0 + (i % 5) * 1.75,
+        color: palette[i % palette.length],
+      }
+    })
+  }, [])
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime()
@@ -64,15 +84,11 @@ function TwilightMeteorShower() {
         continue
       }
       grp.visible = true
-      const travel = cycle * 42
-      // Move tangentially across the sky dome while falling diagonally downward
-      const angularShift = (travel * 0.68 * m.dir) / m.dist
-      const curTheta = m.theta - angularShift
-      const x = Math.sin(curTheta) * m.dist
-      const z = -Math.cos(curTheta) * m.dist
-      const y = m.startY - travel * 0.66
-      grp.position.set(x, y, z)
-      grp.rotation.set(0, -curTheta, -Math.PI * 0.3 * m.dir)
+      grp.position.set(
+        m.startX + m.vx * cycle,
+        m.startY + m.vy * cycle,
+        m.startZ + m.vz * cycle
+      )
       const fadeScale = Math.sin(cycle * Math.PI)
       grp.scale.set(1, Math.max(0.14, fadeScale), 1)
     }
@@ -86,17 +102,18 @@ function TwilightMeteorShower() {
           ref={(el) => {
             meteorRefs.current[idx] = el
           }}
+          quaternion={m.quat}
         >
           <mesh position={[0, -m.length * 0.5, 0]}>
-            <sphereGeometry args={[0.17, 8, 8]} />
+            <sphereGeometry args={[0.18, 8, 8]} />
             <meshBasicMaterial color="#FFFFFF" />
           </mesh>
           <mesh>
-            <cylinderGeometry args={[0.015, 0.115, m.length, 6]} />
+            <cylinderGeometry args={[0.015, 0.12, m.length, 6]} />
             <meshBasicMaterial
               color={m.color}
               transparent
-              opacity={0.88}
+              opacity={0.9}
               depthWrite={false}
               blending={THREE.AdditiveBlending}
             />

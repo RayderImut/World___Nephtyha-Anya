@@ -40,12 +40,13 @@ const SKY_DOME_FRAGMENT = /* glsl */ `
 
 interface GalleryFrameProps {
   item: Gallery360Item
+  slotIdx: number
   angle: number
   radius: number
   onSelect: (item: Gallery360Item) => void
 }
 
-function Gallery360Frame({ item, angle, radius, onSelect }: GalleryFrameProps) {
+function Gallery360Frame({ item, slotIdx, angle, radius, onSelect }: GalleryFrameProps) {
   const [hovered, setHovered] = useState(false)
   const meshRef = useRef<THREE.Group>(null)
   const currentRadiusRef = useRef(radius)
@@ -57,15 +58,17 @@ function Gallery360Frame({ item, angle, radius, onSelect }: GalleryFrameProps) {
 
   const dirX = Math.sin(angle)
   const dirZ = -Math.cos(angle)
-  const baseY = 1.72 + Math.sin(angle * 3) * 0.28
+  // Distinct alternating up-down zigzag elevation around the 360° ring
+  const zigzagOffset = slotIdx % 2 === 0 ? 1.15 : -0.95
+  const baseY = 1.85 + zigzagOffset
 
   useFrame((_, rawDelta) => {
     if (!meshRef.current) return
     const dt = Math.min(rawDelta, 0.05)
 
-    // Smoothly glide closer toward the user & gently enlarge on hover (not overly huge)
-    const targetRadius = hovered ? radius - 1.65 : radius
-    const targetScale = hovered ? 1.16 : 1.0
+    // Smoothly glide closer toward the user & gently enlarge on hover
+    const targetRadius = hovered ? radius - 1.85 : radius
+    const targetScale = hovered ? 1.14 : 1.0
 
     currentRadiusRef.current = THREE.MathUtils.damp(currentRadiusRef.current, targetRadius, 7.5, dt)
     meshRef.current.position.set(
@@ -100,16 +103,16 @@ function Gallery360Frame({ item, angle, radius, onSelect }: GalleryFrameProps) {
     >
       {/* Warm Golden Hairline Frame */}
       <mesh position={[0, 0, -0.02]}>
-        <planeGeometry args={[2.5, 3.1]} />
+        <planeGeometry args={[3.58, 4.44]} />
         <meshBasicMaterial
           color={hovered ? '#FFF0A8' : '#E8C15A'}
           transparent
-          opacity={hovered ? 0.92 : 0.34}
+          opacity={hovered ? 0.94 : 0.38}
           side={THREE.DoubleSide}
         />
       </mesh>
       <mesh>
-        <planeGeometry args={[2.35, 2.95]} />
+        <planeGeometry args={[3.4, 4.25]} />
         <meshBasicMaterial
           map={texture}
           transparent
@@ -841,13 +844,14 @@ export function Cover360Scene() {
         }
       />
 
-      {/* Surrounding 360° Ring of 20 Large Casual Photos (Comfortably Spaced — Zero Behind Main Stage) */}
-      {ringFrames.map(({ item, angle }) => (
+      {/* Surrounding 360° Ring of Large Zigzag Classic Photos (Zero Behind Main Stage) */}
+      {ringFrames.map(({ item, angle }, idx) => (
         <Gallery360Frame
           key={item.id}
           item={item}
+          slotIdx={idx}
           angle={angle}
-          radius={14.2}
+          radius={15.4}
           onSelect={handleSelect}
         />
       ))}
