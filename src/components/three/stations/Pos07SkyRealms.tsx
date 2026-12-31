@@ -715,7 +715,14 @@ function DangerZoneBillboard3D({
         }}
       >
         <planeGeometry args={[dims.width, dims.height]} />
-        <meshBasicMaterial map={texture} toneMapped={false} fog={false} />
+        <meshBasicMaterial
+          map={texture}
+          transparent
+          alphaTest={0.02}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+          fog={false}
+        />
       </mesh>
     </group>
   )
@@ -749,7 +756,7 @@ export function Pos07SkyRealms() {
     []
   )
 
-  const dangerArcRadius = 28.0
+  const dangerArcRadius = 36.0
   const dangerAngles = useMemo(() => {
     const gap = 1.6
     const widths = dangerPhotos.map((p) => billboardWidths[p.id] ?? 8.6)
