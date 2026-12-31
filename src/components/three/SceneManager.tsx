@@ -580,7 +580,9 @@ function PostFX() {
     [isTwilightTour, loopPortalIntensity]
   )
 
-  if (phase === 'PRELOADER' || phase === 'COVER_360') {
+  const isInsidePos04 = useAppStore((s) => s.isInsidePos04)
+
+  if (phase === 'PRELOADER' || phase === 'COVER_360' || isInsidePos04) {
     return null
   }
 
@@ -641,7 +643,7 @@ export function SceneManager() {
         }
       >
         <Canvas
-          dpr={[1, 1.75]}
+          dpr={[1, 2]}
           camera={{ position: [0, 1.7, 0], fov: 52, near: 0.1, far: 900 }}
           gl={{
             antialias: true,

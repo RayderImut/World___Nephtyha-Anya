@@ -1,33 +1,72 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import * as THREE from 'three'
-import { useAppStore } from '../../../store/useAppStore'
+import { resolvePublicPath, useAppStore } from '../../../store/useAppStore'
 import { REALM_ASSETS, resolveTexture } from '../../../utils/AssetRegistry'
 import { CharacterDepthPlane } from '../CharacterDepthPlane'
 import { StationFocusGroup } from './StationFocusGroup'
 
+interface Pos00ModelsManifest {
+  divine: string[]
+  twilight: string[]
+}
+
 /**
  * POS 00 — Welcome Landing
- * Divine  : Sunlit Welcome Courtyard
- * Twilight: Obsidian Welcome Ruins
- * - Borderless identity summary
- * - Large transparent CharacterDepthPlane (pos00_welcome.webp) with cursor floating idle
- * - Surrounding 360° casual photo orbit ring
+ * Divine  : Sunlit Welcome Courtyard (streams 24 Divine Model photos from model.zip)
+ * Twilight: Obsidian Welcome Ruins (streams 15 Twilight Model photos from model.zip)
  */
 export function Pos00Welcome() {
   const activeRealm = useAppStore((s) => s.activeRealm)
   const lang = useAppStore((s) => s.lang)
   const currentPos = useAppStore((s) => s.currentPos)
   const biodata = useAppStore((s) => s.data.biodata)
-  const galleryItems = useAppStore((s) => s.data.gallery360?.items ?? [])
   const setLightboxItem = useAppStore((s) => s.setLightboxItem)
 
+  const [modelsManifest, setModelsManifest] = useState<Pos00ModelsManifest | null>(null)
   const cardRefs = useRef<Array<THREE.Mesh | null>>([])
   const isDivine = activeRealm === 'divine'
   const spec = REALM_ASSETS[activeRealm].pos00_welcome
 
-  const streamItems = useMemo(() => galleryItems, [galleryItems])
+  useEffect(() => {
+    let active = true
+    fetch(resolvePublicPath('data/pos00_models.json'))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: Pos00ModelsManifest | null) => {
+        if (active && d) setModelsManifest(d)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const streamItems = useMemo(() => {
+    const paths = modelsManifest?.[activeRealm] ?? []
+    return paths.map((path, idx) => ({
+      id: `${activeRealm}-model-${idx + 1}`,
+      index: idx + 1,
+      path,
+      title: {
+        en: isDivine ? `Divine Model Showcase #${idx + 1}` : `Twilight Model Showcase #${idx + 1}`,
+        id: isDivine ? `Model Divine #${idx + 1}` : `Model Twilight #${idx + 1}`,
+      },
+      subtitle: {
+        en: isDivine ? 'DIVINE MODEL · POS 00' : 'TWILIGHT MODEL · POS 00',
+        id: isDivine ? 'MODEL DIVINE · POS 00' : 'MODEL TWILIGHT · POS 00',
+      },
+      caption: {
+        en: isDivine
+          ? 'Radiant Divine model portrait featured on Nephthya Anya’s welcome courtyard.'
+          : 'Obsidian Twilight model portrait featured on Nephthya Anya’s welcome ruins.',
+        id: isDivine
+          ? 'Potret model Mode Divine yang menghiasi beranda dunia Nephthya Anya.'
+          : 'Potret model Mode Twilight yang menghiasi beranda dunia Nephthya Anya.',
+      },
+    }))
+  }, [modelsManifest, activeRealm, isDivine])
+
   const streamTextures = useMemo(
     () =>
       streamItems.map((item) =>
@@ -64,7 +103,7 @@ export function Pos00Welcome() {
         />
       </mesh>
 
-      {/* Right-to-Left Moving Photo Stream strictly BEHIND the Right-Side Main Character (z = -3.8 < 0.8) */}
+      {/* Right-to-Left Moving Model Photo Stream strictly BEHIND the Right-Side Main Character (z = -3.8 < 0.8) */}
       <group position={[0, 0.35, -3.8]}>
         {streamItems.map((item, idx) => {
           const spacing = 2.65
@@ -96,8 +135,9 @@ export function Pos00Welcome() {
                 map={streamTextures[idx]}
                 side={THREE.DoubleSide}
                 transparent
-                opacity={0.84}
+                opacity={0.94}
                 toneMapped={false}
+                fog={false}
               />
             </mesh>
           )

@@ -167,7 +167,7 @@ interface AppState {
   setPos07SkyView: (view: null | 'danger_zone' | 'rayder_showcase') => void
   setSelectedLoreId: (id: string) => void
   toggleCostumeFlip: (costumeId: string) => void
-  startCinemaMode: (record: boolean) => void
+  startCinemaMode: (record: boolean, realm?: RealmMode) => void
   stopCinemaMode: () => void
   showToast: (message: string) => void
   clearToast: () => void
@@ -410,17 +410,22 @@ export const useAppStore = create<AppState>((set, get) => ({
       },
     })),
 
-  startCinemaMode: (record) =>
+  startCinemaMode: (record, realm) =>
     set((state) => {
       const targetRealm =
-        state.phase === 'COVER_360'
+        realm ??
+        (state.phase === 'COVER_360'
           ? 'divine'
           : state.phase === 'DASHBOARD_PORTAL'
             ? state.hoveredDashboardRealm ?? state.activeRealm
-            : state.activeRealm
+            : state.activeRealm)
       return {
         phase: 'SPATIAL_TOUR',
         activeRealm: targetRealm,
+        scrollProgress: 0,
+        currentPos: 0,
+        realmProgress: { ...state.realmProgress, [targetRealm]: 0 },
+        realmLastPos: { ...state.realmLastPos, [targetRealm]: 0 },
         autoPlayActive: false,
         cinemaModeActive: true,
         cinemaRecording: record,

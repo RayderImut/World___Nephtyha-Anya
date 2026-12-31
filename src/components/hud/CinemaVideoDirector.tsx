@@ -22,6 +22,7 @@ export function CinemaVideoDirector() {
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [hovered, setHovered] = useState(false)
+  const [selectedRealm, setSelectedRealm] = useState<'divine' | 'twilight'>('divine')
   const [elapsedSec, setElapsedSec] = useState(0)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const recorderRef = useRef<MediaRecorder | null>(null)
@@ -269,13 +270,51 @@ export function CinemaVideoDirector() {
                   style={{ color: isDivine ? '#9A6B12' : '#5CEEFF' }}
                 >
                   <Clapperboard className="h-3.5 w-3.5" />
-                  <span>{lang === 'id' ? 'Sutradara Video 3D' : '3D Cinema Director'}</span>
+                  <span>{lang === 'id' ? 'Sutradara Video POV' : '3D Cinema Director'}</span>
                 </p>
                 <p className="text-[11px] opacity-80 leading-snug">
                   {lang === 'id'
-                    ? 'Kamera akan terbang otomatis membuat sudut POV sinematik dari Pos 00 hingga Pos 07.'
-                    : 'Camera flies autonomously with cinematic POV angles from Pos 00 through Pos 07.'}
+                    ? 'Pilih mode, lalu kamera terbang otomatis: Pos 00 → Profil → Kostum (kanan-kiri) → Media (3d) → Galeri 360° (5d) → Pos 05–07 → berhenti di Pos 00.'
+                    : 'Choose realm: Pos 00 → Profile → Costumes (L/R pan) → Media (3s) → Gallery 360° (5s) → Pos 05–07 → stops at Pos 00.'}
                 </p>
+              </div>
+
+              {/* Realm Picker: Mode Divine vs Mode Twilight */}
+              <div className="grid grid-cols-2 gap-2">
+                {(['divine', 'twilight'] as const).map((realm) => {
+                  const active = selectedRealm === realm
+                  return (
+                    <button
+                      key={realm}
+                      type="button"
+                      onClick={() => setSelectedRealm(realm)}
+                      className="rounded-lg py-1.5 text-[10.5px] font-bold tracking-[0.16em] uppercase transition-all"
+                      style={{
+                        background: active
+                          ? realm === 'divine'
+                            ? 'linear-gradient(135deg, #F6D365, #D4AF37)'
+                            : 'linear-gradient(135deg, #1E293B, #0F172A)'
+                          : isDivine
+                            ? 'rgba(184, 131, 20, 0.1)'
+                            : 'rgba(255, 255, 255, 0.07)',
+                        border: active
+                          ? realm === 'divine'
+                            ? '1px solid #B88314'
+                            : '1px solid #5CEEFF'
+                          : '1px solid transparent',
+                        color: active
+                          ? realm === 'divine'
+                            ? '#2A1C13'
+                            : '#5CEEFF'
+                          : isDivine
+                            ? '#5C4028'
+                            : '#CBD6EA',
+                      }}
+                    >
+                      {realm === 'divine' ? '☀ Divine' : '☽ Twilight'}
+                    </button>
+                  )
+                })}
               </div>
 
               <div className="space-y-2 pt-1">
@@ -284,7 +323,7 @@ export function CinemaVideoDirector() {
                   type="button"
                   onClick={() => {
                     setMenuOpen(false)
-                    startCinemaMode(false)
+                    startCinemaMode(false, selectedRealm)
                   }}
                   className="w-full flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-[11px] font-bold tracking-[0.14em] uppercase transition-transform hover:scale-[1.02]"
                   style={{
@@ -303,7 +342,7 @@ export function CinemaVideoDirector() {
                   type="button"
                   onClick={() => {
                     setMenuOpen(false)
-                    startCinemaMode(true)
+                    startCinemaMode(true, selectedRealm)
                   }}
                   className="w-full flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-[11px] font-bold tracking-[0.14em] uppercase transition-transform hover:scale-[1.02]"
                   style={{

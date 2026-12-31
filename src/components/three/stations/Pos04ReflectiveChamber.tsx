@@ -166,6 +166,7 @@ function PanoramicConcaveRow({ rowIndex, items, realm, poolVersion, onSelect }: 
                 opacity={1}
                 side={THREE.DoubleSide}
                 toneMapped={false}
+                fog={false}
               />
             </mesh>
           </group>
@@ -418,6 +419,7 @@ function RearFallingPhotoWaterfall({ items, realm, poolVersion, onSelect }: Rear
                   opacity={0.94}
                   side={THREE.DoubleSide}
                   toneMapped={false}
+                  fog={false}
                 />
               </mesh>
             </group>

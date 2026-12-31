@@ -170,6 +170,7 @@ export function CharacterDepthPlane({
           opacity={opacity}
           side={THREE.DoubleSide}
           toneMapped={false}
+          fog={false}
         />
       </mesh>
 

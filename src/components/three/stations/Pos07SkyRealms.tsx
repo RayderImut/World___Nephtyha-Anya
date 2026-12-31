@@ -715,7 +715,7 @@ function DangerZoneBillboard3D({
         }}
       >
         <planeGeometry args={[dims.width, dims.height]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
+        <meshBasicMaterial map={texture} toneMapped={false} fog={false} />
       </mesh>
     </group>
   )

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, LogOut } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronUp, LogOut } from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
 
 /**
- * Pos04ChamberHUD — Completely Hidden Bottom Dock while inside Pos 04 Chamber:
- * - Zero visible pill or bar by default so the 100+ gallery stays 100% unobstructed.
- * - Slides smoothly upward only when the cursor moves to the bottom edge of the screen.
+ * Pos04ChamberHUD — Ultra-Clean Bottom-Edge Arrow Toggle while inside Pos 04 Gallery:
+ * - Both the info panel AND the bottom-edge up-arrow button are hidden by default.
+ * - Moving the cursor very close to the bottom browser edge reveals the sleek up-arrow button.
+ * - Clicking the up-arrow button expands the Pos 04 info & navigation bar.
+ * - Moving the cursor away smoothly hides both the info bar and the arrow button again.
+ * - Identical behavior in Mode Divine and Mode Twilight.
  */
 export function Pos04ChamberHUD() {
   const phase = useAppStore((s) => s.phase)
@@ -13,26 +16,32 @@ export function Pos04ChamberHUD() {
   const lang = useAppStore((s) => s.lang)
   const isInsidePos04 = useAppStore((s) => s.isInsidePos04)
   const exitPos04Chamber = useAppStore((s) => s.exitPos04Chamber)
-  const [revealed, setRevealed] = useState(false)
+
+  const [arrowVisible, setArrowVisible] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(false)
 
   useEffect(() => {
     if (phase !== 'SPATIAL_TOUR' || !isInsidePos04) {
-      setRevealed(false)
+      setArrowVisible(false)
+      setInfoOpen(false)
       return
     }
 
     const onPointerMove = (e: PointerEvent) => {
       const distFromBottom = window.innerHeight - e.clientY
-      if (distFromBottom <= 95) {
-        setRevealed(true)
-      } else if (distFromBottom > 180) {
-        setRevealed(false)
+      if (distFromBottom <= 72) {
+        setArrowVisible(true)
+      } else if (distFromBottom > 190) {
+        setArrowVisible(false)
+        setInfoOpen(false)
+      } else if (!infoOpen && distFromBottom > 110) {
+        setArrowVisible(false)
       }
     }
 
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     return () => window.removeEventListener('pointermove', onPointerMove)
-  }, [phase, isInsidePos04])
+  }, [phase, isInsidePos04, infoOpen])
 
   if (phase !== 'SPATIAL_TOUR' || !isInsidePos04) return null
 
@@ -40,17 +49,19 @@ export function Pos04ChamberHUD() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-30 flex flex-col items-center px-6 pb-5 pt-4 select-none transition-all duration-300 ease-out"
-      onMouseEnter={() => setRevealed(true)}
-      onMouseLeave={() => setRevealed(false)}
+      className="fixed inset-x-0 bottom-0 z-30 flex flex-col items-center px-6 pb-1.5 select-none"
       style={{ pointerEvents: 'none' }}
+      onMouseLeave={() => {
+        setArrowVisible(false)
+        setInfoOpen(false)
+      }}
     >
-      {/* Sliding Chamber Info & Controls Dock (100% hidden until cursor approaches bottom edge) */}
+      {/* Hidden Pos 04 Info & Controls Panel (ONLY opens when clicking the bottom-edge arrow button) */}
       <div
-        className={`spatial-info-veil-compact pointer-events-auto flex flex-col items-center gap-2.5 max-w-2xl transition-all duration-300 ease-out ${
-          revealed
-            ? 'translate-y-0 opacity-100'
-            : 'translate-y-[125%] opacity-0 pointer-events-none'
+        className={`spatial-info-veil-compact mb-2 flex flex-col items-center gap-2.5 max-w-2xl transition-all duration-300 ease-out ${
+          infoOpen
+            ? 'pointer-events-auto translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-[125%] opacity-0'
         }`}
       >
         <p className="borderless-eyebrow text-[10px] text-center">
@@ -85,6 +96,39 @@ export function Pos04ChamberHUD() {
           </button>
         </div>
       </div>
+
+      {/* Ultra-Low Bottom-Edge Up-Arrow Button (Reveals on bottom-edge hover, opens info on click) */}
+      <button
+        id="pos04-info-arrow-btn"
+        type="button"
+        onClick={() => setInfoOpen((v) => !v)}
+        onMouseEnter={() => setArrowVisible(true)}
+        aria-label={
+          infoOpen
+            ? lang === 'id'
+              ? 'Sembunyikan informasi Pos 04'
+              : 'Hide Pos 04 info'
+            : lang === 'id'
+              ? 'Tampilkan informasi Pos 04'
+              : 'Show Pos 04 info'
+        }
+        className={`flex h-7 w-12 items-center justify-center rounded-full shadow-xl backdrop-blur-md transition-all duration-300 ease-out hover:scale-110 ${
+          arrowVisible || infoOpen
+            ? 'pointer-events-auto translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-10 opacity-0'
+        }`}
+        style={{
+          background: isDivine
+            ? 'linear-gradient(135deg, rgba(255, 250, 236, 0.92), rgba(248, 228, 182, 0.9))'
+            : 'linear-gradient(135deg, rgba(16, 22, 42, 0.92), rgba(10, 14, 28, 0.9))',
+          border: isDivine
+            ? '1px solid rgba(184, 131, 20, 0.55)'
+            : '1px solid rgba(92, 238, 255, 0.55)',
+          color: isDivine ? '#7A4A03' : '#5CEEFF',
+        }}
+      >
+        {infoOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+      </button>
     </div>
   )
 }

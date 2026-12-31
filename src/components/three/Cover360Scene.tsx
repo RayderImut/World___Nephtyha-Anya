@@ -113,9 +113,10 @@ function Gallery360Frame({ item, angle, radius, onSelect }: GalleryFrameProps) {
         <meshBasicMaterial
           map={texture}
           transparent
-          opacity={hovered ? 1.0 : 0.9}
+          opacity={1}
           side={THREE.DoubleSide}
           toneMapped={false}
+          fog={false}
         />
       </mesh>
     </group>
@@ -809,15 +810,15 @@ export function Cover360Scene() {
         </div>
       </Html>
 
-      {/* Right Side of Front Floating Block: Grand 16:9 Transparent Main Cover Character (Larger than Info Panel, Safe Gap) */}
+      {/* Right Side of Front Floating Block: Grand 16:9 Transparent Main Cover Character (~1.25x Larger than Info Panel, Safe Gap) */}
       <CharacterDepthPlane
         assetPath={SHARED_ASSETS.cover_main.path}
         realm="divine"
         title={SHARED_ASSETS.cover_main.title}
         subtitle={SHARED_ASSETS.cover_main.subtitle}
-        width={9.4}
-        height={5.29}
-        position={[4.25, 2.05, -9.2]}
+        width={10.8}
+        height={6.08}
+        position={[4.55, 2.05, -9.1]}
         rotation={[0, -0.06, 0]}
         parallaxStrength={0.14}
         breathingAmplitude={0.048}

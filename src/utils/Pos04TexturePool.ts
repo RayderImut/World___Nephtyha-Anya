@@ -15,6 +15,7 @@ import { getFallbackTexture } from './FallbackTexture'
 class Pos04TexturePoolManager {
   private activeRealm: RealmMode | null = null
   private pool = new Map<string, THREE.Texture>()
+  private pathCache = new Map<string, THREE.Texture>()
   private queue: Array<{ key: string; item: Pos04SlotItem; realm: RealmMode }> = []
   private batchTimer: number | null = null
   private listeners = new Set<() => void>()
@@ -62,12 +63,17 @@ class Pos04TexturePoolManager {
         const clean = normalizeAssetPath(side.path)
 
         if (hasRealAsset(clean)) {
-          const tex = this.loader.load(resolvePublicPath(clean))
-          tex.colorSpace = THREE.SRGBColorSpace
-          tex.generateMipmaps = false
-          tex.minFilter = THREE.LinearFilter
-          tex.magFilter = THREE.LinearFilter
-          tex.anisotropy = 4
+          // Reuse already-loaded sharp GPU texture when multiple slots share the same real file
+          let tex = this.pathCache.get(clean)
+          if (!tex) {
+            tex = this.loader.load(resolvePublicPath(clean))
+            tex.colorSpace = THREE.SRGBColorSpace
+            tex.generateMipmaps = true
+            tex.minFilter = THREE.LinearMipmapLinearFilter
+            tex.magFilter = THREE.LinearFilter
+            tex.anisotropy = 16
+            this.pathCache.set(clean, tex)
+          }
           this.pool.set(job.key, tex)
         } else {
           // Crisp 512x288 HD CanvasTexture for moving gallery cards (full 2K opens in LightboxModal)
@@ -109,15 +115,11 @@ class Pos04TexturePoolManager {
     }
     this.queue = []
 
-    this.pool.forEach((tex, key) => {
-      // Only dispose textures owned directly by this pool (real loaded files);
-      // fallback textures are lightweight and managed safely
-      const isFallback = tex instanceof THREE.CanvasTexture
-      if (!isFallback) {
-        tex.dispose()
-      }
-      this.pool.delete(key)
+    this.pathCache.forEach((tex) => {
+      tex.dispose()
     })
+    this.pathCache.clear()
+    this.pool.clear()
     this.activeRealm = null
   }
 }

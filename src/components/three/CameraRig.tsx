@@ -320,14 +320,109 @@ export function CameraRig() {
     }
   }, [activeRealm])
 
+  const cinemaTimeRef = useRef(0)
+  const cinemaPos04EnteredRef = useRef(false)
+  const cinemaPos04ExitedRef = useRef(false)
+
+  // Reset Cinema POV timeline whenever Cinema Mode starts or stops
+  const cinemaModeActive = useAppStore((s) => s.cinemaModeActive)
+  useEffect(() => {
+    cinemaTimeRef.current = 0
+    cinemaPos04EnteredRef.current = false
+    cinemaPos04ExitedRef.current = false
+    if (cinemaModeActive) {
+      rawProgressRef.current = 0
+      smoothProgressRef.current = 0
+      targetFreeYawRef.current = 0
+      freeYawRef.current = 0
+    }
+  }, [cinemaModeActive])
+
   useFrame((state, rawDelta) => {
     if (phase !== 'SPATIAL_TOUR') return
     const dt = Math.min(rawDelta, 0.05)
-    const cinemaActive = useAppStore.getState().cinemaModeActive
+    const st = useAppStore.getState()
+    const cinemaActive = st.cinemaModeActive
+    let cinemaYawOverride = 0
 
     if (cinemaActive) {
-      // Autonomous Cinematic POV flight: silky 36-second sweeping showcase through all 8 stations
-      rawProgressRef.current = (rawProgressRef.current + dt / 36) % 1
+      cinemaTimeRef.current += dt
+      const t = cinemaTimeRef.current
+
+      // Smooth cubic easing helper
+      const easeInOut = (u: number) => {
+        const c = THREE.MathUtils.clamp(u, 0, 1)
+        return c * c * (3 - 2 * c)
+      }
+
+      // Precision One-Shot Choreography (44.0s total, stops cleanly at Pos 00 — NO looping!):
+      //  0.0 -  3.5s : Pos 00 (Beranda) — pan right & left clearly
+      //  3.5 -  5.5s : Glide Pos 00 -> Pos 01 (1/8)
+      //  5.5 -  8.0s : Pos 01 (Profil) — hold clearly
+      //  8.0 - 10.0s : Glide Pos 01 -> Pos 02 (2/8)
+      // 10.0 - 15.5s : Pos 02 (Lore & Kostum) — pan right -> left -> center (±44°) to reveal all 5 costumes
+      // 15.5 - 17.5s : Glide Pos 02 -> Pos 03 (3/8)
+      // 17.5 - 20.5s : Pos 03 (Media Vortex) — hold steady for 3 full seconds
+      // 20.5 - 22.5s : Glide Pos 03 -> Pos 04 (4/8)
+      // 22.5 - 29.0s : Enter Pos 04 Gallery Room -> rotate 360° slowly for 5 full seconds (23.5–28.5s) -> exit
+      // 29.0 - 31.5s : Glide Pos 04 -> Pos 05 (5/8) & view Jadwal
+      // 31.5 - 35.0s : Glide Pos 05 -> Pos 06 (6/8) & view Tagar & Aturan
+      // 35.0 - 38.5s : Glide Pos 06 -> Pos 07 (7/8) & view Dukungan
+      // 38.5 - 42.5s : Glide Pos 07 -> Pos 00 (1.0 -> 0.0) & STOP cleanly!
+      if (t < 3.5) {
+        rawProgressRef.current = 0
+        cinemaYawOverride = Math.sin((t / 3.5) * Math.PI * 2) * 0.24
+      } else if (t < 5.5) {
+        rawProgressRef.current = THREE.MathUtils.lerp(0, 1 / 8, easeInOut((t - 3.5) / 2.0))
+      } else if (t < 8.0) {
+        rawProgressRef.current = 1 / 8
+      } else if (t < 10.0) {
+        rawProgressRef.current = THREE.MathUtils.lerp(1 / 8, 2 / 8, easeInOut((t - 8.0) / 2.0))
+      } else if (t < 15.5) {
+        rawProgressRef.current = 2 / 8
+        // Pan right -> left -> center so all 5 costumes are showcased clearly
+        cinemaYawOverride = Math.sin(((t - 10.0) / 5.5) * Math.PI * 2) * 0.78
+      } else if (t < 17.5) {
+        rawProgressRef.current = THREE.MathUtils.lerp(2 / 8, 3 / 8, easeInOut((t - 15.5) / 2.0))
+      } else if (t < 20.5) {
+        // Hold steady at Pos 03 Media for 3 full seconds
+        rawProgressRef.current = 3 / 8
+      } else if (t < 22.5) {
+        rawProgressRef.current = THREE.MathUtils.lerp(3 / 8, 4 / 8, easeInOut((t - 20.5) / 2.0))
+      } else if (t < 29.5) {
+        rawProgressRef.current = 4 / 8
+        if (!cinemaPos04EnteredRef.current) {
+          cinemaPos04EnteredRef.current = true
+          st.enterPos04Chamber()
+        }
+        // Slow, silky 360° full rotation inside Pos 04 Gallery for 5 full seconds (23.5s -> 28.5s)
+        if (t >= 23.5 && t <= 28.5) {
+          const rotU = (t - 23.5) / 5.0
+          cinemaYawOverride = easeInOut(rotU) * Math.PI * 2
+        } else if (t > 28.5 && !cinemaPos04ExitedRef.current) {
+          cinemaPos04ExitedRef.current = true
+          st.exitPos04Chamber(false)
+        }
+      } else if (t < 31.5) {
+        rawProgressRef.current = THREE.MathUtils.lerp(4 / 8, 5 / 8, easeInOut((t - 29.5) / 2.0))
+      } else if (t < 33.2) {
+        rawProgressRef.current = 5 / 8
+      } else if (t < 35.2) {
+        rawProgressRef.current = THREE.MathUtils.lerp(5 / 8, 6 / 8, easeInOut((t - 33.2) / 2.0))
+      } else if (t < 36.8) {
+        rawProgressRef.current = 6 / 8
+      } else if (t < 38.8) {
+        rawProgressRef.current = THREE.MathUtils.lerp(6 / 8, 7 / 8, easeInOut((t - 36.8) / 2.0))
+      } else if (t < 40.5) {
+        rawProgressRef.current = 7 / 8
+      } else if (t < 43.2) {
+        rawProgressRef.current = THREE.MathUtils.lerp(7 / 8, 0.9995, easeInOut((t - 40.5) / 2.7))
+      } else {
+        // Land back cleanly at Pos 00 and STOP (never loops!)
+        rawProgressRef.current = 0
+        smoothProgressRef.current = 0
+        st.stopCinemaMode()
+      }
     }
 
     // Circular shortest-path damping for smooth infinite looping
@@ -383,16 +478,7 @@ export function CameraRig() {
     freeYawRef.current = THREE.MathUtils.damp(freeYawRef.current, targetFreeYawRef.current, 8.8, dt)
 
     if (cinemaActive) {
-      // Sweeping Cinematic Director POV: gentle orbital lateral dolly + vertical crane + filmic yaw/pitch/roll
-      const t = state.clock.getElapsedTime()
-      desiredPosRef.current.x += Math.sin(t * 0.48) * 1.85
-      desiredPosRef.current.y += Math.sin(t * 0.36 + 0.8) * 0.72 + 0.22
-      desiredPosRef.current.z += Math.cos(t * 0.42) * 0.85
-
-      const cinemaYaw = Math.sin(t * 0.48) * 0.14
-      const cinemaPitch = Math.sin(t * 0.36 + 0.8) * 0.045 - 0.015
-      const cinemaRoll = Math.sin(t * 0.48) * 0.018
-      scratchEulerRef.current.set(cinemaPitch, cinemaYaw, cinemaRoll, 'YXZ')
+      scratchEulerRef.current.set(0, cinemaYawOverride, 0, 'YXZ')
       offsetQuatRef.current.setFromEuler(scratchEulerRef.current)
       desiredQuatRef.current.multiply(offsetQuatRef.current)
     } else {
@@ -417,7 +503,7 @@ export function CameraRig() {
       camera.position.copy(desiredPosRef.current)
       camera.quaternion.slerp(desiredQuatRef.current, 1 - Math.exp(-14 * dt))
     } else {
-      const factor = 1 - Math.exp(-(cinemaActive ? 4.2 : 7.8) * dt)
+      const factor = 1 - Math.exp(-(cinemaActive ? 5.2 : 7.8) * dt)
       camera.position.lerp(desiredPosRef.current, factor)
       camera.quaternion.slerp(desiredQuatRef.current, factor)
     }
