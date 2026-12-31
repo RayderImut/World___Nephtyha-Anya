@@ -275,16 +275,25 @@ interface RearWaterfallProps {
  *   Hover Slow-Mo, and click-to-Lightbox 2K.
  */
 function RearFallingPhotoWaterfall({ items, realm, poolVersion, onSelect }: RearWaterfallProps) {
-  const COL_COUNT = 7
-  const CARDS_PER_COL = 5
-  const Y_MIN = -11.5
-  const Y_MAX = 18.5
+  const COL_COUNT = 15
+  const CARDS_PER_COL = 4
+  const Y_MIN = -12.5
+  const Y_MAX = 19.5
   const Y_SPAN = Y_MAX - Y_MIN
-  const REAR_RADIUS = 29.0
+  const BASE_REAR_RADIUS = 31.0
 
   const [hoveredCol, setHoveredCol] = useState<number | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
-  const colOffsetsRef = useRef<number[]>(Array.from({ length: COL_COUNT }, (_, c) => (c * 0.17) % 1))
+
+  // Deterministic pseudo-random helper so layout is organic & varied without jitter on re-render
+  const hash01 = (n: number) => {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123
+    return s - Math.floor(s)
+  }
+
+  const colOffsetsRef = useRef<number[]>(
+    Array.from({ length: COL_COUNT }, (_, c) => hash01(c * 13 + 7))
+  )
   const cardRefs = useRef<Array<THREE.Group | null>>([])
   const matRefs = useRef<Array<THREE.MeshBasicMaterial | null>>([])
 
@@ -295,7 +304,7 @@ function RearFallingPhotoWaterfall({ items, realm, poolVersion, onSelect }: Rear
         realm,
         variant: 'pos04',
         title: realm === 'divine' ? 'Falling Lotus Memories' : 'Falling Eclipse Memories',
-        subtitle: 'POS 04 · 360° REAR CASCADE',
+        subtitle: 'POS 04 · 360° REAR WATERFALL',
         assetPath: `/public/assets/${realm}/pos04_gallery/`,
         width: 384,
         height: 216,
@@ -307,15 +316,23 @@ function RearFallingPhotoWaterfall({ items, realm, poolVersion, onSelect }: Rear
   const columns = useMemo(() => {
     const safeItems = items.length > 0 ? items : []
     return Array.from({ length: COL_COUNT }, (_, colIdx) => {
-      // Rear arc spanning 122°..238° (centered at 180° / +Z directly behind the camera)
+      // 15 columns spanning right-to-left across rear concave arc (104°..256°, centered at 180° behind camera)
       const ratio = COL_COUNT > 1 ? colIdx / (COL_COUNT - 1) : 0.5
-      const angle = (122 + ratio * 116) * (Math.PI / 180)
-      const speed = 0.044 + (colIdx % 3) * 0.011
+      const angleJitter = (hash01(colIdx * 19 + 3) - 0.5) * 0.035
+      const angle = (104 + ratio * 152) * (Math.PI / 180) + angleJitter
+      // Varied natural depth & soothing water-like falling speed per column
+      const radius = BASE_REAR_RADIUS + (hash01(colIdx * 23 + 11) - 0.5) * 5.2
+      const speed = 0.034 + hash01(colIdx * 31 + 5) * 0.028
+
       const cards = Array.from({ length: CARDS_PER_COL }, (_, slot) => {
-        const item = safeItems[(colIdx * CARDS_PER_COL + slot) % Math.max(safeItems.length, 1)]
-        return { slot, item, flatIdx: colIdx * CARDS_PER_COL + slot }
+        const flatIdx = colIdx * CARDS_PER_COL + slot
+        const item = safeItems[flatIdx % Math.max(safeItems.length, 1)]
+        // Randomize vertical gap between photos within each column so they fall naturally like water
+        const gapJitter = (hash01(flatIdx * 41 + 17) - 0.5) * 0.14
+        const baseT = (slot / CARDS_PER_COL + gapJitter + 1) % 1
+        return { slot, item, flatIdx, baseT }
       })
-      return { colIdx, angle, speed, cards }
+      return { colIdx, angle, radius, speed, cards }
     })
   }, [items])
 
@@ -327,8 +344,8 @@ function RearFallingPhotoWaterfall({ items, realm, poolVersion, onSelect }: Rear
       const speedScale = hoveredCol === c ? 0.16 : 1.0
       colOffsetsRef.current[c] = (colOffsetsRef.current[c] + dt * col.speed * speedScale) % 1
 
-      const x = Math.sin(col.angle) * REAR_RADIUS
-      const z = -Math.cos(col.angle) * REAR_RADIUS
+      const x = Math.sin(col.angle) * col.radius
+      const z = -Math.cos(col.angle) * col.radius
 
       for (let s = 0; s < col.cards.length; s++) {
         const card = col.cards[s]
@@ -336,20 +353,20 @@ function RearFallingPhotoWaterfall({ items, realm, poolVersion, onSelect }: Rear
         const mat = matRefs.current[card.flatIdx]
         if (!grp) continue
 
-        const fallT = (s / CARDS_PER_COL + colOffsetsRef.current[c]) % 1
+        const fallT = (card.baseT + colOffsetsRef.current[c]) % 1
         const y = Y_MAX - fallT * Y_SPAN
 
         grp.position.set(x, y, z)
         grp.rotation.set(0, -col.angle, 0)
 
         const isCardHovered = card.item && hoveredId === card.item.id
-        const targetScale = isCardHovered ? 1.12 : 1.0
+        const targetScale = isCardHovered ? 1.15 : 1.0
         grp.scale.setScalar(THREE.MathUtils.damp(grp.scale.x, targetScale, 8, dt))
 
         if (mat) {
           const edgeFade =
-            THREE.MathUtils.smoothstep(fallT, 0.0, 0.12) *
-            THREE.MathUtils.smoothstep(1.0 - fallT, 0.0, 0.12)
+            THREE.MathUtils.smoothstep(fallT, 0.0, 0.11) *
+            THREE.MathUtils.smoothstep(1.0 - fallT, 0.0, 0.11)
           mat.opacity = edgeFade * (isCardHovered ? 1.0 : 0.94)
         }
       }
@@ -390,7 +407,7 @@ function RearFallingPhotoWaterfall({ items, realm, poolVersion, onSelect }: Rear
               }}
             >
               <mesh>
-                <planeGeometry args={[5.4, 3.15]} />
+                <planeGeometry args={[4.3, 2.5]} />
                 <meshBasicMaterial
                   ref={(el) => {
                     matRefs.current[card.flatIdx] = el
