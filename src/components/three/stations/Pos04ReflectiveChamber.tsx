@@ -261,6 +261,155 @@ function OverheadConveyorCard({
   )
 }
 
+interface RearWaterfallProps {
+  items: Pos04SlotItem[]
+  realm: RealmMode
+  poolVersion: number
+  onSelect: (item: Pos04SlotItem) => void
+}
+
+/**
+ * Rear 180° Cascading Photo Waterfall (behind the visitor when rotating 360° inside Pos 04):
+ * - 7 vertical columns arranged on a spacious rear concave arc facing inward toward the camera.
+ * - Photos continuously drift downward from top (+12.5) to bottom (-7.5) with soft edge fade,
+ *   Hover Slow-Mo, and click-to-Lightbox 2K.
+ */
+function RearFallingPhotoWaterfall({ items, realm, poolVersion, onSelect }: RearWaterfallProps) {
+  const COL_COUNT = 7
+  const CARDS_PER_COL = 5
+  const Y_MIN = -11.5
+  const Y_MAX = 18.5
+  const Y_SPAN = Y_MAX - Y_MIN
+  const REAR_RADIUS = 29.0
+
+  const [hoveredCol, setHoveredCol] = useState<number | null>(null)
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const colOffsetsRef = useRef<number[]>(Array.from({ length: COL_COUNT }, (_, c) => (c * 0.17) % 1))
+  const cardRefs = useRef<Array<THREE.Group | null>>([])
+  const matRefs = useRef<Array<THREE.MeshBasicMaterial | null>>([])
+
+  const placeholderTex = useMemo(
+    () =>
+      getFallbackTexture({
+        key: `pos04_rear:${realm}`,
+        realm,
+        variant: 'pos04',
+        title: realm === 'divine' ? 'Falling Lotus Memories' : 'Falling Eclipse Memories',
+        subtitle: 'POS 04 · 360° REAR CASCADE',
+        assetPath: `/public/assets/${realm}/pos04_gallery/`,
+        width: 384,
+        height: 216,
+        seed: 77,
+      }),
+    [realm]
+  )
+
+  const columns = useMemo(() => {
+    const safeItems = items.length > 0 ? items : []
+    return Array.from({ length: COL_COUNT }, (_, colIdx) => {
+      // Rear arc spanning 122°..238° (centered at 180° / +Z directly behind the camera)
+      const ratio = COL_COUNT > 1 ? colIdx / (COL_COUNT - 1) : 0.5
+      const angle = (122 + ratio * 116) * (Math.PI / 180)
+      const speed = 0.044 + (colIdx % 3) * 0.011
+      const cards = Array.from({ length: CARDS_PER_COL }, (_, slot) => {
+        const item = safeItems[(colIdx * CARDS_PER_COL + slot) % Math.max(safeItems.length, 1)]
+        return { slot, item, flatIdx: colIdx * CARDS_PER_COL + slot }
+      })
+      return { colIdx, angle, speed, cards }
+    })
+  }, [items])
+
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05)
+
+    for (let c = 0; c < columns.length; c++) {
+      const col = columns[c]
+      const speedScale = hoveredCol === c ? 0.16 : 1.0
+      colOffsetsRef.current[c] = (colOffsetsRef.current[c] + dt * col.speed * speedScale) % 1
+
+      const x = Math.sin(col.angle) * REAR_RADIUS
+      const z = -Math.cos(col.angle) * REAR_RADIUS
+
+      for (let s = 0; s < col.cards.length; s++) {
+        const card = col.cards[s]
+        const grp = cardRefs.current[card.flatIdx]
+        const mat = matRefs.current[card.flatIdx]
+        if (!grp) continue
+
+        const fallT = (s / CARDS_PER_COL + colOffsetsRef.current[c]) % 1
+        const y = Y_MAX - fallT * Y_SPAN
+
+        grp.position.set(x, y, z)
+        grp.rotation.set(0, -col.angle, 0)
+
+        const isCardHovered = card.item && hoveredId === card.item.id
+        const targetScale = isCardHovered ? 1.12 : 1.0
+        grp.scale.setScalar(THREE.MathUtils.damp(grp.scale.x, targetScale, 8, dt))
+
+        if (mat) {
+          const edgeFade =
+            THREE.MathUtils.smoothstep(fallT, 0.0, 0.12) *
+            THREE.MathUtils.smoothstep(1.0 - fallT, 0.0, 0.12)
+          mat.opacity = edgeFade * (isCardHovered ? 1.0 : 0.94)
+        }
+      }
+    }
+  })
+
+  if (items.length === 0) return null
+
+  return (
+    <group>
+      {columns.map((col) =>
+        col.cards.map((card) => {
+          if (!card.item) return null
+          const item = card.item
+          const tex = Pos04TexturePool.getTexture(realm, item) ?? placeholderTex
+          void poolVersion
+          return (
+            <group
+              key={`rear-${card.flatIdx}-${item.id}`}
+              ref={(el) => {
+                cardRefs.current[card.flatIdx] = el
+              }}
+              onPointerOver={(e) => {
+                e.stopPropagation()
+                setHoveredCol(col.colIdx)
+                setHoveredId(item.id)
+                document.body.style.cursor = 'pointer'
+              }}
+              onPointerOut={() => {
+                setHoveredCol(null)
+                setHoveredId(null)
+                document.body.style.cursor = 'auto'
+              }}
+              onClick={(e) => {
+                if (e.delta > 6) return
+                e.stopPropagation()
+                onSelect(item)
+              }}
+            >
+              <mesh>
+                <planeGeometry args={[5.4, 3.15]} />
+                <meshBasicMaterial
+                  ref={(el) => {
+                    matRefs.current[card.flatIdx] = el
+                  }}
+                  map={tex}
+                  transparent
+                  opacity={0.94}
+                  side={THREE.DoubleSide}
+                  toneMapped={false}
+                />
+              </mesh>
+            </group>
+          )
+        })
+      )}
+    </group>
+  )
+}
+
 /**
  * POS 04 — The Lotus Reflective Chamber (Divine) / The Obsidian Reflective Chamber (Twilight)
  * - Strictly 180° Concave Half-Cylinder Panoramic Wall (-90° Left to +90° Right, NEVER wrapping 360° behind).
@@ -517,6 +666,14 @@ export function Pos04ReflectiveChamber() {
               />
             ))}
           </group>
+
+          {/* STRUCTURE 1B: Rear 180° Top-to-Bottom Falling Photo Waterfall (visible when turning 360° behind) */}
+          <RearFallingPhotoWaterfall
+            items={galleryData?.items ?? []}
+            realm={activeRealm}
+            poolVersion={poolVersion}
+            onSelect={handleSelectItem}
+          />
 
           {/* STRUCTURE 2: Flat Overhead Horizontal Image Stream (16 unique slots, front-to-back) */}
           <group>
